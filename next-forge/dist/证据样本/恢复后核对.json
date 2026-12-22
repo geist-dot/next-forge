@@ -1,0 +1,38 @@
+[
+  {
+    "seq": 43,
+    "kind": "core.report",
+    "data": {
+      "committed": 24,
+      "confirmed": 24,
+      "excluded": 0,
+      "instance": "40af2c7c5faa4478a6e7ecdaac62b238",
+      "issue": null,
+      "lastChecksum": "fd7c6c8114cbd200474d376317a39b1dd40b0014c5cf9c471a2abf55603ea387",
+      "pid": 19528,
+      "state": "partial",
+      "turnEnded": false,
+      "turnStarted": true
+    }
+  },
+  {
+    "seq": 44,
+    "kind": "files.measured",
+    "data": {
+      "afterRecovery": true,
+      "base": "f983ba374b2d4a2a1c148c1555c590b8d80e5702043685ad4cf9730f5d95fd85",
+      "changed": 1,
+      "digest": "ac712deb1b8c643f60684f2a515049e4c54ffe1429d3b226639df3322d143d23",
+      "files": 2
+    }
+  },
+  {
+    "seq": 45,
+    "kind": "work.error",
+    "data": {
+      "error": "主机上次中断，未收到完整结束凭证。请核查后再继续",
+      "sent": true,
+      "status": "unknown"
+    }
+  }
+]

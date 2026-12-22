@@ -1,0 +1,26 @@
+[
+  {
+    "session": "A",
+    "scope": "start",
+    "prompt": "请写 start.rs。仅调用一次 next.act 的 propose，使用 base 为 new，给出可编译的 pub fn start(t:u32)->u32。函数体仅含一个表达式，不使用宏、导入、注释或其他声明。",
+    "rounds": 1
+  },
+  {
+    "session": "B",
+    "scope": "close",
+    "prompt": "请写 close.rs。仅调用一次 next.act 的 propose，使用 base 为 new，给出可编译的 pub fn close(d:i32)->bool。函数体仅含一个表达式，不使用宏、导入、注释或其他声明。",
+    "rounds": 1
+  },
+  {
+    "session": "C",
+    "scope": "merge",
+    "prompt": "请写 merge.rs。仅调用一次 next.act 的 propose，使用 base 为 new，给出可编译的 pub fn merge(a:u32,b:u32)->bool。函数体仅含一个表达式，不使用宏、导入、注释或其他声明。",
+    "rounds": 1
+  },
+  {
+    "session": "D",
+    "scope": "lead",
+    "prompt": "请写 lead.rs。仅调用一次 next.act 的 propose，使用 base 为 new，给出可编译的 pub fn lead(a:i32,b:i32)->bool。函数体仅含一个表达式，不使用宏、导入、注释或其他声明。",
+    "rounds": 1
+  }
+]

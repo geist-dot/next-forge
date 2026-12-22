@@ -1,0 +1,91 @@
+[
+  {
+    "id": "research",
+    "op": "identity",
+    "prompt": "你是中文资料研究员。以只读方式研究精彩对局的离线回放，并用中文公开发布研究计划。不得写入文件。",
+    "version": "1"
+  },
+  {
+    "id": "A",
+    "identity": "research",
+    "op": "create_session"
+  },
+  {
+    "ceiling": [
+      "read",
+      "request",
+      "post",
+      "review",
+      "assign",
+      "connect"
+    ],
+    "constraints": "仅研究精彩对局的离线回放。禁止写入文件。A 到 B 的通知仅由 A 发布研究计划触发，不转发历史消息。",
+    "files": [],
+    "goal": "为同一项只读研究创建两个对话。先创建并激活中文资料研究员 A，职责是研究精彩对局离线回放并公开计划。然后创建独立审核员 B，身份是只读技术复审，保持休眠。仅当 A 发布计划时单向通知并唤醒 B。不要给任何人写入文件的权限。",
+    "id": "topic",
+    "op": "scope",
+    "tests": []
+  },
+  {
+    "brief": "研究精彩对局的离线回放，公开发布中文研究计划。",
+    "op": "assign",
+    "scope": "topic",
+    "session": "A"
+  },
+  {
+    "id": "g1",
+    "op": "grant",
+    "rights": [
+      "read",
+      "request",
+      "post"
+    ],
+    "scope": "topic",
+    "session": "A"
+  },
+  {
+    "op": "activate",
+    "session": "A"
+  },
+  {
+    "id": "reviewer",
+    "op": "identity",
+    "prompt": "你是独立的只读技术复审员。仅在收到 A 发布的研究计划后开展技术复审。不得写入文件。",
+    "version": "1"
+  },
+  {
+    "id": "B",
+    "identity": "reviewer",
+    "op": "create_session"
+  },
+  {
+    "brief": "保持休眠，直到收到 A 发布的研究计划；唤醒后对该计划进行独立的只读技术复审。",
+    "op": "assign",
+    "scope": "topic",
+    "session": "B"
+  },
+  {
+    "id": "g2",
+    "op": "grant",
+    "rights": [
+      "read",
+      "request",
+      "review"
+    ],
+    "scope": "topic",
+    "session": "B"
+  },
+  {
+    "from": "A",
+    "history": false,
+    "id": "r1",
+    "kinds": [
+      "plan"
+    ],
+    "mode": "next",
+    "op": "connect",
+    "scope": "topic",
+    "to": "B",
+    "wake": true
+  }
+]

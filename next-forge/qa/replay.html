@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none';form-action 'none'">
+<title>施工复盘 · NEXT Forge</title>
+<style>
+:root{--ink:#172d49;--muted:#536a80;--canvas:#f1f5fa;--line:#cedae8;--blue:#224fb7;--signal:#a73b1e;--green:#067369;--paper:#fff;--sky:#def0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer}button{border:none;background:none}button:focus-visible,a:focus-visible{outline:3px solid #f7aa23;outline-offset:-3px}
+.wrap{max-width:1370px;padding:0 4vw;margin:auto}header{background:var(--ink);color:white}
+header .wrap,.h,.nav,.row,.sub{display:flex;align-items:center;gap:16px}header .wrap{height:67px}header strong{font-size:21px;letter-spacing:.3px}header small{color:#c9daed;margin-left:auto}
+.mark{display:flex;gap:4px;align-items:center;transform:skewX(-15deg)}.mark i{display:block;height:25px;width:6px;background:#6de0c8}.mark i:nth-child(2){height:14px}.mark i:last-child{background:white}
+nav{display:flex;gap:27px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:24px}nav button{white-space:nowrap;border-bottom:4px solid transparent;padding:17px 1px 12px;color:var(--muted);font-weight:600}
+nav button[aria-pressed=true]{color:var(--blue);border-color:currentColor}nav button:hover{color:var(--ink)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.55vw,36px);letter-spacing:-.7px;line-height:1.25}h2{font-size:18px}
+.h{align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}.h span{color:var(--muted);font-size:14px}#story{margin:10px 0 20px;max-width:78em;line-height:1.8}
+.sheet{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #21344910}
+#plot{padding:18px 24px 13px;background:#203c5f;color:white}.axis{display:flex;align-items:center;gap:18px;height:33px}.axis:first-child{height:24px;color:#c2d6ef;font-size:12px}.axis>span{width:72px;font-size:13px;flex-shrink:0}
+.strip{position:relative;flex:1;height:100%;background:repeating-linear-gradient(to right,#ffffff29 0 1px,transparent 1px 20%);border-right:1px solid #ffffff29}
+.axis:first-child .strip{display:flex;justify-content:space-between;background:none;border:0}.strip button{position:absolute;min-width:6px;top:6px;height:19px;border-radius:3px;background:var(--paint);padding:0;border:1px solid #203c5f}
+.strip button:hover,.strip button[aria-pressed=true]{outline:2px solid white;z-index:3;outline-offset:1px}.strip .focus{position:absolute;height:100%;border-left:1px dashed #fff9;pointer-events:none}
+#plot .sub{font-size:12px;color:#daeafd;margin-top:7px;justify-content:space-between}.details{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}section,aside{min-width:0;padding:20px 24px}
+aside{border-left:1px solid var(--line);background:#fbfdff}
+.nav{gap:5px;flex-wrap:wrap;margin-bottom:12px}.nav button{border-radius:6px;padding:5px 12px;font-size:14px}.nav button[aria-pressed=true]{background:var(--sky);color:#164594;font-weight:650}
+#list{display:grid;max-height:420px;overflow:auto;scrollbar-width:thin}.row{font-size:14px;text-align:left;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:6px;min-height:47px;padding:9px 12px;border-bottom:1px solid #e4ecf4;border-left:4px solid transparent}
+.row:hover{background:#f2f7ff}.row[aria-pressed=true]{border-left-color:var(--blue);background:#e6f0ff}.row b{overflow-wrap:anywhere}.row em{font-style:normal;font-size:13px}.gray,.row span,.asideNote,footer{color:var(--muted)}.warn{color:var(--signal);font-weight:650}.good{color:var(--green)}.asideNote{font-size:13px;margin:10px 0 14px}
+#fact{font-size:16px;font-weight:600;margin:7px 0 8px}#info{overflow-wrap:anywhere}
+#info .sub{margin:6px 0;font-size:14px;border-top:1px solid var(--line);padding:8px 0 0;align-items:baseline}#info .sub span{min-width:92px;color:var(--muted);font-size:13px}
+.jump{padding:2px 8px;border:1px solid #bed3f4;border-radius:5px;color:var(--blue);margin:3px;font-size:13px}.jump:hover{background:#dcecff}
+details{margin-top:13px}summary{cursor:pointer;font-size:14px;color:var(--blue)}table{width:100%;font-size:13px;text-align:left;border-collapse:collapse;margin-top:6px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line)}footer{padding:18px 1px 32px;font-size:13px}footer a{color:var(--blue)}.proof{font-size:12px;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:800px){.wrap{padding:0 14px}header strong{font-size:17px}header small{font-size:11px}header .wrap{gap:9px;height:55px}.details{grid-template-columns:1fr}aside{border:0;border-top:1px solid var(--line)}section,aside,#plot{padding:14px}#list{max-height:230px}.axis>span{width:54px}.axis{gap:8px}#plot .sub{flex-wrap:wrap;gap:4px}.row{grid-template-columns:36px 1fr auto;padding:9px 5px}.nav button{padding:6px 7px}nav{gap:18px;margin-bottom:18px}#story{font-size:14px}h1{margin-top:4px}}
+</style>
+<header><div class="wrap"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>NEXT Forge</strong><span>施工复盘</span><small>本地只读 · 0.3.0</small></div></header>
+<main class="wrap">
+<nav id="scenarios" aria-label="实测场景"></nav>
+<div class="h"><h1 id="title"></h1><span id="stats"></span></div>
+<p id="story"></p>
+<div class="sheet">
+<div id="plot" aria-label="按核心单调时钟排列的调用区间"></div>
+<div class="details"><section><div id="filters" class="nav"></div><div id="list"></div></section>
+<aside aria-live="polite"><h2 id="item"></h2><div id="fact"></div><div id="info"></div></aside></div>
+</div>
+<footer>四轮真实 Codex 施工，使用独立测试副本。时间按核心进程启动后经过的毫秒计算，短事件有最小显示宽度。目录通知单独排序。<br>
+不包含提示正文、会话标识、命令正文或模型私有推理。<a href="施工监听.md">查阅核对方法</a>　<a href="证据样本/真实施工.json">查看数据</a>
+<div class="proof" id="proof"></div></footer>
+</main>
+<script>
+const data=__TEST_DATA__;
+const topics=[
+['修复前基线','找到了失败的命令，找不到它的外层调用','测试要求返回 8，程序却返回 1。Codex 修复后复测通过。旧版记录了四个内层动作，却没有保存外层关系。这里保留当时的缺口。',8],
+['分段回传','三次收取输出，一次命令退出','第一次返回时进程仍在运行。两次续取后，核心共收到 229 字节，退出码为 7。公开回执也有 229 字节，实时片段少了 16 字节终端控制序列。',111],
+['补丁后再写入','测试通过，最终文件却与补丁不同','补丁把最小值修正为最大值。随后按测试要求通过命令追加注释并生成 audit.txt。摘要核对识别到二次写入，另有一个新文件未匹配到补丁。',39],
+['临时文件','文件已经消失，变化过程还在','本轮最终只改变了 score.py。目录监听还观察到临时文件被创建、改名、移除。系统通知可能包含元数据变化，无法单独证明文件内容被修改或是谁写入。',91]
+];
+const $=s=>document.getElementById(s);
+const phases={dispatched:'分派',admitted:'调度就绪',handler_entered:'处理器进入',handler_exited:'处理器返回',policy:'策略',attempt_started:'执行尝试',attempt_returned:'执行器返回',patch_started:'补丁引擎',patch_returned:'补丁返回',patch_effect:'文件摘要',command_output:'命令输出',process_opened:'命令会话',poll_session:'续取会话',cell_opened:'开启代码单元',cell_member:'关联代码单元',cell_observed:'取得单元结果',result:'调度结果',history_returned:'历史记录返回',included:'请求包含输出'};
+const actions={created:'创建',modified:'系统变更通知',renamed_from:'改名前',renamed_to:'改名后',removed:'移除'};
+let caseNo=1,filter=0,chosen='c111';
+const key=x=>x.span?'c'+x.span:x.source?'r'+x.source:'f'+x.n;
+function node(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt??'';n.className=cls||'';return n}
+function button(t,fn,pressed,cls){const b=node('button',t,cls);b.onclick=fn;if(pressed!=null)b.setAttribute('aria-pressed',String(pressed));return b}
+function tag(x){
+ if(x.sessionSummary?.exitCode!=null)return '退出 '+x.sessionSummary.exitCode;
+ if(x.command?.length)return x.command[0].pending?'可续取':'退出 '+x.command[0].exitCode;
+ if(x.effects?.length)return x.effects[0].verification==='matched'?'摘要相符':'内容不同';
+ if(x.source)return x.response==='completed'?'响应完成':'流已开';
+ if(x.n)return actions[x.action];return x.needsReview?'需核查':'已返回'
+}
+function draw(){
+ const d=data[caseNo],t=topics[caseNo],nested=d.calls.filter(c=>c.origin==='code_mode');
+ const groups=[nested,d.calls,d.requests,d.files];
+ const selected=groups[filter].find(x=>key(x)===chosen)||groups[filter][0];chosen=key(selected);
+ const choose=(x,g)=>{filter=g;chosen=key(x);draw()};
+ const current=groups[filter];
+ $('scenarios').replaceChildren(...topics.map(([s],i)=>button(s,()=>{caseNo=i;filter=i===3?3:0;chosen=i===3?'f7':'c'+topics[i][3];draw()},i===caseNo)));
+ $('title').textContent=t[1];$('stats').textContent=d.model+'　·　'+d.source+' 条源记录　·　'+(d.duration/1000).toFixed(1)+' 秒';
+ $('story').textContent=t[2];
+ const plot=$('plot');plot.replaceChildren();
+ const axis=(label)=>{let a=node('div','','axis'),s=node('div','','strip');a.append(node('span',label),s);plot.append(a);return s};
+ let ticks=axis('经过时间');for(let k=0;k<=5;k++)ticks.append(node('span',(d.duration*k/5000).toFixed(1)+'s'));
+ for(const [name,g,color] of [['模型请求',2,'#a1bafa'],['外层执行',1,'#71d8bf'],['内层动作',0,'#ffd47b']]){
+   const strip=axis(name);const list=groups[g].filter(x=>g!==1||x.origin!=='code_mode');
+   if(selected.start!=null){const line=node('i','','focus');line.style.left=selected.start/d.duration*100+'%';strip.append(line)}
+   for(const x of list){
+    const b=button('',()=>choose(x,g),key(x)===chosen);b.title=(x.tool||name)+' #'+(x.span||x.source)+' · '+tag(x);b.setAttribute('aria-label',b.title);
+    b.style.left='min(calc(100% - 6px),'+(x.start/d.duration*100)+'%)';b.style.width=Math.max(0,((x.end??x.start)-x.start)/d.duration*100)+'%';
+    b.style.setProperty('--paint',x.needsReview?'#ff8c6d':color);strip.append(b)
+   }
+ }
+ const hint=node('div','','sub');hint.append(node('span','点选区间核对证据　·　橙红色表示需核查'),node('span',d.requests.length+' 次请求　'+d.calls.length+' 次调用　'+d.changes.length+' 项净变化'));plot.append(hint);
+ $('filters').replaceChildren(...['内层动作','全部调用','模型请求','目录通知'].flatMap((name,i)=>groups[i].length?[button(name+' '+groups[i].length,()=>choose(groups[i][0],i),i===filter)]:[]));
+ const l=$('list');l.replaceChildren();
+ for(const x of current){
+    const b=button('',()=>choose(x,filter),key(x)===chosen,'row');b.append(node('span','#'+(x.span||x.source||x.n)),node('b',x.tool||x.path||'WebSocket'),node('em',tag(x),x.needsReview?'warn':'good'));l.append(b);
+    if(key(x)===chosen)requestAnimationFrame(()=>{if(b.isConnected && (b.offsetTop-l.offsetTop<l.scrollTop||b.offsetTop-l.offsetTop+b.offsetHeight>l.scrollTop+l.clientHeight))l.scrollTop=b.offsetTop-l.offsetTop-75})
+ }
+ const x=selected;const info=$('info');info.replaceChildren();
+ $('item').textContent='#'+(x.span||x.source||x.n)+'　'+(x.tool||x.path||'WebSocket');
+ $('fact').textContent=tag(x);$('fact').className=x.needsReview?'warn':'good';
+ const detail=(a,b)=>{let r=node('div','','sub');r.append(node('span',a),node('div',b));info.append(r)};
+ function jump(id,prefix,group=1){let dest=groups[group].find(c=>(c.span||c.source)===id);if(dest)info.append(button(prefix+' #'+id,()=>choose(dest,group),null,'jump'))}
+ if(x.span){
+    let s=x.sessionSummary;
+    if(s)detail('命令输出',s.reads+' 次收取，共 '+s.bytes+' 字节。公开回执退出码 '+(s.publicExit??'未知'));
+    if(s?.reads>1)detail('分次字节数',[x,...d.calls.filter(c=>c.pollOf===x.span)].flatMap(c=>c.command.map(p=>p.bytes)).join(' + ')+' = '+s.bytes);
+    if(x.output?.terminalControlsOnly)detail('片段核对','回执前缀另含 '+x.output.receiptPrefixBytes+' 字节终端控制序列，其余字节一致。');
+    else if(x.output?.samePublicText)detail('片段核对',x.output.chunks+' 段，共 '+x.output.bytes+' 字节，与最终回执相同。');
+    for(const e of x.effects){detail('文件',e.file);detail('补丁摘要',e.after);detail('核对摘要',e.measured)}
+    if(x.effects.length)for(const f of d.changes.filter(e=>e.patchObserved===false))detail('未匹配补丁',f.action+' '+f.path);
+    if(x.tool==='apply_patch'){
+        info.append(node('p','独立读取 score.py，以下时间从首次采样算起。摘要显示前 16 位。','asideNote'));
+        for(const sample of d.disk)detail('+'+(sample.ms/1000).toFixed(3)+' 秒',sample.sha256.slice(0,16));
+        detail('独立复测','原测试文件保持不变，4 组输入均通过');
+    }
+    if(x.command.length && !s)detail('本次收取',x.command[0].bytes+' 字节');
+    if(x.tool==='apply_patch'&&!x.effects.length)detail('补丁后核对','旧版未记录逐文件摘要');
+    if(x.origin==='code_mode')info.append(node('p',x.cellOwner?'外层请求包含代码单元输出。代码可能转换或舍弃内层结果。':'未保存单元标识，无法证明它属于哪一次外层调用。','asideNote'));
+    jump(x.proposalRequest,'模型请求',2);jump(x.cellOwner,'外层调用');jump(x.pollOf,'原命令');
+    for(let a of x.polls)jump(a,'续取');for(let a of x.members)jump(a,'内层动作');
+    for(let a of x.requests)jump(a,'结果进入请求',2);for(let a of x.wrapperRequests)jump(a,'外层结果进入请求',2);
+    let more=node('details');more.open=true;more.append(node('summary','核对 '+x.stages.length+' 个阶段'));
+    let table=node('table');for(const [i,record] of [['阶段','源序号','平台游标','相对耗时'],...x.stages.map(s=>[phases[s.phase]||s.phase,s.source,s.seq,(s.offsetUs/1000).toFixed(1)+' ms'])].entries()){const tr=node('tr');for(let text of record)tr.append(node(i?'td':'th',text));table.append(tr)}more.append(table);info.append(more)
+ }else if(x.source){
+    detail('请求编码',x.bytes+' 字节');detail('输出项',x.outputs??'未记录');detail('平台游标',x.seq);
+    if(x.end!=null)detail('到响应完成',((x.end-x.start)/1000).toFixed(3)+' 秒');
+    info.append(node('p',x.response?'本地编码和服务响应有独立记录。远端未提供请求体摘要回执。':'旧版仅记录响应流已打开。未记录服务完成事件。','asideNote'));
+    jump(x.previousRequest,'前一请求',2);for(const c of d.calls){if(c.proposalRequest===x.source)jump(c.span,'提议调用');if(c.requests.includes(x.source))jump(c.span,'携带结果')}
+ }else{
+    detail('目录序号',x.n);detail('平台游标',x.seq);detail('净变化清单',d.changes.map(e=>e.path).join('、'));info.append(node('p','目录监听只记录副本范围的路径通知。原名、新名按各自的通知顺序展示。','asideNote'))
+ }
+ if(!x.source && !x.span)for (const f of d.files.filter(f=>f.path.startsWith('tmp-')))info.append(button('#'+f.n+' '+actions[f.action],()=>choose(f,3),null,'jump'));
+ $('proof').textContent='本轮源日志末条 SHA-256　'+d.checksum;
+}
+draw();
+</script>
+</html>

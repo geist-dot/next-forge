@@ -1,0 +1,27 @@
+{
+  "initial": {
+    "format": "NEXTDB03",
+    "liveBytes": 632492,
+    "loadedPages": 1,
+    "pack": "pages.nx",
+    "packBytes": 632492,
+    "pageReadBytes": 17440,
+    "pages": 8,
+    "rootBytes": 7515,
+    "unusedBytes": 0
+  },
+  "hosts": 4,
+  "committed": 60,
+  "duplicateRequests": 60,
+  "late": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "crashBatch": 0,
+  "priorStatePreserved": true,
+  "verified": true,
+  "packBefore": 2242304,
+  "packAfter": 698003
+}

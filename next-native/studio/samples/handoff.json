@@ -1,0 +1,196 @@
+[
+  {
+    "op": "identity",
+    "id": "analysis",
+    "version": "1",
+    "prompt": "在公开事实的基础上研究、查证、提出实现路径。识别无法确认的前提。"
+  },
+  {
+    "op": "identity",
+    "id": "peer",
+    "version": "1",
+    "prompt": "独立复审可验证的工作，把发现的问题与改进建议分开说明。"
+  },
+  {
+    "op": "scope",
+    "id": "index",
+    "goal": "完全离线完成回放索引",
+    "constraints": "文件只能来自本机",
+    "ceiling": [
+      "assign",
+      "connect",
+      "read",
+      "request",
+      "inspect",
+      "write",
+      "post",
+      "decide",
+      "adopt",
+      "review",
+      "release"
+    ],
+    "files": [
+      "index.json"
+    ],
+    "tests": [
+      {
+        "path": "index.json",
+        "check": "json",
+        "pointer": "/network",
+        "value": false
+      }
+    ]
+  },
+  {
+    "op": "create_session",
+    "id": "A",
+    "identity": "analysis"
+  },
+  {
+    "op": "assign",
+    "scope": "index",
+    "session": "A",
+    "brief": "研究可行性并提交索引"
+  },
+  {
+    "op": "grant",
+    "id": "gA",
+    "session": "A",
+    "scope": "index",
+    "rights": [
+      "read",
+      "request",
+      "inspect",
+      "write",
+      "post",
+      "decide",
+      "adopt",
+      "review",
+      "release"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "A"
+  },
+  {
+    "op": "post",
+    "scope": "index",
+    "session": "A",
+    "id": "plan",
+    "kind": "plan",
+    "text": "计划查询在线接口以补齐对局清单。"
+  },
+  {
+    "op": "post",
+    "scope": "index",
+    "session": "A",
+    "id": "archive",
+    "kind": "fact",
+    "text": "本地索引片段已经包含时间戳与对局编号。"
+  },
+  {
+    "op": "start",
+    "id": "first",
+    "scope": "index",
+    "session": "A",
+    "action": "write"
+  },
+  {
+    "op": "create_session",
+    "id": "B",
+    "identity": "peer"
+  },
+  {
+    "op": "assign",
+    "scope": "index",
+    "session": "B",
+    "brief": "复审公开事实"
+  },
+  {
+    "op": "grant",
+    "id": "gB",
+    "session": "B",
+    "scope": "index",
+    "rights": [
+      "read",
+      "request",
+      "review"
+    ]
+  },
+  {
+    "op": "subscribe",
+    "id": "peer-check",
+    "scope": "index",
+    "from": "A",
+    "to": "B",
+    "kinds": [
+      "plan"
+    ],
+    "wake": true,
+    "history": true
+  },
+  {
+    "op": "post",
+    "scope": "index",
+    "session": "B",
+    "id": "alarm",
+    "kind": "risk",
+    "text": "目标要求离线，拟议的联网查询超出范围。",
+    "deps": [
+      "plan"
+    ]
+  },
+  {
+    "op": "finish",
+    "ticket": "first",
+    "id": "old",
+    "text": "错误路径的缓存代码应隔离。可验证的本地字段有时间戳与对局编号。"
+  },
+  {
+    "op": "create_session",
+    "id": "C",
+    "identity": "analysis"
+  },
+  {
+    "op": "assign",
+    "scope": "index",
+    "session": "C",
+    "brief": "查证本地证据并接手"
+  },
+  {
+    "op": "grant",
+    "id": "gC",
+    "session": "C",
+    "scope": "index",
+    "rights": [
+      "read",
+      "request",
+      "inspect",
+      "write",
+      "post",
+      "decide",
+      "adopt",
+      "review",
+      "release"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "C"
+  },
+  {
+    "op": "handoff",
+    "scope": "index",
+    "from": "A",
+    "to": "C",
+    "items": [
+      "archive"
+    ]
+  },
+  {
+    "op": "redirect",
+    "scope": "index",
+    "constraints": "复用本地索引的时间戳与编号，禁止提供在线查询。"
+  }
+]

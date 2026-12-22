@@ -1,0 +1,21 @@
+{
+  "idleHost": {
+    "intervalMs": 3000.56,
+    "cpuMs": 0.0,
+    "workingSetBytes": 8957952,
+    "privateBytes": 1536000
+  },
+  "verified": 4,
+  "duplicateState": true,
+  "binaryCommands": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "skippedOutsidePaths": true,
+  "wrongConfirmationRejected": true,
+  "concurrentEditPreserved": true,
+  "stagedRollback": true,
+  "disposableWritebackFiles": 2
+}

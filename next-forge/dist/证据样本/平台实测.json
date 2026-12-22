@@ -1,0 +1,540 @@
+{
+  "runs": [
+    {
+      "case": "A1",
+      "model": "gpt-6.3-astra",
+      "start": 0,
+      "finish": 26281,
+      "records": 91,
+      "checksum": "47de13d06de3adcce85fcc8619594923959d79715c297aff2f4d18d57a007238",
+      "calls": 6,
+      "requests": [
+        {
+          "number": 3,
+          "previous": null,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 12,
+              "state": "encoded"
+            },
+            {
+              "kind": "task",
+              "positions": [
+                [
+                  5,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 12,
+              "state": "encoded"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 29,
+          "previous": 3,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 57,
+          "previous": 29,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 84,
+          "previous": 57,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 12,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "usage": {
+        "aligned": true,
+        "allowedSlots": 0,
+        "cached": 44202,
+        "generationLimit": 0,
+        "input": 59367,
+        "latest": 444,
+        "limited": false,
+        "output": 388,
+        "repeats": 0,
+        "samples": 4,
+        "uncached": 15165,
+        "uncertain": 0
+      },
+      "acceptance": [
+        {
+          "kind": "thread.bound",
+          "seq": 18
+        },
+        {
+          "kind": "turn.dispatch",
+          "seq": 19
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 21
+        },
+        {
+          "kind": "work.end",
+          "seq": 451
+        }
+      ],
+      "netChanges": 2,
+      "milestones": [
+        {
+          "kind": "context.prepared",
+          "seq": 12
+        },
+        {
+          "kind": "thread.bound",
+          "seq": 18
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 21
+        },
+        {
+          "kind": "item/completed",
+          "seq": 132
+        },
+        {
+          "kind": "item/completed",
+          "seq": 433
+        },
+        {
+          "kind": "files.measured",
+          "seq": 450
+        },
+        {
+          "kind": "work.end",
+          "seq": 451
+        },
+        {
+          "kind": "advice.received",
+          "seq": 515
+        },
+        {
+          "kind": "advice.decided",
+          "seq": 516
+        }
+      ]
+    },
+    {
+      "case": "B1",
+      "model": "gpt-6.3-astra",
+      "start": 15,
+      "finish": 27504,
+      "records": 91,
+      "checksum": "f42f971c440115c1facb650ec52676170071440b885147ae45ac7f81590d00d7",
+      "calls": 6,
+      "requests": [
+        {
+          "number": 3,
+          "previous": null,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 11,
+              "state": "encoded"
+            },
+            {
+              "kind": "task",
+              "positions": [
+                [
+                  5,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 11,
+              "state": "encoded"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 29,
+          "previous": 3,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 57,
+          "previous": 29,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 84,
+          "previous": 57,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 11,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "usage": {
+        "aligned": true,
+        "allowedSlots": 0,
+        "cached": 48327,
+        "generationLimit": 0,
+        "input": 55400,
+        "latest": 507,
+        "limited": false,
+        "output": 465,
+        "repeats": 0,
+        "samples": 4,
+        "uncached": 7073,
+        "uncertain": 0
+      },
+      "acceptance": [
+        {
+          "kind": "thread.bound",
+          "seq": 13
+        },
+        {
+          "kind": "turn.dispatch",
+          "seq": 14
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 15
+        },
+        {
+          "kind": "work.end",
+          "seq": 514
+        }
+      ],
+      "netChanges": 2,
+      "milestones": [
+        {
+          "kind": "context.prepared",
+          "seq": 11
+        },
+        {
+          "kind": "thread.bound",
+          "seq": 13
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 15
+        },
+        {
+          "kind": "item/completed",
+          "seq": 127
+        },
+        {
+          "kind": "item/completed",
+          "seq": 506
+        },
+        {
+          "kind": "files.measured",
+          "seq": 513
+        },
+        {
+          "kind": "work.end",
+          "seq": 514
+        }
+      ]
+    },
+    {
+      "case": "A2",
+      "model": "gpt-6.3-astra",
+      "start": 27587,
+      "finish": 49518,
+      "records": 63,
+      "checksum": "18f433638b525e6a235b9588fa1562baf416fe6dd72b59f758d7df5168fa8f49",
+      "calls": 4,
+      "requests": [
+        {
+          "number": 3,
+          "previous": null,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 522,
+              "state": "encoded"
+            },
+            {
+              "kind": "task",
+              "positions": [
+                [
+                  16,
+                  1
+                ]
+              ],
+              "prior": null,
+              "seq": 522,
+              "state": "encoded"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 29,
+          "previous": 3,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 522,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 522,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "number": 56,
+          "previous": 29,
+          "items": [
+            {
+              "kind": "profile",
+              "positions": [],
+              "prior": 3,
+              "seq": 522,
+              "state": "referenced"
+            },
+            {
+              "kind": "task",
+              "positions": [],
+              "prior": 3,
+              "seq": 522,
+              "state": "referenced"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "usage": {
+        "aligned": true,
+        "allowedSlots": 0,
+        "cached": 46481,
+        "generationLimit": 0,
+        "input": 47585,
+        "latest": 693,
+        "limited": false,
+        "output": 520,
+        "repeats": 0,
+        "samples": 3,
+        "uncached": 1104,
+        "uncertain": 0
+      },
+      "acceptance": [
+        {
+          "kind": "thread.bound",
+          "seq": 523
+        },
+        {
+          "kind": "turn.dispatch",
+          "seq": 524
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 525
+        },
+        {
+          "kind": "work.end",
+          "seq": 699
+        }
+      ],
+      "netChanges": 1,
+      "milestones": [
+        {
+          "kind": "work.follow",
+          "seq": 518
+        },
+        {
+          "kind": "context.prepared",
+          "seq": 522
+        },
+        {
+          "kind": "thread.bound",
+          "seq": 523
+        },
+        {
+          "kind": "turn.accepted",
+          "seq": 525
+        },
+        {
+          "kind": "item/completed",
+          "seq": 572
+        },
+        {
+          "kind": "item/completed",
+          "seq": 692
+        },
+        {
+          "kind": "files.measured",
+          "seq": 698
+        },
+        {
+          "kind": "work.end",
+          "seq": 699
+        }
+      ]
+    }
+  ],
+  "overlapMs": 26266,
+  "concurrentEdit": "readme.txt",
+  "conflict": "choice.py",
+  "delivery": {
+    "sha256": "84d29fe56ccb40e5208af100e54be03118c941a22299d2ede0baef234bd33de9",
+    "files": [
+      {
+        "base": "cbcaa8b08380fe88887dcea1acd3d6dabcb8bcfd1a2dc1dda5614975f80384f0",
+        "conflict": true,
+        "copy": "6fe6ffe8b778356eeec667a2f5da1a8a04a38fb1d86fe52fd3d535fa516813a6",
+        "original": "c0b80f7164484a7eec35938fd0a13030768566d9f5688cc19f30d0d1d6af298a",
+        "path": "choice.py",
+        "side": "copy"
+      },
+      {
+        "base": "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
+        "conflict": false,
+        "copy": "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
+        "original": "f8a84500f46a1a9599fa7e1fd682130ff4758639ba772f9128f86d8ae43e2ea7",
+        "path": "readme.txt",
+        "side": "original"
+      },
+      {
+        "base": null,
+        "conflict": false,
+        "copy": "ee4e21fa527210c75db1503cf04037b0246bf031c4a041e073fb21f7e06cde50",
+        "original": null,
+        "path": "review.txt",
+        "side": "copy"
+      },
+      {
+        "base": null,
+        "conflict": false,
+        "copy": "dc401ddb3718fd30b632e75f9f002f3639c84440d89adbc203c5390ffec60e63",
+        "original": null,
+        "path": "tag.txt",
+        "side": "copy"
+      }
+    ],
+    "rechecked": true
+  }
+}

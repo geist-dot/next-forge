@@ -1,0 +1,29 @@
+# Build outputs & upstream vendor caches
+target/
+core-target/
+core-deps/
+upstream/
+next-forge/dist/engine/
+runs/
+qa-results/
+.lab1/
+
+# Binaries, archives, local databases & logs
+*.exe
+*.dll
+*.pdb
+*.zip
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+.env
+.env.*
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

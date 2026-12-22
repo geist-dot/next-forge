@@ -1,0 +1,41 @@
+{
+  "x1": {
+    "snapshot": 634800,
+    "format": "NEXTDB03",
+    "liveBytes": 632492,
+    "loadedPages": 1,
+    "pack": "pages.nx",
+    "packBytes": 632492,
+    "pageReadBytes": 17440,
+    "pages": 8,
+    "rootBytes": 7515,
+    "unusedBytes": 0,
+    "identical": true
+  },
+  "x10": {
+    "snapshot": 5701670,
+    "format": "NEXTDB03",
+    "liveBytes": 5699882,
+    "loadedPages": 1,
+    "pack": "pages.nx",
+    "packBytes": 5699882,
+    "pageReadBytes": 17440,
+    "pages": 44,
+    "rootBytes": 36083,
+    "unusedBytes": 0,
+    "identical": true
+  },
+  "x100": {
+    "snapshot": 56410118,
+    "format": "NEXTDB03",
+    "liveBytes": 56413190,
+    "loadedPages": 1,
+    "pack": "pages.nx",
+    "packBytes": 56413190,
+    "pageReadBytes": 17440,
+    "pages": 404,
+    "rootBytes": 322435,
+    "unusedBytes": 0,
+    "identical": true
+  }
+}

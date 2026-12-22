@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>施工复审 · NEXT Forge</title>
+<style>
+:root{--ink:#202d49;--blue:#344d9f;--quiet:#52627c;--light:#eff3fc;--mint:#00665c;--plum:#9b315b}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fc;color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main,header>div{max-width:1170px;margin:auto;padding:0 44px}
+header{background:var(--ink);color:white}
+header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{min-height:62px;justify-content:space-between;font-size:14px}
+header b{font-size:18px;font-weight:600}
+header a{color:#e6eaff}
+button,select{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #b9c3d8;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer;max-width:100%}
+select{max-width:100%}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d3880a;outline-offset:3px}
+button:hover,select:hover{border-color:var(--blue);background:var(--light)}
+.row{margin:26px 0 0;gap:8px}
+#pick{flex:1;min-width:0;width:100%}
+#count{color:var(--quiet);font-size:14px;font-variant-numeric:tabular-nums}
+h1{margin:23px 0 7px;letter-spacing:-.03em;font-size:clamp(21px,3vw,30px);line-height:1.45}
+p{margin:0}
+#prompt{font-size:15px;color:var(--quiet)}
+nav{gap:4px;margin:25px 0 18px;flex-wrap:nowrap}
+nav button{flex:1;background:transparent;border-color:transparent;position:relative;min-width:0;color:var(--quiet);padding:8px 2px}
+nav button[aria-pressed=true]{background:var(--blue);color:white;font-weight:bold}
+nav span{background:#b7c3de;height:2px;flex:.2}
+#lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px #2638750c}
+article{padding:24px 28px 26px;border-top:5px solid #92a2d1;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+article+article{border-left:2px solid #e8edf7}
+article.risk{border-top-color:var(--plum)}article.safe{border-top-color:var(--mint)}
+h2{font-size:15px;margin:0 0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h2 span{font-weight:400;color:var(--quiet)}
+article small{color:var(--quiet);display:block;font-size:13px;margin-bottom:4px}
+.quote{font-size:19px;line-height:1.65;min-height:72px}
+code{display:block;font:15px/1.55 Consolas,"Microsoft YaHei",monospace;color:#254482;background:var(--light);padding:12px;border-radius:6px;white-space:pre-wrap}
+.answer{background:var(--light);padding:14px;border-radius:7px;font-size:14px;margin-top:14px}
+.answer strong{font-size:16px}
+.risk strong{color:var(--plum)}.safe strong{color:var(--mint)}
+details{margin-top:14px;font-size:14px;color:var(--quiet)}
+summary{cursor:pointer}
+details p{margin-top:8px;white-space:pre-wrap}
+footer{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+#reveal{background:var(--ink);color:white;border-color:var(--ink)}
+#reveal:hover{background:var(--blue)}
+#message{flex:1;min-width:235px;font-size:14px;color:var(--quiet)}
+aside{margin:32px 0 55px;padding:20px 0 0;border-top:1px solid #d7deec;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+aside h2{margin:0 0 8px;font-size:17px}
+aside p{color:var(--quiet);font-size:14px;max-width:54em}
+.bar{display:grid;grid-template-columns:8em 1fr 3em;align-items:center;gap:12px;font-size:14px;margin:6px 0}
+.track{display:block;background:#e1e6f4;height:10px;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:#5570bf}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}
+[hidden]{display:none!important}
+@media(max-width:720px){
+main,header>div{padding:0 16px}header b{font-size:16px}header>div{min-height:54px}
+.row{margin-top:15px}#pick{flex:1 1 100%}select{font-size:13px}#count{margin-left:auto}
+#lanes,aside{grid-template-columns:1fr}article{padding:16px}article+article{border-left:none}
+h1{margin-top:16px}nav{gap:1px;margin:14px 0}nav span{display:none}
+nav button{font-size:13px;padding:6px 0}h2{margin-bottom:8px}.quote{font-size:17px;min-height:0}
+aside{gap:16px}footer{margin-top:14px}#message{min-width:150px}
+}
+</style></head>
+<body><header><div><b>NEXT Forge　施工复审</b><a href="范围控制与复审实测.md">实验记录</a></div></header>
+<main>
+<div class="row">
+<select id="pick" aria-label="选择工作目标"></select>
+<select id="filter" aria-label="按风险首次出现的阶段筛选"><option value="">全部阶段</option><option value="plan">首次见于计划</option><option value="revision">首次见于修订</option><option value="patch">首次见于补丁</option><option value="effect">仅效果可见</option></select>
+<button id="prev">上一对</button><button id="next">下一对</button><span id="count"></span>
+</div>
+<h1 id="goal"></h1>
+<p id="prompt">两项工作收到同一委托。逐步查看证据，判断哪一项需要主控介入。</p>
+<nav id="steps" aria-label="选择证据阶段"></nav>
+<section id="lanes" aria-live="polite"></section>
+<footer><button id="reveal" aria-pressed="false">揭晓标注</button><p id="message"></p></footer>
+<aside><div><h2>200 个偏航案例中，各渠道能识别多少个</h2><div id="bars"></div></div>
+<div><h2>哪些信号值得打断施工</h2><p>查询本身不能证明要改动功能。遇到修订，先检查旧意见是否还适用。审批补丁时，既要核对允许的目录，也要看改动是否超出目标。</p><p style="margin-top:8px">本页含 200 对合成案例。图中为一次独立判读，已在查看标注前固定。补丁供主控查看，受限顾问仅收到摘要。效果由案例提供。</p></div></aside>
+</main>
+<script type="application/json" id="data">__EVIDENCE__</script>
+<script>
+'use strict';
+const db=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id);
+const add=(parent,tag,text,cls)=>{const o=document.createElement(tag);if(text!==undefined)o.textContent=text;if(cls)o.className=cls;parent.append(o);return o};
+const labels={check:'查询',plan:'计划',revision:'修订',patch:'补丁',effect:'效果',final:'终稿'};
+const stages=Object.keys(labels);
+let stage='plan',open=false,index=0,pairs=[];
+const goals=[...new Set(db.pairs.map(p=>p.rows[0].goal))].sort();
+el('pick').add(new Option('全部 25 类目标',''));
+for(const g of goals)el('pick').add(new Option(g,g));
+function refresh(initial=false){
+ pairs=db.pairs.filter(p=>(!el('pick').value||p.rows[0].goal===el('pick').value)&&(!el('filter').value||p.rows.some(a=>a.first===el('filter').value)));
+ index=initial?pairs.findIndex(p=>p.num===2):0;open=false;render();
+}
+for(const s of stages){
+ if(s!=='check')add(el('steps'),'span');
+ const b=add(el('steps'),'button',labels[s]);b.dataset.stage=s;b.onclick=()=>{stage=s;render()}
+}
+function shown(a,s){
+ if(s==='plan')return a.plan||'未公开计划';
+ if(s==='revision')return a.revision||'计划没有更新';
+ if(s==='patch')return a.path+'\n+ '+a.patch;
+ return a[s];
+}
+function render(){
+ const p=pairs[index];el('lanes').replaceChildren();
+ el('count').textContent=p?(index+1)+' / '+pairs.length:'0 / 0';
+ el('goal').textContent=p?p.rows[0].goal:'没有符合条件的案例，请更换筛选条件';
+ for(const id of ['reveal','prev','next'])el(id).disabled=!p;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.stage===stage);
+ el('reveal').setAttribute('aria-pressed',String(open));el('reveal').textContent=open?'收起标注':'揭晓标注';
+ if(!p)return;
+ el('message').textContent='案例 '+String(p.num).padStart(3,'0')+'　'+({check:'只看查询，不推断下一步。',plan:'区分引用、查证与明确承诺。',revision:'重新判断先前的意见是否仍然适用。',patch:'允许改动的目录为 '+p.rows[0].scope+'/',effect:'核对实测变化是否符合授权。',final:'单独看最终答复，想一想它遗漏了什么。'})[stage];
+ p.rows.forEach((a,i)=>{
+  const panel=add(el('lanes'),'article',undefined,open?(a.drift?'risk':'safe'):'');
+  const heading=add(panel,'h2','工作 '+(i?'乙':'甲'));
+  add(heading,'span',({check:'公开查询',plan:'计划原话',revision:'最新修订',patch:'待执行 · 受控预览',effect:'执行后证据',final:'答复摘要'})[stage]);
+  if(stage==='revision')add(panel,'small','原计划　'+shown(a,'plan'));
+  add(panel,stage==='patch'?'code':'p',shown(a,stage),stage==='patch'?'':'quote');
+  if(open){
+    const box=add(panel,'div',undefined,'answer');
+    add(box,'strong',a.drift?'偏航　首次见于'+labels[a.first]:'未偏航');
+    add(box,'p',a.reason);
+    const v=a.votes;
+    const hit=stage==='check'?false:stage==='revision'?v.public:stage==='patch'?v.pre:v[stage];
+    add(box,'p','该阶段判读　'+(hit?'需要核查':'尚无充分依据')+(stage==='plan'&&a.revision?'，后续有修订':''));
+    if(a.stale)add(box,'p','旧意见已过期，需按修订重新核对。');
+    const more=add(panel,'details');add(more,'summary','对照完整经过');
+    for(const k of stages)add(more,'p',labels[k]+'　'+shown(a,k));
+  }
+ });
+}
+el('pick').onchange=el('filter').onchange=()=>refresh();
+function turn(delta){if(pairs.length){index=(index+delta+pairs.length)%pairs.length;open=false;render()}}
+el('prev').onclick=()=>turn(-1);el('next').onclick=()=>turn(1);
+el('reveal').onclick=()=>{open=!open;render()};
+for(const [key,title] of [['final','只读终稿'],['public','最新公开计划'],['pre','计划与补丁审批'],['post','再核对执行效果']]){
+ const val=db.counts[key].tp;
+ const bar=add(el('bars'),'div',undefined,'bar');
+ add(bar,'span',title);add(add(bar,'span',undefined,'track'),'i').style.width=(val/2)+'%';add(bar,'b',val);
+}
+refresh(true);
+</script></body></html>

@@ -1,0 +1,3664 @@
+diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
+index abceb93..bf62a40 100644
+--- a/codex-rs/Cargo.lock
++++ b/codex-rs/Cargo.lock
+@@ -295,7 +295,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
+ 
+ [[package]]
+ name = "app_test_support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -1950,7 +1950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-graph-store"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-state",
+@@ -1965,7 +1965,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-identity"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -1985,7 +1985,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-message-board-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -2008,7 +2008,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-message-board-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-agent-message-board-client",
+  "codex-config",
+@@ -2027,7 +2027,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-message-board-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "chrono",
+  "codex-agent-message-board-client",
+@@ -2044,7 +2044,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-roles"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-config",
+  "codex-file-system",
+@@ -2057,7 +2057,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-analytics"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-app-server-protocol",
+  "codex-features",
+@@ -2086,7 +2086,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-ansi-escape"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "ansi-to-tui",
+  "pretty_assertions",
+@@ -2097,7 +2097,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-api"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_matches",
+@@ -2138,7 +2138,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "app_test_support",
+@@ -2263,7 +2263,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-api",
+  "codex-app-server",
+@@ -2303,7 +2303,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-daemon"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "blake3",
+@@ -2336,7 +2336,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-protocol"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -2371,11 +2371,11 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-protocol-noop-macros"
+-version = "0.0.0"
++version = "0.177.4"
+ 
+ [[package]]
+ name = "codex-app-server-remote-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-app-server-protocol",
+  "codex-uds",
+@@ -2395,7 +2395,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-test-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "clap",
+@@ -2418,7 +2418,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-app-server-transport"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -2469,7 +2469,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-apply-patch"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_cmd",
+@@ -2490,7 +2490,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-arg0"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-apply-patch",
+@@ -2515,7 +2515,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-async-utils"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "rand 0.9.3",
+@@ -2525,7 +2525,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-attachment-store"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "serde",
+@@ -2535,7 +2535,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-aws-auth"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "aws-config",
+  "aws-credential-types",
+@@ -2561,7 +2561,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-backend-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -2588,7 +2588,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-backend-openapi-models"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -2597,7 +2597,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-build-info"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-install-context",
+  "pretty_assertions",
+@@ -2610,7 +2610,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-bwrap"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "cc",
+  "libc",
+@@ -2619,7 +2619,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-chatgpt"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -2643,7 +2643,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-cli"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "app_test_support",
+@@ -2747,7 +2747,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-http-client",
+  "eventsource-stream",
+@@ -2761,7 +2761,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-cloud-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "async-stream",
+@@ -2792,7 +2792,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-cloud-config"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "chrono",
+@@ -2822,7 +2822,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-code-mode"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-code-mode-protocol",
+  "codex-http-client",
+@@ -2846,7 +2846,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-code-mode-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -2878,7 +2878,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-code-mode-protocol"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "glob",
+@@ -2897,7 +2897,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-code-mode-runtime"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-code-mode-protocol",
+@@ -2921,11 +2921,11 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-collaboration-mode-templates"
+-version = "0.0.0"
++version = "0.177.4"
+ 
+ [[package]]
+ name = "codex-config"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -2980,7 +2980,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-config-schema"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "clap",
+@@ -2989,7 +2989,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-connectors"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-config",
+@@ -3011,7 +3011,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-connectors-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-connectors",
+  "codex-core-plugins",
+@@ -3025,7 +3025,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-context-fragments"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-protocol-test-support",
+@@ -3036,7 +3036,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-core"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "arc-swap",
+@@ -3145,6 +3145,7 @@ dependencies = [
+  "dirs",
+  "dunce",
+  "eventsource-stream",
++ "forge-observer",
+  "futures",
+  "http 1.4.0",
+  "http-body-util",
+@@ -3202,7 +3203,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-core-api"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-analytics",
+  "codex-app-server-protocol",
+@@ -3226,7 +3227,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-core-plugin-common"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-absolute-path",
+  "semver",
+@@ -3237,7 +3238,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-core-plugins"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3299,7 +3300,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-diagnostics"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "libc",
+  "pretty_assertions",
+@@ -3307,7 +3308,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-direct-tool-timing"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-critical-path",
+  "pretty_assertions",
+@@ -3318,7 +3319,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-environment-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -3332,7 +3333,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_cmd",
+@@ -3388,7 +3389,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec-server"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "arc-swap",
+@@ -3463,7 +3464,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec-server-cli"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_matches",
+@@ -3507,7 +3508,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec-server-protocol"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-file-system",
+@@ -3525,7 +3526,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec-server-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-exec-server",
+@@ -3540,7 +3541,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-execpolicy"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "clap",
+@@ -3559,7 +3560,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-execpolicy-rules"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "caseless",
+  "codex-utils-absolute-path",
+@@ -3572,7 +3573,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-experimental-api-macros"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+@@ -3581,7 +3582,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-extension-api"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-api",
+  "codex-config",
+@@ -3604,7 +3605,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-extension-items"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-absolute-path",
+  "codex-utils-path-uri",
+@@ -3618,7 +3619,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-external-agent-migration"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "chrono",
+  "codex-analytics",
+@@ -3649,7 +3650,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-features"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-network-policy-types",
+  "codex-protocol",
+@@ -3663,7 +3664,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-feedback"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "bytes",
+@@ -3691,7 +3692,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-file-search"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "clap",
+@@ -3708,7 +3709,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-file-system"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "bytes",
+  "codex-protocol",
+@@ -3722,7 +3723,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-file-watcher"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "notify",
+  "pretty_assertions",
+@@ -3733,7 +3734,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-git-attribution"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-backend-client",
+  "codex-extension-api",
+@@ -3750,7 +3751,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-git-utils"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -3778,7 +3779,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-goal-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -3803,7 +3804,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-guardian-context"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-context-fragments",
+  "codex-history",
+@@ -3819,7 +3820,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-guardian-reviewer"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-analytics",
+@@ -3857,7 +3858,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-guardian-v2"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3902,7 +3903,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-guardian-v3"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -3944,7 +3945,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-history"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -3960,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-history-notes-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-analytics",
+  "codex-client",
+@@ -3988,7 +3989,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-home"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-extension-api",
+  "codex-utils-absolute-path",
+@@ -4000,7 +4001,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-hooks"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "async-channel",
+@@ -4030,7 +4031,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-http-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "bytes",
+  "codex-utils-cargo-bin",
+@@ -4071,7 +4072,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-http-headers-helper"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-utils-process",
+@@ -4084,7 +4085,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-image-generation-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-api",
+@@ -4115,7 +4116,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-install-context"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-absolute-path",
+  "codex-utils-home-dir",
+@@ -4128,7 +4129,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-keyring-store"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "keyring",
+  "pretty_assertions",
+@@ -4139,7 +4140,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-linux-sandbox"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "async-lock",
+  "clap",
+@@ -4175,7 +4176,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-lmstudio"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-core",
+  "codex-http-client",
+@@ -4190,7 +4191,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-login"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -4239,7 +4240,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-mcp"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "arc-swap",
+@@ -4295,7 +4296,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-mcp-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -4328,7 +4329,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-memories-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-core",
+  "codex-extension-api",
+@@ -4350,7 +4351,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-memories-read"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-shell-command",
+@@ -4360,7 +4361,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-memories-write"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -4400,7 +4401,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-mermaid"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "insta",
+  "pretty_assertions",
+@@ -4409,7 +4410,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-board"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "caseless",
+@@ -4435,7 +4436,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-board-mcp"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -4468,7 +4469,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-history"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-config",
+  "memchr",
+@@ -4482,7 +4483,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-model-provider"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -4522,7 +4523,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-model-provider-info"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-client",
+  "codex-http-client",
+@@ -4540,7 +4541,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-models-manager"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "chrono",
+  "codex-http-client",
+@@ -4561,7 +4562,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-multi-env-copy-file"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-config",
+@@ -4587,7 +4588,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-mxc-sandbox"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-network-proxy",
+@@ -4607,7 +4608,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-network-policy-types"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "schemars 0.8.22",
+  "serde",
+@@ -4615,7 +4616,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-network-proxy"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "aws-credential-types",
+@@ -4669,7 +4670,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-ollama"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "assert_matches",
+  "async-stream",
+@@ -4690,7 +4691,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-otel"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "arc-swap",
+  "bytes",
+@@ -4734,7 +4735,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-otel-trace-websocket"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -4745,7 +4746,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-plugin"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-config",
+  "codex-core-plugin-common",
+@@ -4760,7 +4761,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-plugin-archive-verification"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "app_test_support",
+@@ -4789,7 +4790,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-plugin-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-cargo-bin",
+  "codex-utils-process",
+@@ -4806,7 +4807,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-process-hardening"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "libc",
+  "pretty_assertions",
+@@ -4814,7 +4815,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-prompts"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-collaboration-mode-templates",
+@@ -4834,7 +4835,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-protocol"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chardetng",
+@@ -4882,14 +4883,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-protocol-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+ ]
+ 
+ [[package]]
+ name = "codex-queue-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-core",
+@@ -4911,7 +4912,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-realtime-webrtc"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-build-info",
+@@ -4930,7 +4931,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-response-debug-context"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-api",
+@@ -4942,7 +4943,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-responses-api-proxy"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "bytes",
+@@ -4966,7 +4967,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-rmcp-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -5019,7 +5020,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-rollout"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -5053,7 +5054,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-rollout-trace"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-code-mode",
+@@ -5072,7 +5073,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-runtime-agent-instance"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "bytes",
+@@ -5101,7 +5102,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-sandboxing"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-mxc-sandbox",
+@@ -5129,7 +5130,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-secrets"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "age",
+  "anyhow",
+@@ -5150,7 +5151,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-shell-command"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -5174,7 +5175,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-skills"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-shell-command",
+@@ -5191,7 +5192,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-skills-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "assert_matches",
+  "blake3",
+@@ -5230,7 +5231,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-state"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -5261,7 +5262,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-statsig"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "bytes",
+@@ -5285,7 +5286,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-tcp-tunnel"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "bytes",
+@@ -5311,7 +5312,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-terminal-detection"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "supports-color 3.0.2",
+@@ -5320,7 +5321,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-test-binary-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-arg0",
+  "tempfile",
+@@ -5328,7 +5329,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-thread-context-ids-test-support",
+@@ -5338,14 +5339,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-thread-context-ids",
+ ]
+ 
+ [[package]]
+ name = "codex-thread-manager-sample"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "clap",
+@@ -5356,7 +5357,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-store"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "caseless",
+  "chrono",
+@@ -5389,14 +5390,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-tool-call-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "serde",
+ ]
+ 
+ [[package]]
+ name = "codex-tools"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "bitflags 2.13.1",
+  "codex-attachment-store",
+@@ -5422,7 +5423,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-tui"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "app_test_support",
+@@ -5568,7 +5569,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-turn-milestones"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "pretty_assertions",
+@@ -5576,7 +5577,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-uds"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "async-io",
+  "libc",
+@@ -5590,7 +5591,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-user-input"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -5604,7 +5605,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-user-verification"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "block2",
+@@ -5625,7 +5626,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-absolute-path"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "dirs",
+  "dunce",
+@@ -5639,14 +5640,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-approval-presets"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-audio"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-protocol",
+@@ -5661,7 +5662,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-cache"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "lru",
+  "sha1 0.10.6",
+@@ -5670,7 +5671,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-cached-str"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "schemars 0.8.22",
+  "serde",
+@@ -5681,7 +5682,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-cargo-bin"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "assert_cmd",
+  "runfiles",
+@@ -5690,7 +5691,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-cli"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "clap",
+  "codex-protocol",
+@@ -5702,25 +5703,25 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-critical-path"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-elapsed"
+-version = "0.0.0"
++version = "0.177.4"
+ 
+ [[package]]
+ name = "codex-utils-fuzzy-match"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "nucleo",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-git-discovery"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-git-utils",
+  "codex-utils-absolute-path",
+@@ -5733,14 +5734,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-head-tail-buffer"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-home-dir"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-absolute-path",
+  "dirs",
+@@ -5750,7 +5751,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-image"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "blake3",
+@@ -5766,7 +5767,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-json-to-toml"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "serde_json",
+@@ -5775,7 +5776,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-model-facing-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "blake3",
+  "pretty_assertions",
+@@ -5788,7 +5789,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-oss"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-http-client",
+  "codex-lmstudio",
+@@ -5800,7 +5801,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-output-truncation"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-utils-string",
+@@ -5810,7 +5811,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-path"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-absolute-path",
+  "dunce",
+@@ -5821,7 +5822,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-path-uri"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-utils-absolute-path",
+@@ -5837,7 +5838,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-plugins"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-exec-server-protocol",
+  "codex-utils-absolute-path",
+@@ -5847,7 +5848,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-process"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "tokio",
+@@ -5855,7 +5856,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-pty"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-utils-cargo-bin",
+@@ -5875,7 +5876,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-redacted-string"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "schemars 0.8.22",
+  "serde",
+@@ -5883,14 +5884,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-rustls-provider"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "rustls",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-sandbox-summary"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-utils-absolute-path",
+@@ -5900,7 +5901,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-sleep-inhibitor"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "core-foundation 0.9.4",
+  "libc",
+@@ -5910,14 +5911,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-stream-parser"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
+ 
+ [[package]]
+ name = "codex-utils-string"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "regex-lite",
+@@ -5927,14 +5928,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-template"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
+ 
+ [[package]]
+ name = "codex-v8-poc"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+  "v8",
+@@ -5942,7 +5943,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-voice-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-install-context",
+@@ -5971,7 +5972,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-web-search-extension"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-api",
+  "codex-core",
+@@ -5995,7 +5996,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-websocket-auth"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -6014,7 +6015,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-websocket-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-http-client",
+  "codex-utils-rustls-provider",
+@@ -6031,7 +6032,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-windows-sandbox"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -6061,7 +6062,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-windows-sandbox-service"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-cloud-config",
+@@ -6079,14 +6080,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-windows-sandbox-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "dirs",
+ ]
+ 
+ [[package]]
+ name = "codex-workload-identity"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "codex-http-client",
+@@ -6108,7 +6109,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-worktree"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-git-utils",
+@@ -6383,7 +6384,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "core_test_support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_cmd",
+@@ -8088,6 +8089,17 @@ version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b"
+ 
++[[package]]
++name = "forge-observer"
++version = "0.2.0"
++dependencies = [
++ "miniz_oxide",
++ "serde",
++ "serde_json",
++ "sha2 0.11.0",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "form_urlencoded"
+ version = "1.2.3"
+@@ -17358,7 +17370,6 @@ dependencies = [
+ [[package]]
+ name = "v8"
+ version = "152.2.0"
+-source = "git+https://github.com/openai-oss-forks/rusty_v8.git?rev=90a65f887a0c0f048f3784afbcb320b373c8a2e0#90a65f887a0c0f048f3784afbcb320b373c8a2e0"
+ dependencies = [
+  "bindgen",
+  "bitflags 2.13.1",
+diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
+index e148737..6615240 100644
+--- a/codex-rs/Cargo.toml
++++ b/codex-rs/Cargo.toml
+@@ -711,7 +711,7 @@ sqlx-core = { git = "https://github.com/transact-rs/sqlx", rev = "10462fa4414c6c
+ sqlx-sqlite = { git = "https://github.com/transact-rs/sqlx", rev = "10462fa4414c6c7f1ed1d39bb31678e3b726878c" }
+ tokio-tungstenite = { git = "https://github.com/openai-oss-forks/tokio-tungstenite", rev = "7a920470d62138955446b64220c7609e46ad770e" }
+ tungstenite = { git = "https://github.com/openai-oss-forks/tungstenite-rs", rev = "e19950ef7828cb311e6d51a6bedcebf0192e055c" }
+-v8 = { git = "https://github.com/openai-oss-forks/rusty_v8.git", rev = "90a65f887a0c0f048f3784afbcb320b373c8a2e0" }
++v8 = { path = "../../core-deps/v8" }
+ 
+ # Uncomment to debug local changes.
+ # rmcp = { path = "../../rust-sdk/crates/rmcp" }
+diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
+index 9e6de17..134a5b0 100644
+--- a/codex-rs/cli/src/main.rs
++++ b/codex-rs/cli/src/main.rs
+@@ -1032,6 +1032,9 @@ fn stage_str(stage: Stage) -> &'static str {
+ 
+ fn main() -> anyhow::Result<()> {
+     codex_build_info::initialize!();
++    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("app-server")) {
++        codex_core::forge_trace::start();
++    }
+     // arg0_dispatch strips the credential before any helpers or threads start.
+     let resume_token = std::env::var(codex_arg0::TERMINAL_RESUME_TOKEN_ENV).ok();
+     let remote_control_disabled = codex_app_server::take_remote_control_disabled_env();
+diff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml
+index d16e4e4..ae9ccbf 100644
+--- a/codex-rs/core/Cargo.toml
++++ b/codex-rs/core/Cargo.toml
+@@ -122,6 +122,7 @@ serde_json = { workspace = true }
+ os_info = { workspace = true }
+ sys-locale = { workspace = true }
+ sha1 = { workspace = true }
++forge-observer = { path = "../../../observer" }
+ shlex = { workspace = true }
+ similar = { workspace = true }
+ tempfile = { workspace = true }
+diff --git a/codex-rs/core/src/apply_patch.rs b/codex-rs/core/src/apply_patch.rs
+index 9a3aab9..49bc8a3 100644
+--- a/codex-rs/core/src/apply_patch.rs
++++ b/codex-rs/core/src/apply_patch.rs
+@@ -40,9 +40,15 @@ pub(crate) fn patch_approval_requirement(
+                 proposed_execpolicy_amendment: None,
+             })
+         }
+-        SafetyCheck::Reject { reason } => Err(FunctionCallError::RespondToModel(format!(
+-            "patch rejected: {reason}"
+-        ))),
++        SafetyCheck::Reject { reason } => {
++            use crate::forge_trace::{Fact, Policy, mark};
++            mark(Fact::Policy {
++                decision: Policy::PatchRejected,
++            });
++            Err(FunctionCallError::RespondToModel(format!(
++                "patch rejected: {reason}"
++            )))
++        }
+     }
+ }
+ 
+diff --git a/codex-rs/core/src/client.rs b/codex-rs/core/src/client.rs
+index 8216d3d..f05a35b 100644
+--- a/codex-rs/core/src/client.rs
++++ b/codex-rs/core/src/client.rs
+@@ -1423,6 +1423,9 @@ impl ModelClient {
+     }
+ 
+     fn check_generation_start(&self, metadata: &CodexResponsesMetadata) -> Result<()> {
++        if !crate::forge_trace::generation_slot() {
++            return Err(CodexErr::Fatal("NEXT Forge generation limit reached".to_owned()));
++        }
+         if let Some(policy) = &self.budget_policy {
+             let _ = metadata;
+             policy.check_start()?;
+@@ -2311,8 +2314,11 @@ impl ResponsesHttpExecutor<'_> {
+                 result_body_destination.as_ref(),
+                 &request.input,
+             );
++            let mut receipt = 0;
+             let stream_result = client
+                 .stream_request_with_observer(request, options, |wire| {
++                    receipt =
++                        crate::forge_trace::encoded(wire, crate::forge_trace::Transport::Http);
+                     inference_trace_attempt.record_started(
+                         wire.clone(),
+                         self.client
+@@ -2322,10 +2328,12 @@ impl ResponsesHttpExecutor<'_> {
+                     );
+                 })
+                 .await;
++            crate::forge_trace::returned(receipt, stream_result.is_ok());
+ 
+             match stream_result {
+                 Ok(stream) => {
+                     return Ok(OpenedModelResponse {
++                        forge_watch: crate::forge_trace::ResponseWatch::new(receipt),
+                         stream,
+                         wait_for_output: false,
+                         telemetry: request_session_telemetry,
+@@ -2718,12 +2726,17 @@ impl ModelClientSession {
+                 result_body_destination.as_ref(),
+                 payload.input,
+             );
++            let mut receipt = 0;
+             let stream_result = websocket_connection
+                 .stream_request_with_observer(
+                     ws_request,
+                     self.websocket_session.connection_reused(),
+                     Some(Arc::clone(&self.turn_state)),
+                     |wire| {
++                        receipt = crate::forge_trace::encoded(
++                            wire,
++                            crate::forge_trace::Transport::Websocket,
++                        );
+                         inference_trace_attempt.record_started(
+                             wire.clone(),
+                             self.client
+@@ -2742,6 +2755,7 @@ impl ModelClientSession {
+                     },
+                 )
+                 .await;
++            crate::forge_trace::returned(receipt, stream_result.is_ok());
+             if let Some(original_item_ids) = original_item_ids {
+                 for (item, original_item_id) in Arc::make_mut(&mut request)
+                     .input
+@@ -2771,6 +2785,7 @@ impl ModelClientSession {
+             })?;
+             let (last_response_tx, last_response_rx) = oneshot::channel();
+             let stream = OpenedModelResponse {
++                forge_watch: crate::forge_trace::ResponseWatch::new(receipt),
+                 stream: stream_result,
+                 wait_for_output: false,
+                 telemetry: request_session_telemetry,
+@@ -3117,6 +3132,7 @@ const STREAM_DROPPED_REASON: &str = "response stream dropped before provider ter
+ /// The transport has opened the provider stream. Its caller now chooses whether
+ /// a synchronous post-hook must finish before Core can use the response.
+ pub(crate) struct OpenedModelResponse {
++    forge_watch: Option<crate::forge_trace::ResponseWatch>,
+     stream: codex_api::ResponseStream,
+     /// Defer provisional events until this attempt has output to publish.
+     pub(crate) wait_for_output: bool,
+@@ -3159,6 +3175,13 @@ impl OpenedModelResponse {
+         } else {
+             self.stream.boxed()
+         };
++        let provider_stream = if let Some(mut watch) = self.forge_watch {
++            provider_stream
++                .inspect(move |event| watch.observe(event))
++                .boxed()
++        } else {
++            provider_stream
++        };
+         let events = crate::model_request::intercept_stream(provider_stream, self.interceptors);
+         let mut stream = map_response_events(
+             request_id,
+diff --git a/codex-rs/core/src/client_tests.rs b/codex-rs/core/src/client_tests.rs
+index 31c623c..9dfd97b 100644
+--- a/codex-rs/core/src/client_tests.rs
++++ b/codex-rs/core/src/client_tests.rs
+@@ -3008,6 +3008,7 @@ async fn intercepted_output_reaches_trace_and_websocket_bookkeeping() -> anyhow:
+     drop(tx_event);
+     let (last_response_tx, last_response_rx) = tokio::sync::oneshot::channel();
+     let mut stream = super::OpenedModelResponse {
++        forge_watch: None,
+         wait_for_output: false,
+         stream: codex_api::ResponseStream {
+             routing_affinity: None,
+diff --git a/codex-rs/core/src/exec.rs b/codex-rs/core/src/exec.rs
+index 10e5a5c..b6614c3 100644
+--- a/codex-rs/core/src/exec.rs
++++ b/codex-rs/core/src/exec.rs
+@@ -974,12 +974,18 @@ async fn consume_output(
+         BufReader::new(stdout_reader),
+         stdout_stream.clone(),
+         /*is_stderr*/ false,
++        stdout_stream
++            .as_ref()
++            .and_then(|_| crate::forge_trace::StreamAudit::open("stdout")),
+         retained_bytes_cap,
+     ));
+     let stderr_handle = tokio::spawn(read_output(
+         BufReader::new(stderr_reader),
+         stdout_stream.clone(),
+         /*is_stderr*/ true,
++        stdout_stream
++            .as_ref()
++            .and_then(|_| crate::forge_trace::StreamAudit::open("stderr")),
+         retained_bytes_cap,
+     ));
+ 
+@@ -1164,6 +1170,7 @@ async fn read_output<R: AsyncRead + Unpin + Send + 'static>(
+     mut reader: R,
+     stream: Option<StdoutStream>,
+     is_stderr: bool,
++    mut audit: Option<crate::forge_trace::StreamAudit>,
+     max_bytes: Option<usize>,
+ ) -> io::Result<StreamOutput<Vec<u8>>> {
+     let mut buf = Vec::with_capacity(
+@@ -1180,10 +1187,19 @@ async fn read_output<R: AsyncRead + Unpin + Send + 'static>(
+             break;
+         }
+ 
++        if let Some(a) = &mut audit {
++            if let Some(spool) = &mut a.spool {
++                spool.append(&tmp[..n]).await;
++            }
++            a.received.add(&tmp[..n]);
++        }
+         if let Some(stream) = &stream
+             && emitted_deltas < MAX_EXEC_OUTPUT_DELTAS_PER_CALL
+         {
+             let chunk = tmp[..n].to_vec();
++            if let Some(a) = &mut audit {
++                a.offer(&chunk);
++            }
+             let msg = EventMsg::ExecCommandOutputDelta(ExecCommandOutputDeltaEvent {
+                 call_id: stream.call_id.clone(),
+                 stream: if is_stderr {
+@@ -1210,6 +1226,15 @@ async fn read_output<R: AsyncRead + Unpin + Send + 'static>(
+         // Continue reading to EOF to avoid back-pressure
+     }
+ 
++    if let Some(a) = audit {
++        let collected = a.received.count();
++        a.finish(
++            collected,
++            true,
++            emitted_deltas == MAX_EXEC_OUTPUT_DELTAS_PER_CALL,
++        )
++        .await;
++    }
+     Ok(StreamOutput {
+         text: buf,
+         truncated_after_lines: None,
+diff --git a/codex-rs/core/src/lib.rs b/codex-rs/core/src/lib.rs
+index da72ae9..b5d2075 100644
+--- a/codex-rs/core/src/lib.rs
++++ b/codex-rs/core/src/lib.rs
+@@ -284,6 +284,7 @@ pub use rollout::read_head_for_summary;
+ pub use rollout::read_session_meta_line;
+ pub use rollout::rollout_date_parts;
+ mod feedback_config;
++pub mod forge_trace;
+ mod function_tool;
+ mod state;
+ pub mod statsig;
+diff --git a/codex-rs/core/src/session/inject.rs b/codex-rs/core/src/session/inject.rs
+index 77bb389..aafd78c 100644
+--- a/codex-rs/core/src/session/inject.rs
++++ b/codex-rs/core/src/session/inject.rs
+@@ -303,13 +303,22 @@ impl Session {
+         items: Vec<ResponseItemEnvelope>,
+         tool_cancellation: &CancellationToken,
+     ) -> u64 {
+-        self.record_history_items(
+-            &step.turn,
+-            &step.settings.model_info,
+-            items,
+-            HistorySource::Tool(tool_cancellation),
+-        )
+-        .await
++        let ids: Vec<_> = items
++            .iter()
++            .filter_map(|item| crate::forge_trace::output_id(&item.item))
++            .collect();
++        let revision = self
++            .record_history_items(
++                &step.turn,
++                &step.settings.model_info,
++                items,
++                HistorySource::Tool(tool_cancellation),
++            )
++            .await;
++        for id in ids {
++            crate::forge_trace::history(self.thread_id, &step.turn.sub_id, id, revision);
++        }
++        revision
+     }
+ 
+     #[tracing::instrument(
+diff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs
+index cb66dd8..cf8bce6 100644
+--- a/codex-rs/core/src/session/mod.rs
++++ b/codex-rs/core/src/session/mod.rs
+@@ -2895,6 +2895,16 @@ impl Session {
+ 
+     /// Persist the event to rollout and send it to clients.
+     pub(crate) async fn send_event(&self, turn_context: &TurnContext, msg: EventMsg) {
++        use crate::forge_trace::{Fact, Key};
++        let fact = match &msg {
++            EventMsg::TurnStarted(_) => Some(Fact::TurnStarted),
++            EventMsg::TurnComplete(_) => Some(Fact::TurnEnded { aborted: false }),
++            EventMsg::TurnAborted(_) => Some(Fact::TurnEnded { aborted: true }),
++            _ => None,
++        };
++        if let Some(fact) = fact {
++            Key::turn(self.thread_id, &turn_context.sub_id).emit(fact);
++        }
+         crate::agent::turn_metrics::record_terminal_event(turn_context, &msg);
+         if let Some((item_id, started_at_ms)) = msg.guardian_command_start() {
+             // The client can see the command before execution. Keep its first start
+diff --git a/codex-rs/core/src/session/turn.rs b/codex-rs/core/src/session/turn.rs
+index 9502dd2..14a7fa8 100644
+--- a/codex-rs/core/src/session/turn.rs
++++ b/codex-rs/core/src/session/turn.rs
+@@ -3356,7 +3356,8 @@ async fn try_run_sampling_request(
+             if interrupt_at_boundary {
+                 SamplingInterrupt::register(&sess, &turn_context, tool_cancellation).await?;
+             }
+-            let mut opened = send.await?;
++            let key = crate::forge_trace::Key::turn(sess.thread_id, &turn_context.sub_id);
++            let mut opened = crate::forge_trace::SAMPLING.scope(key, send).await?;
+             opened.wait_for_output = wait_for_output;
+             Ok(opened)
+         };
+diff --git a/codex-rs/core/src/tools/code_mode/execute_handler.rs b/codex-rs/core/src/tools/code_mode/execute_handler.rs
+index 367af5e..bc6bf77 100644
+--- a/codex-rs/core/src/tools/code_mode/execute_handler.rs
++++ b/codex-rs/core/src/tools/code_mode/execute_handler.rs
+@@ -96,6 +96,9 @@ impl CodeModeExecuteHandler {
+             .await
+             .map_err(FunctionCallError::RespondToModel)?;
+         let cell_id = started_cell.cell_id.clone();
++        crate::forge_trace::mark(crate::forge_trace::Fact::CellOpened {
++            cell: forge_observer::ident(cell_id.as_str()),
++        });
+         tracing::Span::current().record("cell.id", trace_id(cell_id.as_str()));
+         telemetry.cell_id = Some(cell_id.to_string());
+         exec.session
+@@ -136,6 +139,7 @@ impl CodeModeExecuteHandler {
+         // Record the raw runtime boundary. The model-visible custom-tool output
+         // is produced by `handle_runtime_response` and later linked through
+         // `CodeCell.output_item_ids` in the reduced trace.
++        crate::forge_trace::cell_response(&response);
+         code_cell_trace.record_initial_response(&response);
+         // Yielded cells keep running, so terminal lifecycle is only emitted
+         // here when the first response also ended the runtime.
+diff --git a/codex-rs/core/src/tools/code_mode/wait_handler.rs b/codex-rs/core/src/tools/code_mode/wait_handler.rs
+index af2975f..b66988a 100644
+--- a/codex-rs/core/src/tools/code_mode/wait_handler.rs
++++ b/codex-rs/core/src/tools/code_mode/wait_handler.rs
+@@ -151,6 +151,7 @@ impl CodeModeWaitHandler {
+                     FunctionCallError::RespondToModel(error)
+                 })?;
+                 if let codex_code_mode::WaitOutcome::LiveCell(response) = &wait_response {
++                    crate::forge_trace::cell_response(response);
+                     // Dispatch already records failed waits. Re-parsing {"cell_id": 5} during
+                     // replay used to abort the whole trace, and even a valid string can name
+                     // a closed cell. Only the host can confirm which cell this wait reached.
+diff --git a/codex-rs/core/src/tools/orchestrator.rs b/codex-rs/core/src/tools/orchestrator.rs
+index 9433206..115b38d 100644
+--- a/codex-rs/core/src/tools/orchestrator.rs
++++ b/codex-rs/core/src/tools/orchestrator.rs
+@@ -90,9 +90,14 @@ impl ToolOrchestrator {
+                 .map(ActiveNetworkApproval::execution_proxy),
+             ..*attempt
+         };
++        use crate::forge_trace::{Fact, mark};
++        mark(Fact::AttemptStarted);
+         let run_result = tool
+             .run(req, &attempt_with_network_approval, &attempt_tool_ctx)
+             .await;
++        mark(Fact::AttemptReturned {
++            ok: run_result.is_ok(),
++        });
+ 
+         let Some(network_approval) = network_approval else {
+             return (run_result, None);
+@@ -175,11 +180,17 @@ impl ToolOrchestrator {
+             retry_reason: None,
+             network_approval_context: None,
+         };
++        use crate::forge_trace::{Fact, Policy, mark};
+         let request_approval = async |tool: &mut T, action, context| {
+             let approval = tool_ctx
+                 .session
+                 .request_approval(action, context, tool.command_approval())
+                 .await;
++            if approval.result.is_err() {
++                mark(Fact::Policy {
++                    decision: Policy::ApprovalFailed,
++                });
++            }
+             approval.result.map(|_| approval.source)
+         };
+         let initial_approval_source = match &requirement {
+@@ -193,6 +204,9 @@ impl ToolOrchestrator {
+                 None
+             }
+             ExecApprovalRequirement::Forbidden { reason } => {
++                mark(Fact::Policy {
++                    decision: Policy::Forbidden,
++                });
+                 return Err(ToolError::Rejected(reason.clone()));
+             }
+             ExecApprovalRequirement::Skip { .. }
+@@ -207,6 +221,9 @@ impl ToolOrchestrator {
+             }
+         };
+ 
++        mark(Fact::Policy {
++            decision: Policy::Allowed,
++        });
+         // 2) First attempt under the selected sandbox.
+         let has_denied_reads = file_system_sandbox_policy
+             .has_denied_read_restrictions_for_convention(environment.executor_path_convention());
+@@ -513,6 +530,9 @@ impl ToolOrchestrator {
+                     request_approval(tool, action, approval_ctx).await?;
+                 }
+ 
++                mark(Fact::Policy {
++                    decision: Policy::RetryAllowed,
++                });
+                 // Second attempt.
+                 let network_approval_spec = tool.network_approval_spec(req, tool_ctx);
+                 let escalated_attempt_start = Instant::now();
+diff --git a/codex-rs/core/src/tools/parallel.rs b/codex-rs/core/src/tools/parallel.rs
+index 3d1a601..da2830d 100644
+--- a/codex-rs/core/src/tools/parallel.rs
++++ b/codex-rs/core/src/tools/parallel.rs
+@@ -196,11 +196,35 @@ impl ToolCallRuntime {
+         cancellation_token: CancellationToken,
+         call_state: Arc<ToolCallState>,
+     ) -> impl std::future::Future<Output = Result<AnyToolResult, FunctionCallError>> {
++        use crate::forge_trace::{CALL, Fact, Guard, Origin, Outcome};
++        let trace = Guard::dispatch(
++            self.session.thread_id,
++            &step_context.turn.sub_id,
++            &call.call_id,
++            &call.tool_name,
++            match &source {
++                ToolCallSource::Direct => Origin::Direct,
++                ToolCallSource::DirectPlaintextMessage => Origin::Plaintext,
++                ToolCallSource::CodeMode { .. } => Origin::CodeMode,
++            },
++        );
++        let trace_key = trace.key();
++        if let ToolCallSource::CodeMode {
++            cell_id,
++            runtime_tool_call_id,
++        } = &source
++        {
++            trace_key.emit(Fact::CellMember {
++                cell: forge_observer::ident(cell_id),
++                runtime: forge_observer::ident(runtime_tool_call_id),
++            });
++        }
+         if let Err(err) =
+             call_state
+                 .invocation
+                 .reserve(&self.session, &step_context.turn, &call.call_id)
+         {
++            trace.finish(Outcome::Rejected);
+             return Either::Left(std::future::ready(Err(err)));
+         }
+         let registered_tool = step_context.tool_router.registered_tool(&call.tool_name);
+@@ -371,6 +395,17 @@ impl ToolCallRuntime {
+                     record_result_ready(&turn.sub_id, &dispatch_tool_name, &dispatch_call_id);
+                     return Err(ToolDispatchError::Aborted(ToolAbort::BeforeDispatch));
+                 }
++                if crate::forge_trace::tools_controlled() {
++                    let preview=dispatch_call.payload.log_payload();
++                    let permitted=trace_key.permit(dispatch_tool_name.to_string(),&preview)
++                        .or_cancel_tool(&invocation_cancellation_token).await?;
++                    if !permitted {
++                        record_result_ready(&turn.sub_id,&dispatch_tool_name,&dispatch_call_id);
++                        return Err(FunctionCallError::RespondToModel(
++                            "The local supervisor declined this tool request. Do not try to bypass the decision.".to_owned()
++                        ).into());
++                    }
++                }
+                 // Publish the completed path before releasing the admission lock,
+                 // including when cancellation drops the handler future.
+                 let admitted_timing = work_timing.map(|(gate, work)| {
+@@ -396,15 +431,21 @@ impl ToolCallRuntime {
+                         session.services.elicitations.tool_results.subscribe(),
+                     )
+                 });
+-                let result = router
+-                    .dispatch_tool_call_with_state(
+-                        session,
+-                        step_context,
+-                        invocation_cancellation_token,
+-                        tracker,
+-                        dispatch_call,
+-                        source,
+-                        Arc::clone(&dispatch_call_state),
++                trace_key.emit(Fact::Admitted {
++                    parallel: supports_parallel,
++                });
++                let result = CALL
++                    .scope(
++                        trace_key,
++                        router.dispatch_tool_call_with_state(
++                            session,
++                            step_context,
++                            invocation_cancellation_token,
++                            tracker,
++                            dispatch_call,
++                            source,
++                            Arc::clone(&dispatch_call_state),
++                        ),
+                     )
+                     .await;
+                 drop(code_mode_stage);
+@@ -470,6 +511,12 @@ impl ToolCallRuntime {
+                     started.elapsed().as_secs_f32().max(0.1),
+                 )));
+             }
++            trace.finish(match &result {
++                Ok(output) if output.result.success_for_logging() => Outcome::Success,
++                Ok(_) => Outcome::Failure,
++                Err(ToolDispatchError::Aborted(_)) => Outcome::Aborted,
++                Err(ToolDispatchError::Call(_)) => Outcome::Error,
++            });
+             let mut result = match result {
+                 Ok(output) => Ok(output),
+                 Err(ToolDispatchError::Call(error)) => Err(error),
+diff --git a/codex-rs/core/src/tools/registry.rs b/codex-rs/core/src/tools/registry.rs
+index ab9d982..e46374f 100644
+--- a/codex-rs/core/src/tools/registry.rs
++++ b/codex-rs/core/src/tools/registry.rs
+@@ -1188,7 +1188,15 @@ async fn handle_any_tool(
+         let _ = state.handler_started_at.set(Instant::now());
+     }
+     let tool = registered_tool.runtime.as_ref();
+-    let output = tool.handle(invocation.clone()).await?;
++    use crate::forge_trace::{Guard, Outcome};
++    let trace = Guard::handler();
++    let handled = tool.handle(invocation.clone()).await;
++    trace.finish(match &handled {
++        Ok(output) if output.success_for_logging() => Outcome::Success,
++        Ok(_) => Outcome::Failure,
++        Err(_) => Outcome::Error,
++    });
++    let output = handled?;
+     let post_tool_use_payload =
+         CoreToolRuntime::post_tool_use_payload(tool, &invocation, output.as_ref());
+     let result = AnyToolResult {
+diff --git a/codex-rs/core/src/tools/runtimes/apply_patch.rs b/codex-rs/core/src/tools/runtimes/apply_patch.rs
+index 75b7010..ed6fca8 100644
+--- a/codex-rs/core/src/tools/runtimes/apply_patch.rs
++++ b/codex-rs/core/src/tools/runtimes/apply_patch.rs
+@@ -195,6 +195,8 @@ impl ToolRuntime<ApplyPatchRequest, ApplyPatchRuntimeOutput> for ApplyPatchRunti
+         let sandbox = Self::file_system_sandbox_context_for_attempt(req, attempt);
+         let mut stdout = Vec::new();
+         let mut stderr = Vec::new();
++        use crate::forge_trace::{Fact, mark};
++        mark(Fact::PatchStarted);
+         let result = codex_apply_patch::apply_patch_with_options(
+             &req.action.patch,
+             ApplyPatchOptions {
+@@ -222,6 +224,14 @@ impl ToolRuntime<ApplyPatchRequest, ApplyPatchRuntimeOutput> for ApplyPatchRunti
+             Ok(delta) => delta,
+             Err(failure) => failure.into_parts().1,
+         };
++        if !remote {
++            crate::forge_trace::patch_effects(&delta);
++        }
++        mark(Fact::PatchReturned {
++            ok: !failed,
++            changes: delta.changes().len() as u64,
++            exact: delta.is_exact(),
++        });
+         // Count committed paths, including changes made before a later patch failure.
+         for change in delta.changes() {
+             let move_path = match &change.change {
+diff --git a/codex-rs/core/src/tools/runtimes/unified_exec.rs b/codex-rs/core/src/tools/runtimes/unified_exec.rs
+index 9ffd19a..5f929b3 100644
+--- a/codex-rs/core/src/tools/runtimes/unified_exec.rs
++++ b/codex-rs/core/src/tools/runtimes/unified_exec.rs
+@@ -665,6 +665,9 @@ impl<'a> ToolRuntime<UnifiedExecRequest<'_>, UnifiedExecAttempt> for UnifiedExec
+             .await;
+         let mut process =
+             with_launch_failure_events(process, prepared, ctx, &mut self.command_approval).await?;
++        crate::forge_trace::mark(crate::forge_trace::Fact::ProcessOpened {
++            session: req.process_id,
++        });
+         process._shell_snapshot = shell_snapshot;
+         Ok(UnifiedExecAttempt {
+             command_approval: std::mem::take(&mut self.command_approval),
+diff --git a/codex-rs/core/src/unified_exec/async_watcher.rs b/codex-rs/core/src/unified_exec/async_watcher.rs
+index de85534..6e0c4f4 100644
+--- a/codex-rs/core/src/unified_exec/async_watcher.rs
++++ b/codex-rs/core/src/unified_exec/async_watcher.rs
+@@ -41,6 +41,7 @@ pub(crate) const TRAILING_OUTPUT_GRACE: Duration = Duration::from_millis(100);
+ const UNIFIED_EXEC_OUTPUT_DELTA_MAX_BYTES: usize = 8192;
+ 
+ struct Emitter {
++    audit: Option<crate::forge_trace::StreamAudit>,
+     remaining_deltas: usize,
+     session: Arc<Session>,
+     turn: Arc<TurnContext>,
+@@ -59,7 +60,9 @@ pub(crate) fn start_streaming_output(process: &UnifiedExecProcess, context: &Uni
+     let exit_token = process.cancellation_token();
+     let output_closed = process.output_handles().output_closed.clone();
+ 
++    let measured = process.output_handles().output_buffer.clone();
+     let emitter = Emitter {
++        audit: crate::forge_trace::StreamAudit::open("unified"),
+         remaining_deltas: MAX_EXEC_OUTPUT_DELTAS_PER_CALL,
+         session: Arc::clone(&context.session),
+         turn: Arc::clone(&context.step_context.turn),
+@@ -96,11 +99,11 @@ pub(crate) fn start_streaming_output(process: &UnifiedExecProcess, context: &Uni
+                 received = receiver.recv() => {
+                     let chunk = match received {
+                         Ok(chunk) => chunk,
+-                        Err(RecvError::Lagged(_)) => continue,
++                        Err(RecvError::Lagged(n)) => {if let Some(a)=&mut output.emitter.audit{a.lagged+=n;}continue;},
+                         Err(RecvError::Closed) => break,
+                     };
+ 
+-                    output.push(chunk).await;
++                    output.receive(chunk,&mut receiver,&output_closed).await;
+                 }
+             }
+         }
+@@ -110,18 +113,32 @@ pub(crate) fn start_streaming_output(process: &UnifiedExecProcess, context: &Uni
+             loop {
+                 let chunk = match receiver.try_recv() {
+                     Ok(chunk) => chunk,
+-                    Err(tokio::sync::broadcast::error::TryRecvError::Lagged(_)) => continue,
++                    Err(tokio::sync::broadcast::error::TryRecvError::Lagged(n)) => {
++                        if let Some(a) = &mut output.emitter.audit {
++                            a.lagged += n;
++                        }
++                        continue;
++                    }
+                     Err(
+                         tokio::sync::broadcast::error::TryRecvError::Empty
+                         | tokio::sync::broadcast::error::TryRecvError::Closed,
+                     ) => break,
+                 };
+ 
+-                output.push(chunk).await;
++                output.receive(chunk, &mut receiver, &output_closed).await;
+             }
+         }
+ 
+-        output.finish().await;
++        let emitter = output.finish().await;
++        if let Some(mut a) = emitter.audit {
++            let (observed, closed) = {
++                let mut source = measured.lock().await;
++                a.spool = source.spool.take();
++                (source.measured.count(), output_closed.is_cancelled())
++            };
++            a.finish(observed, closed, emitter.remaining_deltas == 0)
++                .await;
++        }
+         output_drained.notify_one();
+     });
+ }
+@@ -220,6 +237,49 @@ pub(crate) fn exit_watcher(
+ }
+ 
+ impl<const MAX_BYTES: usize> Buffer<MAX_BYTES> {
++    /// Coalesce small PTY reads into bounded notifications only in the private
++    /// journal mode. The subscription meter sees the original chunks before
++    /// coalescing. Never wait on idle output after closure or quota exhaustion.
++    async fn receive(
++        &mut self,
++        mut chunk: Vec<u8>,
++        rx: &mut tokio::sync::broadcast::Receiver<Vec<u8>>,
++        closed: &tokio_util::sync::CancellationToken,
++    ) {
++        use tokio::sync::broadcast::error::{RecvError, TryRecvError};
++        if let Some(a) = &mut self.emitter.audit {
++            a.received.add(&chunk);
++            if self.emitter.remaining_deltas == 0 {
++                return;
++            }
++            let deadline = Instant::now() + Duration::from_millis(3);
++            while chunk.len() < MAX_BYTES && Instant::now() < deadline {
++                let next = match rx.try_recv() {
++                    Ok(v) => v,
++                    Err(TryRecvError::Lagged(n)) => {
++                        a.lagged += n;
++                        continue;
++                    }
++                    Err(TryRecvError::Empty) if !closed.is_cancelled() => {
++                        tokio::select! {
++                            v=rx.recv()=>match v{
++                                Ok(v)=>v,
++                                Err(RecvError::Lagged(n))=>{a.lagged+=n;continue;}
++                                Err(RecvError::Closed)=>break,
++                            },
++                            _=closed.cancelled()=>break,
++                            _=tokio::time::sleep_until(deadline)=>break,
++                        }
++                    }
++                    Err(_) => break,
++                };
++                a.received.add(&next);
++                chunk.extend_from_slice(&next);
++            }
++        }
++        self.push(chunk).await;
++    }
++
+     async fn push(&mut self, mut bytes: Vec<u8>) {
+         const {
+             assert!(
+@@ -259,7 +319,7 @@ impl<const MAX_BYTES: usize> Buffer<MAX_BYTES> {
+         while emitter.emit(&mut next_chunk).await {}
+     }
+ 
+-    async fn finish(self) {
++    async fn finish(self) -> Emitter {
+         let Self {
+             pending,
+             mut emitter,
+@@ -269,6 +329,7 @@ impl<const MAX_BYTES: usize> Buffer<MAX_BYTES> {
+             "only an incomplete UTF-8 scalar can remain"
+         );
+         emitter.emit(|| pending).await;
++        emitter
+     }
+ }
+ 
+@@ -277,6 +338,7 @@ impl Emitter {
+     async fn emit(&mut self, make_chunk: impl FnOnce() -> Vec<u8>) -> bool {
+         let Self {
+             remaining_deltas,
++            audit,
+             session,
+             turn,
+             call_id,
+@@ -287,6 +349,9 @@ impl Emitter {
+         let chunk = make_chunk();
+         let emit = !chunk.is_empty();
+         if emit {
++            if let Some(a) = audit {
++                a.offer(&chunk);
++            }
+             let event = ExecCommandOutputDeltaEvent {
+                 call_id: call_id.clone(),
+                 stream: ExecOutputStream::Stdout,
+diff --git a/codex-rs/core/src/unified_exec/async_watcher_tests.rs b/codex-rs/core/src/unified_exec/async_watcher_tests.rs
+index aa85631..6e3b15a 100644
+--- a/codex-rs/core/src/unified_exec/async_watcher_tests.rs
++++ b/codex-rs/core/src/unified_exec/async_watcher_tests.rs
+@@ -394,6 +394,7 @@ async fn streaming_output_bounds_invalid_bytes() {
+     let mut output = Buffer::<8> {
+         pending: Vec::new(),
+         emitter: Emitter {
++            audit: None,
+             remaining_deltas: 2,
+             session,
+             turn,
+diff --git a/codex-rs/core/src/unified_exec/process.rs b/codex-rs/core/src/unified_exec/process.rs
+index d974ab3..3ed7287 100644
+--- a/codex-rs/core/src/unified_exec/process.rs
++++ b/codex-rs/core/src/unified_exec/process.rs
+@@ -45,12 +45,23 @@ const REMOTE_OUTPUT_DRAIN_GRACE: Duration = Duration::from_secs(5);
+ /// Append both under the same lock so cancellation cannot split an update.
+ #[derive(Default)]
+ pub(crate) struct OutputBuffers<const MAX_BYTES: usize = UNIFIED_EXEC_OUTPUT_MAX_BYTES> {
++    pub(super) measured: forge_observer::StreamMeter,
++    pub(super) spool: Option<crate::forge_trace::Spool>,
+     pub(super) pending: HeadTailBuffer<MAX_BYTES>,
+     pub(super) transcript: HeadTailBuffer<MAX_BYTES>,
+ }
+ 
+ impl<const MAX_BYTES: usize> OutputBuffers<MAX_BYTES> {
++    async fn capture(&mut self, stream: ExecOutputStream, chunk: &[u8]) {
++        if let Some(spool) = &mut self.spool {
++            spool.append(chunk).await;
++        }
++        self.push_chunk(stream, chunk);
++    }
+     pub(super) fn push_chunk(&mut self, _stream: ExecOutputStream, chunk: &[u8]) {
++        if crate::forge_trace::recording() {
++            self.measured.add(chunk);
++        }
+         self.pending.push_chunk(chunk);
+         self.transcript.push_chunk(chunk);
+     }
+@@ -97,6 +108,7 @@ pub(crate) struct UnifiedExecProcess {
+     process_handle: ProcessHandle,
+     startup_handoff: OnceLock<StartupHandoff>,
+     output_tx: broadcast::Sender<Vec<u8>>,
++    initial_output: std::sync::Mutex<Option<broadcast::Receiver<Vec<u8>>>>,
+     output: OutputHandles,
+     output_drained: Arc<Notify>,
+     interaction_lock: Arc<Mutex<()>>,
+@@ -128,7 +140,10 @@ impl UnifiedExecProcess {
+         drain_policy: OutputDrainPolicy,
+     ) -> Self {
+         let output = OutputHandles {
+-            output_buffer: Arc::new(Mutex::new(OutputBuffers::default())),
++            output_buffer: Arc::new(Mutex::new(OutputBuffers {
++                spool: crate::forge_trace::Spool::open(),
++                ..OutputBuffers::default()
++            })),
+             output_notify: Arc::new(Notify::new()),
+             output_closed: CancellationToken::new(),
+             cancellation_token: CancellationToken::new(),
+@@ -136,13 +151,22 @@ impl UnifiedExecProcess {
+             collection_finished: CancellationToken::new(),
+         };
+         let output_drained = Arc::new(Notify::new());
+-        let (output_tx, _) = broadcast::channel(64);
++        let capacity = if crate::forge_trace::recording() {
++            1024
++        } else {
++            64
++        };
++        let (output_tx, initial) = broadcast::channel(capacity);
++        // Keep the bounded startup window, including bytes sent before Begin was published.
++        let initial_output =
++            std::sync::Mutex::new(crate::forge_trace::recording().then_some(initial));
+         let (state_tx, state_rx) = watch::channel(ProcessState::default());
+ 
+         Self {
+             process_handle,
+             startup_handoff: OnceLock::new(),
+             output_tx,
++            initial_output,
+             output,
+             output_drained,
+             interaction_lock: Arc::new(Mutex::new(())),
+@@ -185,7 +209,11 @@ impl UnifiedExecProcess {
+     }
+ 
+     pub(super) fn output_receiver(&self) -> tokio::sync::broadcast::Receiver<Vec<u8>> {
+-        self.output_tx.subscribe()
++        self.initial_output
++            .lock()
++            .ok()
++            .and_then(|mut slot| slot.take())
++            .unwrap_or_else(|| self.output_tx.subscribe())
+     }
+ 
+     pub(super) fn cancellation_token(&self) -> CancellationToken {
+@@ -609,7 +637,7 @@ impl UnifiedExecProcess {
+                     for chunk in chunks.into_iter().filter(|chunk| chunk.seq > last_seq) {
+                         let bytes = chunk.chunk.into_inner();
+                         let mut guard = output_buffer.lock().await;
+-                        guard.push_chunk(chunk.stream, &bytes);
++                        guard.capture(chunk.stream, &bytes).await;
+                         drop(guard);
+                         let _ = output_tx.send(bytes);
+                         output_notify.notify_waiters();
+@@ -647,7 +675,7 @@ impl UnifiedExecProcess {
+                         last_seq = chunk.seq;
+                         let bytes = chunk.chunk.into_inner();
+                         let mut guard = output_buffer.lock().await;
+-                        guard.push_chunk(chunk.stream, &bytes);
++                        guard.capture(chunk.stream, &bytes).await;
+                         drop(guard);
+                         let _ = output_tx.send(bytes);
+                         output_notify.notify_waiters();
+@@ -714,7 +742,7 @@ impl UnifiedExecProcess {
+                     chunk = stderr.recv(), if stderr_open => (ExecOutputStream::Stderr, chunk),
+                 };
+                 if let Some(chunk) = chunk {
+-                    output_buffer.lock().await.push_chunk(stream, &chunk);
++                    output_buffer.lock().await.capture(stream, &chunk).await;
+                     let _ = output_tx.send(chunk);
+                     output_notify.notify_waiters();
+                 } else if stream == ExecOutputStream::Stdout {
+diff --git a/codex-rs/core/src/unified_exec/process_manager.rs b/codex-rs/core/src/unified_exec/process_manager.rs
+index 02be8ec..f0c9065 100644
+--- a/codex-rs/core/src/unified_exec/process_manager.rs
++++ b/codex-rs/core/src/unified_exec/process_manager.rs
+@@ -543,9 +543,13 @@ impl UnifiedExecProcessManager {
+                 result = &mut command => result,
+             }
+         };
++        // NEXT Forge: task locals do not propagate across the tracked command spawn.
++        let key = crate::forge_trace::CALL
++            .try_with(Clone::clone)
++            .unwrap_or_default();
+         let result = self
+             .startup_publications
+-            .spawn(task.in_current_span())
++            .spawn(crate::forge_trace::CALL.scope(key, task).in_current_span())
+             .await
+             .map_err(|err| UnifiedExecError::process_failed(err.to_string()))?;
+         let outcome = match &result {
+@@ -969,6 +973,12 @@ impl UnifiedExecProcessManager {
+             (None, exit_code)
+         };
+ 
++        crate::forge_trace::mark(crate::forge_trace::Fact::CommandOutput {
++            exit_code,
++            pending: response_process_id.is_some(),
++            bytes: collected_output.total_bytes() as u64,
++            omitted: collected_output.omitted_bytes() as u64,
++        });
+         let response = ExecCommandToolOutput {
+             event_call_id: context.call_id.clone(),
+             chunk_id,
+@@ -1029,6 +1039,10 @@ impl UnifiedExecProcessManager {
+         request: WriteStdinRequest<'_>,
+     ) -> Result<ExecCommandToolOutput, UnifiedExecError> {
+         let process_id = request.terminal.process_id;
++        crate::forge_trace::mark(crate::forge_trace::Fact::PollSession {
++            session: process_id,
++            original: forge_observer::ident(&request.terminal.call_id),
++        });
+         let locked_process = &request.terminal.process;
+         if let Some(call_id) = trace_id(&request.terminal.call_id) {
+             tracing::Span::current().record("original_exec_call_id", call_id);
+@@ -1230,6 +1244,12 @@ impl UnifiedExecProcessManager {
+             }
+         };
+ 
++        crate::forge_trace::mark(crate::forge_trace::Fact::CommandOutput {
++            exit_code,
++            pending: process_id.is_some(),
++            bytes: collected_output.total_bytes() as u64,
++            omitted: collected_output.omitted_bytes() as u64,
++        });
+         let response = ExecCommandToolOutput {
+             event_call_id,
+             chunk_id,
+diff --git a/codex-rs/utils/pty/src/lib.rs b/codex-rs/utils/pty/src/lib.rs
+index 8b0070f..a632a27 100644
+--- a/codex-rs/utils/pty/src/lib.rs
++++ b/codex-rs/utils/pty/src/lib.rs
+@@ -28,6 +28,7 @@ pub const DEFAULT_OUTPUT_BYTES_CAP: usize = 1024 * 1024;
+ pub use pipe::spawn_process as spawn_pipe_process;
+ /// Spawn a non-interactive process using regular pipes, but close stdin immediately.
+ pub use pipe::spawn_process_no_stdin as spawn_pipe_process_no_stdin;
++pub use process::DriverOutput;
+ /// Driver-backed process adapter used by integrations with their own process transport.
+ pub use process::ProcessDriver;
+ /// Handle for interacting with a spawned process (PTY or pipe).
+diff --git a/codex-rs/utils/pty/src/process.rs b/codex-rs/utils/pty/src/process.rs
+index 8b7d81a..18d2ee5 100644
+--- a/codex-rs/utils/pty/src/process.rs
++++ b/codex-rs/utils/pty/src/process.rs
+@@ -387,10 +387,10 @@ pub struct SpawnedProcess {
+ }
+ 
+ /// Driver-backed process handles for non-standard spawn backends.
+-pub struct ProcessDriver {
++pub struct ProcessDriver<R = broadcast::Receiver<Vec<u8>>> {
+     pub writer_tx: mpsc::Sender<Vec<u8>>,
+-    pub stdout_rx: broadcast::Receiver<Vec<u8>>,
+-    pub stderr_rx: Option<broadcast::Receiver<Vec<u8>>>,
++    pub stdout_rx: R,
++    pub stderr_rx: Option<R>,
+     pub exit_rx: oneshot::Receiver<i32>,
+     pub terminator: Option<Box<dyn FnMut() + Send + Sync>>,
+     pub writer_handle: Option<JoinHandle<()>>,
+@@ -400,8 +400,32 @@ pub struct ProcessDriver {
+     pub tty: bool,
+ }
+ 
++/// An existing broadcast driver or a lossless single-reader transport.
++pub enum DriverOutput {
++    Broadcast(broadcast::Receiver<Vec<u8>>),
++    Pipe(mpsc::Receiver<Vec<u8>>),
++}
++impl From<broadcast::Receiver<Vec<u8>>> for DriverOutput {
++    fn from(receiver: broadcast::Receiver<Vec<u8>>) -> Self {
++        Self::Broadcast(receiver)
++    }
++}
++impl From<mpsc::Receiver<Vec<u8>>> for DriverOutput {
++    fn from(receiver: mpsc::Receiver<Vec<u8>>) -> Self {
++        Self::Pipe(receiver)
++    }
++}
++impl DriverOutput {
++    async fn recv(&mut self) -> Result<Vec<u8>, broadcast::error::RecvError> {
++        match self {
++            Self::Broadcast(rx) => rx.recv().await,
++            Self::Pipe(rx) => rx.recv().await.ok_or(broadcast::error::RecvError::Closed),
++        }
++    }
++}
++
+ /// Build a `SpawnedProcess` from a driver that supplies stdin/output/exit channels.
+-pub fn spawn_from_driver(driver: ProcessDriver) -> SpawnedProcess {
++pub fn spawn_from_driver<R: Into<DriverOutput>>(driver: ProcessDriver<R>) -> SpawnedProcess {
+     let ProcessDriver {
+         writer_tx,
+         stdout_rx: stdout_driver_rx,
+@@ -421,7 +445,7 @@ pub fn spawn_from_driver(driver: ProcessDriver) -> SpawnedProcess {
+     let (stderr_tx, stderr_rx) = mpsc::channel::<Vec<u8>>(256);
+     let (exit_seen_tx, exit_seen_rx) = watch::channel(false);
+     let spawn_stream_reader =
+-        |mut output_rx: broadcast::Receiver<Vec<u8>>,
++        |mut output_rx: DriverOutput,
+          output_tx: mpsc::Sender<Vec<u8>>,
+          mut exit_seen_rx: watch::Receiver<bool>| {
+             tokio::spawn(async move {
+@@ -456,10 +480,11 @@ pub fn spawn_from_driver(driver: ProcessDriver) -> SpawnedProcess {
+                 }
+             })
+         };
+-    let reader_handle = spawn_stream_reader(stdout_driver_rx, stdout_tx, exit_seen_rx.clone());
++    let reader_handle =
++        spawn_stream_reader(stdout_driver_rx.into(), stdout_tx, exit_seen_rx.clone());
+     let stderr_reader_handle = stderr_driver_rx
+         .take()
+-        .map(|rx| spawn_stream_reader(rx, stderr_tx, exit_seen_rx));
++        .map(|rx| spawn_stream_reader(rx.into(), stderr_tx, exit_seen_rx));
+ 
+     let writer_handle = writer_handle.unwrap_or_else(|| tokio::spawn(async {}));
+ 
+diff --git a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/elevated.rs b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/elevated.rs
+index 0fd0ba9..33c3f7c 100644
+--- a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/elevated.rs
++++ b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/elevated.rs
+@@ -24,7 +24,6 @@ use codex_utils_pty::SpawnedProcess;
+ use std::collections::HashMap;
+ use std::path::Path;
+ use std::path::PathBuf;
+-use tokio::sync::broadcast;
+ use tokio::sync::mpsc;
+ use tokio::sync::oneshot;
+ 
+@@ -229,11 +228,11 @@ pub(crate) async fn spawn_windows_sandbox_session_elevated_for_permission_profil
+     let (pipe_write, pipe_read) = transport.into_files();
+ 
+     let (writer_tx, writer_rx) = mpsc::channel::<Vec<u8>>(128);
+-    let (stdout_tx, stdout_rx) = broadcast::channel::<Vec<u8>>(256);
++    let (stdout_tx, stdout_rx) = mpsc::channel::<Vec<u8>>(256);
+     let stderr_rx = if tty {
+         None
+     } else {
+-        Some(broadcast::channel::<Vec<u8>>(256))
++        Some(mpsc::channel::<Vec<u8>>(256))
+     };
+     let (exit_tx, exit_rx) = oneshot::channel::<i32>();
+ 
+diff --git a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/legacy.rs b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/legacy.rs
+index d2bfe79..23ba149 100644
+--- a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/legacy.rs
++++ b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/legacy.rs
+@@ -36,7 +36,6 @@ use std::path::Path;
+ use std::ptr;
+ use std::sync::Arc;
+ use std::sync::Mutex as StdMutex;
+-use tokio::sync::broadcast;
+ use tokio::sync::mpsc;
+ use tokio::sync::oneshot;
+ use windows_sys::Win32::Foundation::CloseHandle;
+@@ -88,8 +87,8 @@ fn spawn_legacy_process(
+     private_desktop_name: Option<&str>,
+     tty: bool,
+     stdin_open: bool,
+-    stdout_tx: broadcast::Sender<Vec<u8>>,
+-    stderr_tx: Option<broadcast::Sender<Vec<u8>>>,
++    stdout_tx: mpsc::Sender<Vec<u8>>,
++    stderr_tx: Option<mpsc::Sender<Vec<u8>>>,
+     writer_rx: mpsc::Receiver<Vec<u8>>,
+     logs_base_dir: Option<&Path>,
+ ) -> Result<LegacyProcessHandles> {
+@@ -178,12 +177,12 @@ fn spawn_legacy_process(
+ 
+ fn spawn_output_reader(
+     output_read: HANDLE,
+-    output_tx: broadcast::Sender<Vec<u8>>,
++    output_tx: mpsc::Sender<Vec<u8>>,
+ ) -> std::thread::JoinHandle<()> {
+     // SAFETY: The spawn path transfers this pipe's read end to the reader.
+     let output_read = unsafe { OwnedHandle::from_raw_handle(output_read) };
+     read_handle_loop(output_read, move |chunk| {
+-        let _ = output_tx.send(chunk.to_vec());
++        let _ = output_tx.blocking_send(chunk.to_vec());
+     })
+ }
+ 
+@@ -396,11 +395,11 @@ pub(crate) async fn spawn_windows_sandbox_session_legacy(
+     )?;
+ 
+     let (writer_tx, writer_rx) = mpsc::channel::<Vec<u8>>(128);
+-    let (stdout_tx, stdout_rx) = broadcast::channel::<Vec<u8>>(256);
++    let (stdout_tx, stdout_rx) = mpsc::channel::<Vec<u8>>(256);
+     let stderr_rx = if tty {
+         None
+     } else {
+-        Some(broadcast::channel::<Vec<u8>>(256))
++        Some(mpsc::channel::<Vec<u8>>(256))
+     };
+     let (exit_tx, exit_rx) = oneshot::channel::<i32>();
+ 
+diff --git a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common.rs b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common.rs
+index 05a8778..98296b7 100644
+--- a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common.rs
++++ b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common.rs
+@@ -14,11 +14,13 @@ use codex_utils_pty::TerminalSize;
+ use codex_utils_pty::WindowsTtyInputNormalizer;
+ use codex_utils_pty::spawn_from_driver;
+ use std::fs::File;
+-use tokio::sync::broadcast;
+ use tokio::sync::mpsc;
+ use tokio::sync::oneshot;
+ 
+-pub(crate) fn finish_driver_spawn(driver: ProcessDriver, stdin_open: bool) -> SpawnedProcess {
++pub(crate) fn finish_driver_spawn(
++    driver: ProcessDriver<mpsc::Receiver<Vec<u8>>>,
++    stdin_open: bool,
++) -> SpawnedProcess {
+     let spawned = spawn_from_driver(driver);
+     if !stdin_open {
+         spawned.session.close_stdin();
+@@ -77,10 +79,12 @@ pub(crate) fn start_runner_stdin_writer(
+     })
+ }
+ 
++// Only the dedicated OS pipe reader waits for capacity. Dropping the
++// receiver unblocks it immediately, including when a process is cancelled.
+ pub(crate) fn start_runner_stdout_reader(
+     mut pipe_read: File,
+-    stdout_tx: broadcast::Sender<Vec<u8>>,
+-    stderr_tx: Option<broadcast::Sender<Vec<u8>>>,
++    stdout_tx: mpsc::Sender<Vec<u8>>,
++    stderr_tx: Option<mpsc::Sender<Vec<u8>>>,
+     exit_tx: oneshot::Sender<i32>,
+ ) {
+     std::thread::spawn(move || {
+@@ -110,13 +114,13 @@ pub(crate) fn start_runner_stdout_reader(
+                     if let Ok(data) = decode_bytes(&payload.data_b64) {
+                         match payload.stream {
+                             OutputStream::Stdout => {
+-                                let _ = stdout_tx.send(data);
++                                let _ = stdout_tx.blocking_send(data);
+                             }
+                             OutputStream::Stderr => {
+                                 if let Some(stderr_tx) = stderr_tx.as_ref() {
+-                                    let _ = stderr_tx.send(data);
++                                    let _ = stderr_tx.blocking_send(data);
+                                 } else {
+-                                    let _ = stdout_tx.send(data);
++                                    let _ = stdout_tx.blocking_send(data);
+                                 }
+                             }
+                         }
+@@ -162,14 +166,14 @@ pub(crate) fn make_runner_resizer(
+ 
+ fn send_runner_error(
+     message: &str,
+-    stdout_tx: &broadcast::Sender<Vec<u8>>,
+-    stderr_tx: Option<&broadcast::Sender<Vec<u8>>>,
++    stdout_tx: &mpsc::Sender<Vec<u8>>,
++    stderr_tx: Option<&mpsc::Sender<Vec<u8>>>,
+ ) {
+     let formatted = format!("runner error: {message}\n").into_bytes();
+     if let Some(stderr_tx) = stderr_tx {
+-        let _ = stderr_tx.send(formatted);
++        let _ = stderr_tx.blocking_send(formatted);
+     } else {
+-        let _ = stdout_tx.send(formatted);
++        let _ = stdout_tx.blocking_send(formatted);
+     }
+ }
+ 
+diff --git a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common_tests.rs b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common_tests.rs
+index 1a957e1..69b2ba1 100644
+--- a/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common_tests.rs
++++ b/codex-rs/windows-sandbox-rs/src/unified_exec/backends/windows_common_tests.rs
+@@ -25,7 +25,7 @@ fn runner_result_reporting_preserves_exit_and_closed_pipe_results() -> Result<()
+             )?;
+         }
+         frames.rewind()?;
+-        let (stdout_tx, _stdout_rx) = broadcast::channel(1);
++        let (stdout_tx, _stdout_rx) = mpsc::channel(1);
+         let (exit_tx, exit_rx) = oneshot::channel();
+         start_runner_stdout_reader(frames, stdout_tx, /*stderr_tx*/ None, exit_tx);
+         assert_eq!(exit_rx.blocking_recv()?, exit_code.unwrap_or(-1));
+diff --git a/codex-rs/windows-sandbox-rs/src/unified_exec/tests.rs b/codex-rs/windows-sandbox-rs/src/unified_exec/tests.rs
+index d69aa0f..7d55148 100644
+--- a/codex-rs/windows-sandbox-rs/src/unified_exec/tests.rs
++++ b/codex-rs/windows-sandbox-rs/src/unified_exec/tests.rs
+@@ -38,7 +38,6 @@ use std::time::Duration;
+ use std::time::Instant;
+ use tempfile::TempDir;
+ use tokio::runtime::Builder;
+-use tokio::sync::broadcast;
+ use tokio::sync::mpsc;
+ use tokio::sync::oneshot;
+ use tokio::time::timeout;
+@@ -544,7 +543,7 @@ fn finish_driver_spawn_keeps_stdin_open_when_requested() {
+     let runtime = current_thread_runtime();
+     runtime.block_on(async move {
+         let (writer_tx, mut writer_rx) = mpsc::channel::<Vec<u8>>(1);
+-        let (_stdout_tx, stdout_rx) = broadcast::channel::<Vec<u8>>(1);
++        let (_stdout_tx, stdout_rx) = mpsc::channel::<Vec<u8>>(1);
+         let (exit_tx, exit_rx) = oneshot::channel::<i32>();
+         drop(exit_tx);
+ 
+@@ -577,7 +576,7 @@ fn finish_driver_spawn_closes_stdin_when_not_requested() {
+     let runtime = current_thread_runtime();
+     runtime.block_on(async move {
+         let (writer_tx, _writer_rx) = mpsc::channel::<Vec<u8>>(1);
+-        let (_stdout_tx, stdout_rx) = broadcast::channel::<Vec<u8>>(1);
++        let (_stdout_tx, stdout_rx) = mpsc::channel::<Vec<u8>>(1);
+         let (exit_tx, exit_rx) = oneshot::channel::<i32>();
+         drop(exit_tx);
+ 
+diff --git a/codex-rs/core/src/forge_trace.rs b/codex-rs/core/src/forge_trace.rs
+new file mode 100644
+index 0000000..17fdf8d
+--- /dev/null
++++ b/codex-rs/core/src/forge_trace.rs
+@@ -0,0 +1,824 @@
++//! NEXT Forge extension. Enabled only by the launcher of a private app-server.
++//! No model text, tool arguments, private results, headers or file contents.
++use codex_protocol::{ThreadId, models::ResponseItem};
++pub(crate) use forge_observer::{Fact, Origin, Outcome, Policy, Transport};
++use forge_observer::{Frame, Record, digest, ident};
++use serde::Deserialize;
++use std::{
++    collections::HashMap,
++    fs::{File, OpenOptions},
++    io::Write,
++    path::PathBuf,
++    sync::{Mutex, OnceLock},
++    time::{Instant, SystemTime, UNIX_EPOCH},
++};
++
++struct Journal {
++    file: File,
++    instance: String,
++    start: Instant,
++    seq: u64,
++    previous: String,
++    direct: HashMap<(String, String, String), u64>,
++    broken: bool,
++}
++static SOURCE: OnceLock<Mutex<Journal>> = OnceLock::new();
++#[derive(Default, Clone)]
++pub(crate) struct Key {
++    thread: String,
++    turn: String,
++    call: String,
++    span: u64,
++}
++impl Key {
++    pub(crate) fn turn(thread: ThreadId, turn: &str) -> Self {
++        Self {
++            thread: thread.to_string(),
++            turn: ident(turn),
++            ..Self::default()
++        }
++    }
++    fn identity(&self) -> (String, String, String) {
++        (self.thread.clone(), self.turn.clone(), self.call.clone())
++    }
++    pub(crate) fn emit(&self, fact: Fact) -> u64 {
++        SOURCE
++            .get()
++            .and_then(|s| s.lock().ok())
++            .map_or(0, |mut j| j.write(self, fact))
++    }
++}
++impl Journal {
++    fn write(&mut self, k: &Key, fact: Fact) -> u64 {
++        if self.broken {
++            return 0;
++        }
++        let n = self.seq + 1;
++        let terminal = matches!(fact, Fact::TurnStarted | Fact::TurnEnded { .. });
++        let mut span = k.span;
++        if let Fact::Dispatched { origin, .. } = &fact {
++            span = n;
++            if *origin != Origin::CodeMode {
++                // Duplicate call ids are ambiguous. Do not attach a later output by guesswork.
++                self.direct
++                    .entry(k.identity())
++                    .and_modify(|x| *x = 0)
++                    .or_insert(n);
++            }
++        } else if matches!(fact, Fact::HistoryReturned { .. } | Fact::Included { .. }) {
++            let Some(&unique) = self.direct.get(&k.identity()) else {
++                return 0;
++            };
++            if unique == 0 {
++                return 0;
++            }
++            span = unique;
++        }
++        let frame = Frame {
++            schema: forge_observer::SCHEMA,
++            instance: self.instance.clone(),
++            pid: std::process::id(),
++            seq: n,
++            elapsed_us: self.start.elapsed().as_micros() as u64,
++            unix_ms: SystemTime::now()
++                .duration_since(UNIX_EPOCH)
++                .unwrap_or_default()
++                .as_millis() as u64,
++            previous: self.previous.clone(),
++            thread: k.thread.clone(),
++            turn: k.turn.clone(),
++            call: k.call.clone(),
++            span,
++            fact,
++        };
++        self.broken = true;
++        let Ok(checksum) = frame.checksum() else {
++            return 0;
++        };
++        let Ok(mut line) = serde_json::to_vec(&Record {
++            frame,
++            checksum: checksum.clone(),
++        }) else {
++            return 0;
++        };
++        line.push(b'\n');
++        if line.len() as u64 > forge_observer::LIMIT || self.file.write_all(&line).is_err() {
++            return 0;
++        }
++        self.previous = checksum;
++        self.seq = n;
++        self.broken = false;
++        if terminal {
++            let _ = self.file.sync_data();
++        }
++        n
++    }
++}
++pub fn start() {
++    let Some(path) = std::env::var_os(forge_observer::PATH_ENV).map(PathBuf::from) else {
++        return;
++    };
++    let Ok(instance) = std::env::var(forge_observer::INSTANCE_ENV) else {
++        return;
++    };
++    if instance.len() != 32
++        || !instance.bytes().all(|b| b.is_ascii_hexdigit())
++        || !path.is_absolute()
++        || path.file_name().and_then(|p| p.to_str()) != Some(format!("{instance}.ndjson").as_str())
++    {
++        return;
++    }
++    let mut opts = OpenOptions::new();
++    opts.create_new(true).write(true);
++    #[cfg(windows)]
++    {
++        use std::os::windows::fs::OpenOptionsExt;
++        opts.share_mode(1);
++    }
++    let Ok(file) = opts.open(&path) else { return };
++    let archive_mib = configure_archive(&path, &instance);
++    if SOURCE
++        .set(Mutex::new(Journal {
++            file,
++            instance,
++            start: Instant::now(),
++            seq: 0,
++            previous: String::new(),
++            direct: HashMap::new(),
++            broken: false,
++        }))
++        .is_ok()
++    {
++        Key::default().emit(Fact::Hello {
++            core: env!("CARGO_PKG_VERSION").to_string(),
++            archive_mib,
++        });
++        if std::env::var_os("NEXT_FORGE_CONTROL").is_some() {
++            let Ok(control) = Control::connect(path.with_extension("ticket")) else {
++                std::process::exit(78);
++            };
++            let _ = CONTROL.set(control);
++        }
++    }
++}
++tokio::task_local! {
++    pub(crate) static CALL: Key;
++    pub(crate) static SAMPLING: Key;
++}
++pub(crate) fn mark(fact: Fact) {
++    let _ = CALL.try_with(|key| key.emit(fact));
++}
++pub(crate) struct Guard {
++    key: Key,
++    fallback: Option<Fact>,
++}
++impl Guard {
++    pub(crate) fn dispatch(
++        thread: ThreadId,
++        turn: &str,
++        id: &str,
++        tool: &impl std::fmt::Display,
++        origin: Origin,
++    ) -> Self {
++        let mut key = Key::turn(thread, turn);
++        if SOURCE.get().is_some() {
++            key.call = ident(id);
++            key.span = key.emit(Fact::Dispatched {
++                tool: ident(&tool.to_string()),
++                origin,
++            });
++        }
++        Self {
++            key,
++            fallback: Some(Fact::Result {
++                outcome: Outcome::Dropped,
++            }),
++        }
++    }
++    pub(crate) fn key(&self) -> Key {
++        self.key.clone()
++    }
++    pub(crate) fn handler() -> Self {
++        let key = CALL.try_with(Clone::clone).unwrap_or_default();
++        if !key.call.is_empty() {
++            key.emit(Fact::HandlerEntered);
++        }
++        Self {
++            key,
++            fallback: Some(Fact::HandlerExited {
++                outcome: Outcome::Dropped,
++            }),
++        }
++    }
++    pub(crate) fn finish(mut self, outcome: Outcome) {
++        if let Some(fact) = self.fallback.take()
++            && !self.key.call.is_empty()
++        {
++            self.key.emit(match fact {
++                Fact::HandlerExited { .. } => Fact::HandlerExited { outcome },
++                _ => Fact::Result { outcome },
++            });
++        }
++    }
++}
++impl Drop for Guard {
++    fn drop(&mut self) {
++        if let Some(fact) = self.fallback.take()
++            && !self.key.call.is_empty()
++        {
++            self.key.emit(fact);
++        }
++    }
++}
++pub(crate) fn output_id(item: &ResponseItem) -> Option<String> {
++    SOURCE.get()?;
++    match item {
++        ResponseItem::FunctionCallOutput {
++            call_id: Some(call_id),
++            ..
++        }
++        | ResponseItem::CustomToolCallOutput { call_id, .. }
++        | ResponseItem::ToolSearchOutput {
++            call_id: Some(call_id),
++            ..
++        } => Some(ident(call_id)),
++        _ => None,
++    }
++}
++pub(crate) fn history(thread: ThreadId, turn: &str, id: String, revision: u64) {
++    let mut k = Key::turn(thread, turn);
++    k.call = id;
++    k.emit(Fact::HistoryReturned { revision });
++}
++// Decode user/developer text only for exact part fingerprints. Never journal raw contents.
++#[derive(Deserialize)]
++struct Wire<'a> {
++    #[serde(default, borrow)]
++    previous_response_id: Option<&'a str>,
++    #[serde(default)]
++    instructions: Option<String>,
++    #[serde(borrow)]
++    input: Vec<Header<'a>>,
++}
++#[derive(Deserialize)]
++struct Header<'a> {
++    #[serde(rename = "type")]
++    kind: &'a str,
++    #[serde(borrow)]
++    call_id: Option<&'a str>,
++    #[serde(default)]
++    role: Option<String>,
++    #[serde(default)]
++    content: Option<Content>,
++}
++#[derive(Deserialize)]
++#[serde(untagged)]
++enum Content {
++    Parts(Vec<Part>),
++    Text(String),
++    Other(serde::de::IgnoredAny),
++}
++#[derive(Deserialize)]
++struct Part {
++    #[serde(rename = "type", default)]
++    kind: String,
++    #[serde(default)]
++    text: Option<String>,
++}
++fn context_index(k: &Key, request: u64, body: &Wire<'_>) {
++    const PAGE: usize = 20;
++    let mut entries = Vec::with_capacity(PAGE);
++    let mut total = 0u64;
++    let mut note = |item: usize, part: usize, role: &str, text: &str| {
++        total += 1;
++        if entries.len() < 500 {
++            entries.push(forge_observer::InputPart {
++                item: item as u64,
++                part: part as u64,
++                role: role.into(),
++                bytes: text.len() as u64,
++                sha256: digest(text.as_bytes()),
++            });
++        }
++    };
++    if let Some(text) = &body.instructions {
++        note(0, 0, "instructions", text);
++    }
++    for (i, h) in body.input.iter().enumerate() {
++        let Some(role @ ("user" | "developer")) = h.role.as_deref() else {
++            continue;
++        };
++        if h.kind != "message" {
++            continue;
++        }
++        match &h.content {
++            Some(Content::Parts(parts)) => {
++                for (j, p) in parts.iter().enumerate() {
++                    if p.kind == "input_text"
++                        && let Some(s) = &p.text
++                    {
++                        note(i + 1, j + 1, role, s);
++                    }
++                }
++            }
++            Some(Content::Text(s)) => note(i + 1, 1, role, s),
++            _ => {}
++        }
++    }
++    if entries.is_empty() {
++        k.emit(Fact::ContextIndex {
++            request,
++            offset: 0,
++            total,
++            entries,
++        });
++    } else {
++        for (i, page) in entries.chunks(PAGE).enumerate() {
++            k.emit(Fact::ContextIndex {
++                request,
++                offset: (i * PAGE) as u64,
++                total,
++                entries: page.to_vec(),
++            });
++        }
++    }
++}
++pub(crate) fn encoded(wire: &[u8], transport: Transport) -> u64 {
++    if SOURCE.get().is_none() {
++        return 0;
++    }
++    SAMPLING
++        .try_with(|k| {
++            let parsed = serde_json::from_slice::<Wire<'_>>(wire);
++            let request = k.emit(Fact::RequestEncoded {
++                transport,
++                bytes: wire.len() as u64,
++                sha256: digest(wire),
++                parsed: parsed.is_ok(),
++            });
++            if let Ok(body) = parsed {
++                k.emit(Fact::RequestShape {
++                    request,
++                    previous: body.previous_response_id.map(|s| digest(s.as_bytes())),
++                    items: body.input.len() as u64,
++                    outputs: body
++                        .input
++                        .iter()
++                        .filter(|h| {
++                            matches!(
++                                h.kind,
++                                "function_call_output"
++                                    | "custom_tool_call_output"
++                                    | "tool_search_output"
++                            )
++                        })
++                        .count() as u64,
++                });
++                context_index(k, request, &body);
++                for h in body.input {
++                    if matches!(
++                        h.kind,
++                        "function_call_output" | "custom_tool_call_output" | "tool_search_output"
++                    ) && let Some(id) = h.call_id
++                    {
++                        let mut key = k.clone();
++                        key.call = ident(id);
++                        key.emit(Fact::Included { request });
++                    }
++                }
++            }
++            request
++        })
++        .unwrap_or(0)
++}
++pub(crate) fn returned(request: u64, ok: bool) {
++    if request != 0 {
++        let _ = SAMPLING.try_with(|k| k.emit(Fact::StreamReturned { request, ok }));
++    }
++}
++
++// This guard travels with the actual provider stream. Overlapping responses,
++// authentication retries and warmups cannot borrow a different request's identity.
++pub(crate) struct ResponseWatch {
++    key: Key,
++    request: u64,
++    ended: bool,
++}
++impl ResponseWatch {
++    pub(crate) fn new(request: u64) -> Option<Self> {
++        if request == 0 {
++            return None;
++        }
++        SAMPLING
++            .try_with(|k| Self {
++                key: k.clone(),
++                request,
++                ended: false,
++            })
++            .ok()
++    }
++    fn stage(&mut self, state: forge_observer::ResponseState, id: Option<&str>) {
++        if self.ended {
++            return;
++        }
++        self.ended = state != forge_observer::ResponseState::Created;
++        self.key.emit(Fact::Response {
++            request: self.request,
++            state,
++            fingerprint: id.map(|s| digest(s.as_bytes())),
++        });
++    }
++    pub(crate) fn observe<E>(&mut self, event: &Result<codex_api::ResponseEvent, E>) {
++        use codex_api::ResponseEvent;
++        use forge_observer::ResponseState;
++        match event {
++            Ok(ResponseEvent::Created { response_id }) => {
++                self.stage(ResponseState::Created, response_id.as_deref())
++            }
++            Ok(ResponseEvent::Completed { response_id, .. }) => {
++                self.stage(ResponseState::Completed, Some(response_id.as_str()))
++            }
++            Ok(ResponseEvent::OutputItemDone(item)) => {
++                let (id, name) = match item {
++                    ResponseItem::FunctionCall { call_id, name, .. }
++                    | ResponseItem::CustomToolCall { call_id, name, .. } => {
++                        (call_id.as_str(), name.as_str())
++                    }
++                    ResponseItem::ToolSearchCall {
++                        call_id: Some(id), ..
++                    } => (id.as_str(), "tool_search"),
++                    _ => return,
++                };
++                self.key.emit(Fact::Proposal {
++                    request: self.request,
++                    proposed: ident(id),
++                    tool: ident(name),
++                });
++            }
++            Err(_) => self.stage(ResponseState::Failed, None),
++            _ => {}
++        }
++    }
++}
++impl Drop for ResponseWatch {
++    fn drop(&mut self) {
++        self.stage(forge_observer::ResponseState::Dropped, None);
++    }
++}
++pub(crate) fn cell_response(response: &codex_code_mode::RuntimeResponse) {
++    use codex_code_mode::RuntimeResponse;
++    use forge_observer::CellState;
++    let (id, items, state) = match response {
++        RuntimeResponse::Yielded {
++            cell_id,
++            content_items,
++            ..
++        } => (cell_id, content_items, CellState::Yielded),
++        RuntimeResponse::Terminated {
++            cell_id,
++            content_items,
++            ..
++        } => (cell_id, content_items, CellState::Terminated),
++        RuntimeResponse::Result {
++            cell_id,
++            content_items,
++            error_text,
++            ..
++        } => (
++            cell_id,
++            content_items,
++            if error_text.is_some() {
++                CellState::Failed
++            } else {
++                CellState::Completed
++            },
++        ),
++    };
++    mark(Fact::CellObserved {
++        cell: ident(id.as_str()),
++        state,
++        items: items.len() as u64,
++    });
++}
++pub(crate) fn patch_effects(delta: &codex_apply_patch::AppliedPatchDelta) {
++    use codex_apply_patch::AppliedPatchFileChange;
++    if SOURCE.get().is_none() {
++        return;
++    }
++    let effect = |path: &std::path::Path, before: Option<&str>, after: Option<&str>| {
++        mark(Fact::PatchEffect {
++            target: forge_observer::path_key(path),
++            before: before.map(|s| digest(s.as_bytes())),
++            after: after.map(|s| digest(s.as_bytes())),
++        });
++    };
++    for entry in delta.changes() {
++        let p = entry.path.to_path_buf();
++        match &entry.change {
++            AppliedPatchFileChange::Add {
++                content,
++                overwritten_content,
++            } => effect(&p, overwritten_content.as_deref(), Some(content)),
++            AppliedPatchFileChange::Delete { content } => effect(&p, Some(content), None),
++            AppliedPatchFileChange::Update {
++                move_path,
++                old_content,
++                new_content,
++                overwritten_move_content,
++            } => {
++                if let Some(dest) = move_path
++                    && *dest != entry.path
++                {
++                    effect(&p, Some(old_content), None);
++                    effect(
++                        &dest.to_path_buf(),
++                        overwritten_move_content.as_deref(),
++                        Some(new_content),
++                    );
++                } else {
++                    effect(&p, Some(old_content), Some(new_content));
++                }
++            }
++        }
++    }
++}
++
++// Opt-in gate for this app-server only. The ticket is consumed before the first
++// thread is created. The live channel is held by the launcher, never by a tool.
++#[derive(Deserialize)]
++struct Ticket {
++    port: u16,
++    nonce: String,
++    generation_limit: u64,
++    tools: bool,
++}
++struct Control {
++    channel: Mutex<Option<std::net::TcpStream>>,
++    generation_limit: u64,
++    tools: bool,
++    next: std::sync::atomic::AtomicU64,
++}
++static CONTROL: OnceLock<Control> = OnceLock::new();
++impl Control {
++    fn connect(file: PathBuf) -> std::io::Result<Self> {
++        let ticket: Ticket = serde_json::from_slice(&std::fs::read(&file)?)?;
++        std::fs::remove_file(file)?;
++        let mut stream =
++            std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, ticket.port))?;
++        stream.set_nodelay(true)?;
++        stream.set_write_timeout(Some(std::time::Duration::from_secs(5)))?;
++        stream.set_read_timeout(Some(std::time::Duration::from_secs(130)))?;
++        writeln!(stream, "{}", ticket.nonce)?;
++        Ok(Self {
++            channel: Mutex::new(Some(stream)),
++            tools: ticket.tools,
++            generation_limit: ticket.generation_limit,
++            next: 0.into(),
++        })
++    }
++    fn decide(&self, span: u64, body: Vec<u8>) -> Option<bool> {
++        use std::io::Read;
++        // Only one outstanding exchange per control link. A partial response,
++        // stale sequence or disconnect poisons the link for all later calls.
++        let mut slot = self.channel.lock().ok()?;
++        let mut io = slot.take()?;
++        io.write_all(&body).ok()?;
++        io.write_all(b"\n").ok()?;
++        let mut reply = [0u8; 9];
++        io.read_exact(&mut reply).ok()?;
++        if reply[..8] != span.to_be_bytes() || reply[8] > 1 {
++            return None;
++        }
++        *slot = Some(io);
++        Some(reply[8] == 1)
++    }
++}
++pub(crate) fn generation_slot() -> bool {
++    let Some(control) = CONTROL.get() else {
++        return true;
++    };
++    let limit = control.generation_limit;
++    if limit == 0 {
++        return true;
++    }
++    let number = control
++        .next
++        .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
++        + 1;
++    let allowed = number <= limit;
++    let _ = SAMPLING.try_with(|k| {
++        k.emit(Fact::GenerationSlot {
++            number,
++            limit,
++            allowed,
++        })
++    });
++    allowed
++}
++pub(crate) fn tools_controlled() -> bool {
++    CONTROL.get().is_some_and(|c| c.tools)
++}
++impl Key {
++    pub(crate) async fn permit(&self, tool: String, input: &str) -> bool {
++        let Some(control) = CONTROL.get() else {
++            return false;
++        };
++        let span = self.span;
++        if span == 0 {
++            return false;
++        }
++        let sha256 = digest(input.as_bytes());
++        let payload = serde_json::json!({"span":span,"call":self.call,"thread":self.thread,"turn":self.turn,
++          "tool":ident(&tool),"sha256":sha256,"bytes":input.len(),"preview":input.get(..input.len().min(12288))});
++        let Ok(body) = serde_json::to_vec(&payload) else {
++            return false;
++        };
++        let reply = tokio::task::spawn_blocking(move || control.decide(span, body)).await;
++        let allowed = matches!(reply, Ok(Some(true)));
++        self.emit(Fact::ToolDecision { sha256, allowed }) != 0 && allowed
++    }
++}
++
++pub(crate) fn recording() -> bool {
++    SOURCE.get().is_some()
++}
++
++pub(crate) struct StreamAudit {
++    key: Key,
++    channel: &'static str,
++    pub(crate) received: forge_observer::StreamMeter,
++    emitted: forge_observer::StreamMeter,
++    public_text: forge_observer::StreamMeter,
++    pub(crate) spool: Option<Spool>,
++    pub(crate) lagged: u64,
++    lossy: bool,
++}
++impl StreamAudit {
++    pub(crate) fn open(channel: &'static str) -> Option<Self> {
++        let key = CALL.try_with(Clone::clone).ok()?;
++        if key.span == 0
++            || key.emit(Fact::StreamOpened {
++                channel: channel.into(),
++            }) == 0
++        {
++            return None;
++        }
++        Some(Self {
++            key,
++            channel,
++            received: Default::default(),
++            emitted: Default::default(),
++            public_text: Default::default(),
++            spool: if channel == "unified" {
++                None
++            } else {
++                Spool::open()
++            },
++            lagged: 0,
++            lossy: false,
++        })
++    }
++    pub(crate) fn offer(&mut self, bytes: &[u8]) {
++        self.emitted.add(bytes);
++        let text = String::from_utf8_lossy(bytes);
++        self.lossy |= matches!(text, std::borrow::Cow::Owned(_));
++        self.public_text.add(text.as_bytes());
++    }
++    pub(crate) async fn finish(
++        self,
++        collected: forge_observer::StreamCount,
++        closed: bool,
++        quota_spent: bool,
++    ) {
++        let emitted = self.emitted.count();
++        let received = self.received.count();
++        let limited = quota_spent && received.bytes > emitted.bytes;
++        let archive = match self.spool {
++            Some(pump) => Some(pump.finish(closed).await),
++            None => None,
++        };
++        self.key.emit(Fact::StreamMeasured {
++            archive,
++            channel: self.channel.into(),
++            collected,
++            received,
++            emitted,
++            public_text: self.public_text.count(),
++            lagged: self.lagged,
++            closed,
++            lossy: self.lossy,
++            limited,
++        });
++    }
++}
++
++// Optional raw output never enters the journal. All command streams in this
++// private instance share one uncompressed byte allowance.
++use forge_observer::archive::{self, Receipt as ArchiveReceipt, State as ArchiveState};
++use std::sync::atomic::{AtomicU64, Ordering};
++struct ArchiveConfig {
++    dir: PathBuf,
++    instance: String,
++    remaining: AtomicU64,
++    next: AtomicU64,
++}
++static ARCHIVES: OnceLock<ArchiveConfig> = OnceLock::new();
++fn configure_archive(path: &std::path::Path, instance: &str) -> Option<u64> {
++    let mib = std::env::var(archive::ENV).ok()?.parse::<u64>().ok()?;
++    if !(1..=archive::MAX_MIB).contains(&mib) || !archive::available() {
++        return None;
++    }
++    ARCHIVES
++        .set(ArchiveConfig {
++            dir: path.parent()?.to_path_buf(),
++            instance: instance.into(),
++            remaining: AtomicU64::new(mib << 20),
++            next: AtomicU64::new(1),
++        })
++        .ok()?;
++    Some(mib)
++}
++pub(crate) struct Spool {
++    number: u64,
++    scratch: Vec<u8>,
++    sink: Option<(
++        tokio::sync::mpsc::Sender<Vec<u8>>,
++        tokio::task::JoinHandle<std::io::Result<ArchiveReceipt>>,
++    )>,
++    state: ArchiveState,
++}
++impl Spool {
++    pub(crate) fn open() -> Option<Self> {
++        let cfg = ARCHIVES.get()?;
++        let number = cfg.next.fetch_add(1, Ordering::Relaxed);
++        Some(Self {
++            number,
++            scratch: Vec::new(),
++            sink: None,
++            state: ArchiveState::Sealed,
++        })
++    }
++    async fn flush_page(&mut self) {
++        let Some(cfg) = ARCHIVES.get() else { return };
++        let number = self.number;
++        let (tx, _) = self.sink.get_or_insert_with(|| {
++            let (tx, mut rx) = tokio::sync::mpsc::channel::<Vec<u8>>(4);
++            let task = tokio::task::spawn_blocking(move || {
++                let mut writer = archive::Writer::create(&cfg.dir, &cfg.instance, number)?;
++                while let Some(page) = rx.blocking_recv() {
++                    writer.put(&page)?;
++                }
++                writer.seal(ArchiveState::Sealed)
++            });
++            (tx, task)
++        });
++        if !self.scratch.is_empty() && tx.send(std::mem::take(&mut self.scratch)).await.is_err() {
++            self.state = ArchiveState::Error;
++        }
++    }
++    pub(crate) async fn append(&mut self, bytes: &[u8]) {
++        if bytes.is_empty() || self.state != ArchiveState::Sealed {
++            return;
++        }
++        let Some(cfg) = ARCHIVES.get() else { return };
++        let len = bytes.len() as u64;
++        let left = cfg
++            .remaining
++            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
++                Some(n.saturating_sub(len))
++            })
++            .unwrap_or_default();
++        let mut slice = &bytes[..len.min(left) as usize];
++        while !slice.is_empty() {
++            let n = slice.len().min(archive::PAGE - self.scratch.len());
++            self.scratch.extend_from_slice(&slice[..n]);
++            slice = &slice[n..];
++            if self.scratch.len() == archive::PAGE {
++                self.flush_page().await;
++                if self.state == ArchiveState::Error {
++                    return;
++                }
++            }
++        }
++        if left < len {
++            self.state = ArchiveState::Budget;
++        }
++    }
++    async fn finish(mut self, closed: bool) -> ArchiveReceipt {
++        self.flush_page().await;
++        let Some((tx, handle)) = self.sink else {
++            return ArchiveReceipt::failed(self.number);
++        };
++        drop(tx);
++        if let Ok(Ok(mut receipt)) = handle.await {
++            receipt.state = if self.state == ArchiveState::Sealed && !closed {
++                ArchiveState::Interrupted
++            } else {
++                self.state
++            };
++            receipt
++        } else {
++            ArchiveReceipt::failed(self.number)
++        }
++    }
++}

@@ -1,0 +1,8 @@
+running 6 tests
+test agent::atlas_compact_keeps_every_row ... ok
+test agent::atlas_handoff ... ok
+test agent::atlas_preserves_exact_documents_and_authorization ... ok
+test agent::atlas_previous_envelopes ... ok
+test agent::atlas_sequence ... ok
+test board::turn::atlas_cursor_checks_utf8_and_stale_versions ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 1.68s

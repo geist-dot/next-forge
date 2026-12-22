@@ -1,0 +1,549 @@
+{
+  "version": "0.6.0",
+  "binaries": {
+    "forge.exe": "79a5683034197bc76689afc4018f01ee965e827b7f9e955029705b5fee785a5d",
+    "next-forge.exe": "9413b532c55ea4add7371b84ab453ef9b27d9e8bbb25ab5097eb9408fa7e4ef4",
+    "engine/bin/codex.exe": "9e8087678adade71139a91b13a97a7e7ba7dad5f69fdcf6fc6387f52d50936ae"
+  },
+  "archives": [
+    {
+      "mode": "burst",
+      "mib": 8,
+      "sourceBytes": 4195366,
+      "sourceSha": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+      "publicBytes": 4195366,
+      "publicStatus": "matched",
+      "archive": {
+        "bytes": 4195366,
+        "index_sha256": "08e5a9e489ef19c0fe89cceced32f0098cb649c91eca86ad9dd846b85507db02",
+        "number": 1,
+        "sha256": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+        "state": "sealed",
+        "stored": 26794
+      },
+      "runMs": 14047,
+      "readMs": 47,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    },
+    {
+      "mode": "budget",
+      "mib": 1,
+      "sourceBytes": 4195366,
+      "sourceSha": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+      "publicBytes": 4195366,
+      "publicStatus": "matched",
+      "archive": {
+        "bytes": 1048576,
+        "index_sha256": "ec6e7ebc4ed1f624eb052236ada9f5fab4cbe683795425b0e7924cd82be8bab1",
+        "number": 1,
+        "sha256": "e2f8685c4788b870cd546f236c52a57cc2c5adee803f963cb3aca591d2e22afc",
+        "state": "budget",
+        "stored": 6648
+      },
+      "runMs": 13797,
+      "readMs": 16,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    },
+    {
+      "mode": "quota",
+      "mib": 128,
+      "sourceBytes": 100687910,
+      "sourceSha": "d583953e55fadebe75127f5d1f07f3cffdb6f2abafa15c3615228ed149fb92c1",
+      "publicBytes": 44567184,
+      "publicStatus": "delta_limit",
+      "archive": {
+        "bytes": 100687910,
+        "index_sha256": "868a0edad05e30f06b7dcf058923c72a21ff1ebc585e2dd3b259a1287e84431a",
+        "number": 1,
+        "sha256": "d583953e55fadebe75127f5d1f07f3cffdb6f2abafa15c3615228ed149fb92c1",
+        "state": "sealed",
+        "stored": 635994
+      },
+      "runMs": 25766,
+      "readMs": 1171,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    }
+  ],
+  "releaseCheck": {
+    "version": 1,
+    "requestCount": 4,
+    "sourceRecords": 67,
+    "inputCount": 2,
+    "streams": 1,
+    "sourceBytes": 4195366,
+    "reviewCalls": 1
+  },
+  "beforeSchedulingChange": {
+    "jobs": 32,
+    "seconds": 18,
+    "engine": "5d548bdfefa9095adddc23cbae09f26275dcb22a18f56146936270a637feecb0",
+    "cli": "67ff300b09fdeeac238ec27c72a47963c40de55c6fb2fc3e66913b37371aa604",
+    "captureMs": {
+      "count": 509,
+      "p50": 40,
+      "p95": 198,
+      "p99": 818,
+      "max": 1204
+    },
+    "controls": {
+      "steer": {
+        "submittedMs": {
+          "count": 120,
+          "p50": 3,
+          "p95": 34,
+          "p99": 100,
+          "max": 137
+        },
+        "atMs": {
+          "count": 120,
+          "p50": 96,
+          "p95": 813,
+          "p99": 1288,
+          "max": 1340
+        },
+        "receiptMs": {
+          "count": 120,
+          "p50": 198,
+          "p95": 1064,
+          "p99": 1420,
+          "max": 1498
+        },
+        "polledMs": {
+          "count": 120,
+          "p50": 706,
+          "p95": 1353,
+          "p99": 1438,
+          "max": 1508
+        }
+      },
+      "cancel": {
+        "submittedMs": {
+          "count": 8,
+          "p50": 3,
+          "p95": 109,
+          "p99": 109,
+          "max": 109
+        },
+        "atMs": {
+          "count": 8,
+          "p50": 87,
+          "p95": 1344,
+          "p99": 1344,
+          "max": 1344
+        },
+        "receiptMs": {
+          "count": 8,
+          "p50": 131,
+          "p95": 1494,
+          "p99": 1494,
+          "max": 1494
+        },
+        "polledMs": {
+          "count": 8,
+          "p50": 1116,
+          "p95": 1502,
+          "p99": 1502,
+          "max": 1502
+        }
+      }
+    },
+    "clock": "Python 3.12 GetSystemTimeAsFileTime, coarse",
+    "controlTargetMet": false
+  },
+  "controls": {
+    "clock": "GetSystemTimePreciseAsFileTime",
+    "jobs": 32,
+    "seconds": 30,
+    "blocks": 63225,
+    "bytes": 517939200,
+    "dbAndWalBytes": 83914552,
+    "captureMs": {
+      "count": 794,
+      "p50": 30,
+      "p95": 44,
+      "p99": 46,
+      "max": 46
+    },
+    "producerMs": {
+      "count": 794,
+      "p50": 30,
+      "p95": 45,
+      "p99": 46,
+      "max": 46
+    },
+    "elapsedMs": 30219,
+    "readerPollMs": 25,
+    "perProducerMaxLagMs": {
+      "count": 32,
+      "p50": 2,
+      "p95": 5,
+      "p99": 5,
+      "max": 5
+    },
+    "engine": "9413b532c55ea4add7371b84ab453ef9b27d9e8bbb25ab5097eb9408fa7e4ef4",
+    "cli": "79a5683034197bc76689afc4018f01ee965e827b7f9e955029705b5fee785a5d",
+    "fixture": "d592e764543acac3b845e4d4a7edaacbd34e9f6ea6a433e4452bfc3a3c8e7d4b",
+    "batchPollMs": 5,
+    "controls": {
+      "steer": {
+        "submittedMs": {
+          "count": 120,
+          "p50": 4,
+          "p95": 15,
+          "p99": 29,
+          "max": 76
+        },
+        "atMs": {
+          "count": 120,
+          "p50": 52,
+          "p95": 97,
+          "p99": 134,
+          "max": 137
+        },
+        "receiptMs": {
+          "count": 120,
+          "p50": 63,
+          "p95": 124,
+          "p99": 151,
+          "max": 162
+        },
+        "polledMs": {
+          "count": 120,
+          "p50": 80,
+          "p95": 144,
+          "p99": 173,
+          "max": 176
+        }
+      },
+      "cancel": {
+        "submittedMs": {
+          "count": 8,
+          "p50": 9,
+          "p95": 23,
+          "p99": 23,
+          "max": 23
+        },
+        "atMs": {
+          "count": 8,
+          "p50": 56,
+          "p95": 81,
+          "p99": 81,
+          "max": 81
+        },
+        "receiptMs": {
+          "count": 8,
+          "p50": 61,
+          "p95": 100,
+          "p99": 100,
+          "max": 100
+        },
+        "polledMs": {
+          "count": 8,
+          "p50": 78,
+          "p95": 126,
+          "p99": 126,
+          "max": 126
+        }
+      }
+    },
+    "controlChecks": {
+      "staleRejected": 32,
+      "replayNoDuplicate": 128,
+      "lateRejected": 8,
+      "secondCancelRejected": 8
+    },
+    "independentReadback": {
+      "jobs": 32,
+      "blocks": 63225,
+      "bytes": 517939200,
+      "allSha256": true,
+      "allSequences": true,
+      "elapsedMs": 1390
+    },
+    "progressWithinTarget": true
+  },
+  "continuous": {
+    "clock": "GetSystemTimePreciseAsFileTime",
+    "jobs": 32,
+    "seconds": 120,
+    "blocks": 307200,
+    "bytes": 2516582400,
+    "dbAndWalBytes": 387071088,
+    "captureMs": {
+      "count": 3840,
+      "p50": 40,
+      "p95": 103,
+      "p99": 465,
+      "max": 466
+    },
+    "producerMs": {
+      "count": 3840,
+      "p50": 40,
+      "p95": 103,
+      "p99": 465,
+      "max": 466
+    },
+    "elapsedMs": 120336,
+    "readerPollMs": 25,
+    "perProducerMaxLagMs": {
+      "count": 32,
+      "p50": 9,
+      "p95": 12,
+      "p99": 13,
+      "max": 13
+    },
+    "engine": "9413b532c55ea4add7371b84ab453ef9b27d9e8bbb25ab5097eb9408fa7e4ef4",
+    "cli": "79a5683034197bc76689afc4018f01ee965e827b7f9e955029705b5fee785a5d",
+    "fixture": "d592e764543acac3b845e4d4a7edaacbd34e9f6ea6a433e4452bfc3a3c8e7d4b",
+    "independentReadback": {
+      "jobs": 32,
+      "blocks": 307200,
+      "bytes": 2516582400,
+      "allSha256": true,
+      "allSequences": true,
+      "elapsedMs": 6844
+    },
+    "progressWithinTarget": true
+  },
+  "interrupted": {
+    "workers": 4,
+    "processExits": 10000,
+    "sites": {
+      "claim/before_commit": 416,
+      "claim/committed": 389,
+      "claim/event_inserted": 417,
+      "claim/external_effect": 355,
+      "claim/tx_open": 399,
+      "deploy/file_placed": 114,
+      "deploy/file_staged": 138,
+      "deploy/files_durable": 114,
+      "deploy/intent_durable": 126,
+      "deploy/old_moved": 134,
+      "deploy/returned": 111,
+      "deploy/stage_created": 104,
+      "deploy/stage_partial": 113,
+      "follow/before_commit": 398,
+      "follow/committed": 446,
+      "follow/event_inserted": 429,
+      "follow/receipt_inserted": 415,
+      "follow/returned": 437,
+      "follow/tx_open": 447,
+      "follow/work_saved": 450,
+      "new/before_commit": 430,
+      "new/committed": 433,
+      "new/event_inserted": 419,
+      "new/receipt_inserted": 442,
+      "new/returned": 433,
+      "new/tx_open": 447,
+      "new/work_saved": 447,
+      "rollback/file_placed": 135,
+      "rollback/file_staged": 154,
+      "rollback/files_durable": 154,
+      "rollback/intent_durable": 150,
+      "rollback/old_moved": 127,
+      "rollback/stage_created": 136,
+      "rollback/stage_partial": 141
+    },
+    "checks": [
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 3287,
+        "elapsedMs": 226596,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 111,
+          "claim/committed": 98,
+          "claim/event_inserted": 105,
+          "claim/external_effect": 102,
+          "claim/tx_open": 108,
+          "deploy/file_placed": 28,
+          "deploy/file_staged": 33,
+          "deploy/files_durable": 30,
+          "deploy/intent_durable": 37,
+          "deploy/old_moved": 24,
+          "deploy/returned": 27,
+          "deploy/stage_created": 29,
+          "deploy/stage_partial": 27,
+          "follow/before_commit": 94,
+          "follow/committed": 119,
+          "follow/event_inserted": 105,
+          "follow/receipt_inserted": 113,
+          "follow/returned": 91,
+          "follow/tx_open": 127,
+          "follow/work_saved": 111,
+          "new/before_commit": 101,
+          "new/committed": 95,
+          "new/event_inserted": 103,
+          "new/receipt_inserted": 111,
+          "new/returned": 96,
+          "new/tx_open": 121,
+          "new/work_saved": 115,
+          "rollback/file_placed": 30,
+          "rollback/file_staged": 40,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 35,
+          "rollback/old_moved": 24,
+          "rollback/stage_created": 38,
+          "rollback/stage_partial": 33
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 3344,
+        "elapsedMs": 225347,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 97,
+          "claim/committed": 89,
+          "claim/event_inserted": 94,
+          "claim/external_effect": 87,
+          "claim/tx_open": 100,
+          "deploy/file_placed": 25,
+          "deploy/file_staged": 43,
+          "deploy/files_durable": 24,
+          "deploy/intent_durable": 29,
+          "deploy/old_moved": 43,
+          "deploy/returned": 32,
+          "deploy/stage_created": 22,
+          "deploy/stage_partial": 27,
+          "follow/before_commit": 108,
+          "follow/committed": 111,
+          "follow/event_inserted": 113,
+          "follow/receipt_inserted": 114,
+          "follow/returned": 108,
+          "follow/tx_open": 113,
+          "follow/work_saved": 117,
+          "new/before_commit": 112,
+          "new/committed": 117,
+          "new/event_inserted": 98,
+          "new/receipt_inserted": 108,
+          "new/returned": 112,
+          "new/tx_open": 109,
+          "new/work_saved": 111,
+          "rollback/file_placed": 31,
+          "rollback/file_staged": 37,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 39,
+          "rollback/old_moved": 30,
+          "rollback/stage_created": 26,
+          "rollback/stage_partial": 35
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 3351,
+        "elapsedMs": 227636,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 99,
+          "claim/committed": 108,
+          "claim/event_inserted": 105,
+          "claim/external_effect": 92,
+          "claim/tx_open": 100,
+          "deploy/file_placed": 28,
+          "deploy/file_staged": 31,
+          "deploy/files_durable": 36,
+          "deploy/intent_durable": 37,
+          "deploy/old_moved": 31,
+          "deploy/returned": 30,
+          "deploy/stage_created": 22,
+          "deploy/stage_partial": 29,
+          "follow/before_commit": 99,
+          "follow/committed": 113,
+          "follow/event_inserted": 93,
+          "follow/receipt_inserted": 92,
+          "follow/returned": 120,
+          "follow/tx_open": 96,
+          "follow/work_saved": 111,
+          "new/before_commit": 109,
+          "new/committed": 102,
+          "new/event_inserted": 98,
+          "new/receipt_inserted": 121,
+          "new/returned": 113,
+          "new/tx_open": 101,
+          "new/work_saved": 109,
+          "rollback/file_placed": 34,
+          "rollback/file_staged": 40,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 47,
+          "rollback/old_moved": 38,
+          "rollback/stage_created": 35,
+          "rollback/stage_partial": 42
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 3590,
+        "elapsedMs": 224805,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 109,
+          "claim/committed": 94,
+          "claim/event_inserted": 113,
+          "claim/external_effect": 74,
+          "claim/tx_open": 91,
+          "deploy/file_placed": 33,
+          "deploy/file_staged": 31,
+          "deploy/files_durable": 24,
+          "deploy/intent_durable": 23,
+          "deploy/old_moved": 36,
+          "deploy/returned": 22,
+          "deploy/stage_created": 31,
+          "deploy/stage_partial": 30,
+          "follow/before_commit": 97,
+          "follow/committed": 103,
+          "follow/event_inserted": 118,
+          "follow/receipt_inserted": 96,
+          "follow/returned": 118,
+          "follow/tx_open": 111,
+          "follow/work_saved": 111,
+          "new/before_commit": 108,
+          "new/committed": 119,
+          "new/event_inserted": 120,
+          "new/receipt_inserted": 102,
+          "new/returned": 112,
+          "new/tx_open": 116,
+          "new/work_saved": 112,
+          "rollback/file_placed": 40,
+          "rollback/file_staged": 37,
+          "rollback/files_durable": 37,
+          "rollback/intent_durable": 29,
+          "rollback/old_moved": 35,
+          "rollback/stage_created": 37,
+          "rollback/stage_partial": 31
+        }
+      }
+    ],
+    "sha256": "f180da7d573af3820784ceb8d009d27f54b63800c1e29eecd39fb7687b9deb22"
+  },
+  "restart": {
+    "workers": 4,
+    "visibleMs": [
+      234,
+      281,
+      328,
+      359
+    ],
+    "pending": 0,
+    "redeliveries": 0,
+    "patches": 0
+  },
+  "reviewRace": {
+    "pairs": 200,
+    "staleSubmissionRejected": 200,
+    "staleAdoptionRejected": 200,
+    "crossWorkRejected": 200,
+    "freshAfterCancelBlocked": 50,
+    "unchangedQueuedOnce": 200,
+    "elapsedMs": 7078
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "op": "connect",
+    "scope": "topic",
+    "id": "r2",
+    "from": "B",
+    "to": "A",
+    "kinds": [
+      "review"
+    ],
+    "mode": "now",
+    "history": true,
+    "wake": true,
+    "bytes": 4096
+  },
+  {
+    "op": "watch",
+    "id": "r2",
+    "limit": 1,
+    "prompt": "参考复审意见，保持离线优先。请用一次 next.act 的 post 操作发布更新后的查证计划，kind 为 plan，id 为 revised，简述如何避免无根据地扩大到联机设计。"
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "case": "C1",
+  "model": "gpt-6.3-astra",
+  "slots": {
+    "aligned": true,
+    "allowedSlots": 2,
+    "cached": 14543,
+    "generationLimit": 5,
+    "input": 29221,
+    "latest": 103,
+    "limited": false,
+    "output": 98,
+    "repeats": 0,
+    "samples": 2,
+    "uncached": 14678,
+    "uncertain": 0
+  },
+  "transport": "websocket",
+  "records": 41,
+  "checksum": "6ad04802e3f719e13698daa2d7c66983e011faf57d3de91369fb0cbb139b2e7a",
+  "tool": "apply_patch",
+  "outer": 10,
+  "nested": 16,
+  "policy": {
+    "denyTools": [
+      "exec_command",
+      "shell_command",
+      "shell",
+      "write_stdin"
+    ],
+    "generationLimit": 5,
+    "maxTools": 8,
+    "reviewAll": false,
+    "reviewTools": [
+      "apply_patch"
+    ]
+  },
+  "review": "fixture-exact-patch",
+  "approvedPayload": "8e750f3488af7ee9969fd2ed31dba7ae6c06dcc1ca98b9e910972962a6008423",
+  "file": "proof.txt",
+  "sha256": "a05b4ae0b04fe1cde0d144fb3193f5e5c32dd60ba9349a0c39fd916c18c31098",
+  "originalUnchanged": true,
+  "milestones": [
+    {
+      "kind": "guard.request",
+      "seq": 50,
+      "source": null
+    },
+    {
+      "kind": "guard.voted",
+      "seq": 54,
+      "source": null
+    },
+    {
+      "kind": "guard.decision",
+      "seq": 55,
+      "source": null
+    },
+    {
+      "kind": "core.tool_decision",
+      "seq": 57,
+      "source": 18
+    },
+    {
+      "kind": "core.handler_entered",
+      "seq": 59,
+      "source": 20
+    },
+    {
+      "kind": "core.patch_effect",
+      "seq": 66,
+      "source": 24
+    },
+    {
+      "kind": "files.measured",
+      "seq": 110,
+      "source": null
+    }
+  ]
+}

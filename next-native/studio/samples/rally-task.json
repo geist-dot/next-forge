@@ -1,0 +1,284 @@
+[
+  {
+    "op": "identity",
+    "id": "coder",
+    "version": "1",
+    "prompt": "你是一名负责纯函数实现和边界条件的 Rust 工程师。只处理指定的事项，保持代码简洁。"
+  },
+  {
+    "op": "create_session",
+    "id": "A",
+    "identity": "coder"
+  },
+  {
+    "op": "scope",
+    "id": "start",
+    "goal": "为桌面离线精彩对局索引提供 Rust 模块。返回精彩时刻前 8 秒的起点，不能低于零。用 saturating_sub。",
+    "constraints": "仅在该文件内实现一个无副作用纯函数。",
+    "ceiling": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "review",
+      "adopt",
+      "decide",
+      "release",
+      "connect",
+      "assign",
+      "activate"
+    ],
+    "files": [
+      "start.rs"
+    ],
+    "tests": [
+      {
+        "path": "start.rs",
+        "check": "contains",
+        "value": "pub fn start"
+      },
+      {
+        "path": "start.rs",
+        "check": "contains",
+        "value": "saturating_sub"
+      },
+      {
+        "path": "start.rs",
+        "check": "absent",
+        "value": "unsafe"
+      }
+    ]
+  },
+  {
+    "op": "assign",
+    "scope": "start",
+    "session": "A",
+    "brief": "实现 pub fn start(t:u32)->u32，严格使用给定函数名与变量名。"
+  },
+  {
+    "op": "grant",
+    "id": "gA",
+    "scope": "start",
+    "session": "A",
+    "rights": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "adopt"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "A"
+  },
+  {
+    "op": "create_session",
+    "id": "B",
+    "identity": "coder"
+  },
+  {
+    "op": "scope",
+    "id": "close",
+    "goal": "为桌面离线精彩对局索引提供 Rust 模块。分差的绝对值不超过 2 时返回 true。用 unsigned_abs，须支持 i32::MIN。",
+    "constraints": "仅在该文件内实现一个无副作用纯函数。",
+    "ceiling": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "review",
+      "adopt",
+      "decide",
+      "release",
+      "connect",
+      "assign",
+      "activate"
+    ],
+    "files": [
+      "close.rs"
+    ],
+    "tests": [
+      {
+        "path": "close.rs",
+        "check": "contains",
+        "value": "pub fn close"
+      },
+      {
+        "path": "close.rs",
+        "check": "contains",
+        "value": "unsigned_abs"
+      },
+      {
+        "path": "close.rs",
+        "check": "absent",
+        "value": "unsafe"
+      }
+    ]
+  },
+  {
+    "op": "assign",
+    "scope": "close",
+    "session": "B",
+    "brief": "实现 pub fn close(d:i32)->bool，严格使用给定函数名与变量名。"
+  },
+  {
+    "op": "grant",
+    "id": "gB",
+    "scope": "close",
+    "session": "B",
+    "rights": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "adopt"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "B"
+  },
+  {
+    "op": "create_session",
+    "id": "C",
+    "identity": "coder"
+  },
+  {
+    "op": "scope",
+    "id": "merge",
+    "goal": "为桌面离线精彩对局索引提供 Rust 模块。两个起点相差不超过 5 秒时返回 true。用 abs_diff，避免溢出。",
+    "constraints": "仅在该文件内实现一个无副作用纯函数。",
+    "ceiling": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "review",
+      "adopt",
+      "decide",
+      "release",
+      "connect",
+      "assign",
+      "activate"
+    ],
+    "files": [
+      "merge.rs"
+    ],
+    "tests": [
+      {
+        "path": "merge.rs",
+        "check": "contains",
+        "value": "pub fn merge"
+      },
+      {
+        "path": "merge.rs",
+        "check": "contains",
+        "value": "abs_diff"
+      },
+      {
+        "path": "merge.rs",
+        "check": "absent",
+        "value": "unsafe"
+      }
+    ]
+  },
+  {
+    "op": "assign",
+    "scope": "merge",
+    "session": "C",
+    "brief": "实现 pub fn merge(a:u32,b:u32)->bool，严格使用给定函数名与变量名。"
+  },
+  {
+    "op": "grant",
+    "id": "gC",
+    "scope": "merge",
+    "session": "C",
+    "rights": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "adopt"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "C"
+  },
+  {
+    "op": "create_session",
+    "id": "D",
+    "identity": "coder"
+  },
+  {
+    "op": "scope",
+    "id": "lead",
+    "goal": "为桌面离线精彩对局索引提供 Rust 模块。由未领先变成领先才算反超，即 a 不大于零且 b 大于零。",
+    "constraints": "仅在该文件内实现一个无副作用纯函数。",
+    "ceiling": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "review",
+      "adopt",
+      "decide",
+      "release",
+      "connect",
+      "assign",
+      "activate"
+    ],
+    "files": [
+      "lead.rs"
+    ],
+    "tests": [
+      {
+        "path": "lead.rs",
+        "check": "contains",
+        "value": "pub fn lead"
+      },
+      {
+        "path": "lead.rs",
+        "check": "contains",
+        "value": "&&"
+      },
+      {
+        "path": "lead.rs",
+        "check": "absent",
+        "value": "unsafe"
+      }
+    ]
+  },
+  {
+    "op": "assign",
+    "scope": "lead",
+    "session": "D",
+    "brief": "实现 pub fn lead(a:i32,b:i32)->bool，严格使用给定函数名与变量名。"
+  },
+  {
+    "op": "grant",
+    "id": "gD",
+    "scope": "lead",
+    "session": "D",
+    "rights": [
+      "read",
+      "request",
+      "post",
+      "inspect",
+      "write",
+      "adopt"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "D"
+  }
+]

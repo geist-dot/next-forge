@@ -1,0 +1,32 @@
+[package]
+name = "next-forge"
+version = "0.8.0"
+edition = "2024"
+default-run = "next-forge"
+[dependencies]
+forge-observer = { path = "observer" }
+anyhow = "1"
+serde = {version="1",features=["derive"]}
+serde_json="1"
+rusqlite={version="0.37", features=["bundled"]}
+sha2="0.11"
+uuid={ version="1", features=["v4"] }
+regex="1"
+notify = "8.2"
+windows-sys={ version="0.61",features=["Win32_Foundation","Win32_Storage_FileSystem","Win32_System_JobObjects","Win32_System_Threading","Win32_Security","Win32_UI_WindowsAndMessaging"] }
+iced = { version="0.14", default-features=false, features=["wgpu","tokio","advanced","thread-pool","canvas"] }
+iced_wgpu = "0.14"
+bytemuck = {version="1",features=["derive"]}
+png="0.18"
+miniz_oxide="0.8.9"
+base64="0.22.1"
+
+[profile.release]
+opt-level=2
+strip=true
+
+[lints]
+
+[[example]]
+name="io_relay"
+path="qa/io_relay.rs"

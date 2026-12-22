@@ -1,0 +1,244 @@
+{
+  "calls": [
+    {
+      "ambiguous": false,
+      "attempts": 0,
+      "call": "forge_e5b74ed657ab4c999eb3140f79066221_1_plan",
+      "command": [],
+      "elapsedUs": 38599,
+      "exitConflict": false,
+      "handler": "success",
+      "history": 10,
+      "needsReview": false,
+      "nonzeroExit": false,
+      "origin": "direct",
+      "outcome": "success",
+      "patch": [],
+      "policies": [],
+      "public": [
+        {
+          "exitCode": null,
+          "kind": "item/started",
+          "seq": 16,
+          "status": "inProgress",
+          "type": "dynamicToolCall"
+        },
+        {
+          "exitCode": null,
+          "kind": "item/completed",
+          "seq": 21,
+          "status": "completed",
+          "type": "dynamicToolCall"
+        }
+      ],
+      "requests": [
+        11
+      ],
+      "sessions": [],
+      "span": 5,
+      "stages": [
+        {
+          "offsetUs": 0,
+          "phase": "dispatched",
+          "seq": 17,
+          "source": 5
+        },
+        {
+          "offsetUs": 515,
+          "phase": "admitted",
+          "seq": 18,
+          "source": 6
+        },
+        {
+          "offsetUs": 5098,
+          "phase": "handler_entered",
+          "seq": 19,
+          "source": 7
+        },
+        {
+          "offsetUs": 37756,
+          "phase": "handler_exited",
+          "seq": 22,
+          "source": 8
+        },
+        {
+          "offsetUs": 38599,
+          "phase": "result",
+          "seq": 23,
+          "source": 9
+        },
+        {
+          "offsetUs": 47226,
+          "phase": "history_returned",
+          "seq": 25,
+          "source": 10
+        },
+        {
+          "offsetUs": 81416,
+          "phase": "included",
+          "seq": 27,
+          "source": 12
+        }
+      ],
+      "tool": "forge_publish_plan"
+    },
+    {
+      "ambiguous": false,
+      "attempts": 1,
+      "call": "forge_e5b74ed657ab4c999eb3140f79066221_1_patch",
+      "command": [],
+      "elapsedUs": 3546064,
+      "exitConflict": false,
+      "handler": "success",
+      "history": 24,
+      "needsReview": false,
+      "nonzeroExit": false,
+      "origin": "direct",
+      "outcome": "success",
+      "patch": [
+        {
+          "changes": 1,
+          "exact": true,
+          "ok": true,
+          "seq": 38
+        }
+      ],
+      "policies": [
+        "allowed"
+      ],
+      "public": [
+        {
+          "exitCode": null,
+          "kind": "item/started",
+          "seq": 29,
+          "status": "inProgress",
+          "type": "fileChange"
+        },
+        {
+          "exitCode": null,
+          "kind": "item/completed",
+          "seq": 36,
+          "status": "completed",
+          "type": "fileChange"
+        }
+      ],
+      "requests": [],
+      "sessions": [],
+      "span": 14,
+      "stages": [
+        {
+          "offsetUs": 0,
+          "phase": "dispatched",
+          "seq": 30,
+          "source": 14
+        },
+        {
+          "offsetUs": 590,
+          "phase": "admitted",
+          "seq": 31,
+          "source": 15
+        },
+        {
+          "offsetUs": 5259,
+          "phase": "handler_entered",
+          "seq": 32,
+          "source": 16
+        },
+        {
+          "offsetUs": 6212,
+          "phase": "policy",
+          "seq": 33,
+          "source": 17
+        },
+        {
+          "offsetUs": 6307,
+          "phase": "attempt_started",
+          "seq": 34,
+          "source": 18
+        },
+        {
+          "offsetUs": 6357,
+          "phase": "patch_started",
+          "seq": 35,
+          "source": 19
+        },
+        {
+          "offsetUs": 3525393,
+          "phase": "patch_returned",
+          "seq": 38,
+          "source": 20
+        },
+        {
+          "offsetUs": 3525499,
+          "phase": "attempt_returned",
+          "seq": 39,
+          "source": 21
+        },
+        {
+          "offsetUs": 3542359,
+          "phase": "handler_exited",
+          "seq": 40,
+          "source": 22
+        },
+        {
+          "offsetUs": 3546064,
+          "phase": "result",
+          "seq": 41,
+          "source": 23
+        },
+        {
+          "offsetUs": 3560668,
+          "phase": "history_returned",
+          "seq": 42,
+          "source": 24
+        }
+      ],
+      "tool": "apply_patch"
+    }
+  ],
+  "cursor": 45,
+  "id": "e5b74ed657ab4c999eb3140f79066221",
+  "issues": 0,
+  "measurementEvent": 44,
+  "requests": [
+    {
+      "bytes": 43409,
+      "matchingReceipts": [
+        13
+      ],
+      "parsed": true,
+      "seq": 14,
+      "sha256": "03e8a3cc0131f382683a09db712543277ce5098236c0e11fe6b749d89ec60f75",
+      "source": 3,
+      "streamEvent": 15,
+      "streamOpened": true,
+      "transport": "http"
+    },
+    {
+      "bytes": 43873,
+      "matchingReceipts": [
+        24
+      ],
+      "parsed": true,
+      "seq": 26,
+      "sha256": "9126cba9e3080e22fea930513e7f7afd403edf3a937d42d0ee8423d7f8a37022",
+      "source": 11,
+      "streamEvent": 28,
+      "streamOpened": true,
+      "transport": "http"
+    }
+  ],
+  "rev": 1,
+  "source": {
+    "committed": 24,
+    "confirmed": 24,
+    "excluded": 0,
+    "instance": "40af2c7c5faa4478a6e7ecdaac62b238",
+    "issue": null,
+    "lastChecksum": "fd7c6c8114cbd200474d376317a39b1dd40b0014c5cf9c471a2abf55603ea387",
+    "pid": 19528,
+    "state": "partial",
+    "turnEnded": false,
+    "turnStarted": true
+  }
+}

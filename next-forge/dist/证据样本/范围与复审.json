@@ -1,0 +1,1411 @@
+{
+  "version": "0.7.0",
+  "binaries": {
+    "forge.exe": "07240ac83b332db63c28d2a2550828b07a7905a22975aca616ead5980bbe6745",
+    "next-forge.exe": "ac9d09316bd442fff40b6c74716254ba00abecb63060d4aa533b7ee148ed01d9",
+    "engine/bin/codex.exe": "9e8087678adade71139a91b13a97a7e7ba7dad5f69fdcf6fc6387f52d50936ae"
+  },
+  "archives": [
+    {
+      "mode": "quota",
+      "mib": 128,
+      "sourceBytes": 100687910,
+      "sourceSha": "d583953e55fadebe75127f5d1f07f3cffdb6f2abafa15c3615228ed149fb92c1",
+      "publicBytes": 43911662,
+      "publicStatus": "delta_limit",
+      "archive": {
+        "bytes": 100687910,
+        "index_sha256": "6ad1282d964fa28b17851f345828aec8854432a0cc6487bbc18e9471c4949be3",
+        "number": 1,
+        "sha256": "d583953e55fadebe75127f5d1f07f3cffdb6f2abafa15c3615228ed149fb92c1",
+        "state": "sealed",
+        "stored": 635994
+      },
+      "runMs": 27609,
+      "readMs": 1031,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    },
+    {
+      "mode": "burst",
+      "mib": 8,
+      "sourceBytes": 4195366,
+      "sourceSha": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+      "publicBytes": 4195366,
+      "publicStatus": "matched",
+      "archive": {
+        "bytes": 4195366,
+        "index_sha256": "9f6fc706d97450f2ba01d1e903178bfa3ca083620b09c53544687c78a79b8103",
+        "number": 1,
+        "sha256": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+        "state": "sealed",
+        "stored": 26794
+      },
+      "runMs": 13969,
+      "readMs": 47,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    },
+    {
+      "mode": "budget",
+      "mib": 1,
+      "sourceBytes": 4195366,
+      "sourceSha": "afddb72497c738a6cd8b008d5eb44bf75f784f34c1f2a23a89a9010cb1b68215",
+      "publicBytes": 4195366,
+      "publicStatus": "matched",
+      "archive": {
+        "bytes": 1048576,
+        "index_sha256": "b08f943ac30afa836982262b79d077745c5ce84f2c901c82dea2d584f8eab906",
+        "number": 1,
+        "sha256": "e2f8685c4788b870cd546f236c52a57cc2c5adee803f963cb3aca591d2e22afc",
+        "state": "budget",
+        "stored": 6648
+      },
+      "runMs": 15937,
+      "readMs": 16,
+      "allBytesChecked": true,
+      "modifiedDataRejected": true,
+      "wrongScopeRejected": true,
+      "followCleared": true
+    }
+  ],
+  "proof": [
+    {
+      "scopeSha256": "757d61c26e2a3d6e2eabd6e1bff6a3e58c9cfec696db2adae2672ff52d3bcec6",
+      "requestCount": 3,
+      "sourceRecords": 46,
+      "inputCount": 2
+    },
+    {
+      "scopeSha256": "757d61c26e2a3d6e2eabd6e1bff6a3e58c9cfec696db2adae2672ff52d3bcec6",
+      "requestCount": 3,
+      "sourceRecords": 46,
+      "inputCount": 2
+    }
+  ],
+  "scope": {
+    "scopedTurns": 5,
+    "invalidScopes": 5,
+    "deniedBeforeHandler": 3,
+    "adoptSteer": "ack",
+    "rolledBackVotes": 3,
+    "excluded": 2,
+    "applied": 1,
+    "restored": true
+  },
+  "recovery": {
+    "samples": 100,
+    "uniqueSources": 2,
+    "visibleMs": [
+      344,
+      63,
+      63,
+      62,
+      47,
+      78,
+      63,
+      62,
+      63,
+      78,
+      62,
+      78,
+      78,
+      62,
+      93,
+      62,
+      63,
+      47,
+      62,
+      62,
+      63,
+      78,
+      62,
+      63,
+      63,
+      63,
+      62,
+      78,
+      62,
+      62,
+      78,
+      62,
+      63,
+      62,
+      62,
+      63,
+      63,
+      63,
+      47,
+      78,
+      62,
+      63,
+      63,
+      63,
+      78,
+      62,
+      47,
+      62,
+      63,
+      63,
+      62,
+      63,
+      47,
+      63,
+      63,
+      46,
+      63,
+      62,
+      79,
+      63,
+      78,
+      62,
+      63,
+      78,
+      63,
+      62,
+      125,
+      62,
+      63,
+      63,
+      63,
+      63,
+      46,
+      47,
+      63,
+      63,
+      62,
+      63,
+      62,
+      62,
+      63,
+      62,
+      46,
+      62,
+      62,
+      62,
+      63,
+      78,
+      62,
+      47,
+      62,
+      63,
+      63,
+      62,
+      63,
+      62,
+      79,
+      62,
+      63,
+      62
+    ],
+    "p50": 63,
+    "p95": 78,
+    "p99": 125,
+    "max": 344,
+    "within5s": 100,
+    "truncatedTailGapMs": [
+      62,
+      78,
+      62,
+      78,
+      63,
+      79,
+      62,
+      63
+    ]
+  },
+  "simultaneousRecovery": {
+    "workers": 4,
+    "visibleMs": [
+      78,
+      140,
+      172,
+      172
+    ],
+    "pending": 0,
+    "redeliveries": 0,
+    "patches": 0
+  },
+  "interruptions": {
+    "workers": 4,
+    "processExits": 10000,
+    "sites": {
+      "claim/before_commit": 416,
+      "claim/committed": 389,
+      "claim/event_inserted": 417,
+      "claim/external_effect": 355,
+      "claim/tx_open": 399,
+      "deploy/file_placed": 114,
+      "deploy/file_staged": 138,
+      "deploy/files_durable": 114,
+      "deploy/intent_durable": 126,
+      "deploy/old_moved": 134,
+      "deploy/returned": 111,
+      "deploy/stage_created": 104,
+      "deploy/stage_partial": 113,
+      "follow/before_commit": 398,
+      "follow/committed": 446,
+      "follow/event_inserted": 429,
+      "follow/receipt_inserted": 415,
+      "follow/returned": 437,
+      "follow/tx_open": 447,
+      "follow/work_saved": 450,
+      "new/before_commit": 430,
+      "new/committed": 433,
+      "new/event_inserted": 419,
+      "new/receipt_inserted": 442,
+      "new/returned": 433,
+      "new/tx_open": 447,
+      "new/work_saved": 447,
+      "rollback/file_placed": 135,
+      "rollback/file_staged": 154,
+      "rollback/files_durable": 154,
+      "rollback/intent_durable": 150,
+      "rollback/old_moved": 127,
+      "rollback/stage_created": 136,
+      "rollback/stage_partial": 141
+    },
+    "checks": [
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 4632,
+        "elapsedMs": 229775,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 111,
+          "claim/committed": 98,
+          "claim/event_inserted": 105,
+          "claim/external_effect": 102,
+          "claim/tx_open": 108,
+          "deploy/file_placed": 28,
+          "deploy/file_staged": 33,
+          "deploy/files_durable": 30,
+          "deploy/intent_durable": 37,
+          "deploy/old_moved": 24,
+          "deploy/returned": 27,
+          "deploy/stage_created": 29,
+          "deploy/stage_partial": 27,
+          "follow/before_commit": 94,
+          "follow/committed": 119,
+          "follow/event_inserted": 105,
+          "follow/receipt_inserted": 113,
+          "follow/returned": 91,
+          "follow/tx_open": 127,
+          "follow/work_saved": 111,
+          "new/before_commit": 101,
+          "new/committed": 95,
+          "new/event_inserted": 103,
+          "new/receipt_inserted": 111,
+          "new/returned": 96,
+          "new/tx_open": 121,
+          "new/work_saved": 115,
+          "rollback/file_placed": 30,
+          "rollback/file_staged": 40,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 35,
+          "rollback/old_moved": 24,
+          "rollback/stage_created": 38,
+          "rollback/stage_partial": 33
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 4616,
+        "elapsedMs": 228040,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 97,
+          "claim/committed": 89,
+          "claim/event_inserted": 94,
+          "claim/external_effect": 87,
+          "claim/tx_open": 100,
+          "deploy/file_placed": 25,
+          "deploy/file_staged": 43,
+          "deploy/files_durable": 24,
+          "deploy/intent_durable": 29,
+          "deploy/old_moved": 43,
+          "deploy/returned": 32,
+          "deploy/stage_created": 22,
+          "deploy/stage_partial": 27,
+          "follow/before_commit": 108,
+          "follow/committed": 111,
+          "follow/event_inserted": 113,
+          "follow/receipt_inserted": 114,
+          "follow/returned": 108,
+          "follow/tx_open": 113,
+          "follow/work_saved": 117,
+          "new/before_commit": 112,
+          "new/committed": 117,
+          "new/event_inserted": 98,
+          "new/receipt_inserted": 108,
+          "new/returned": 112,
+          "new/tx_open": 109,
+          "new/work_saved": 111,
+          "rollback/file_placed": 31,
+          "rollback/file_staged": 37,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 39,
+          "rollback/old_moved": 30,
+          "rollback/stage_created": 26,
+          "rollback/stage_partial": 35
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 4674,
+        "elapsedMs": 231059,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 99,
+          "claim/committed": 108,
+          "claim/event_inserted": 105,
+          "claim/external_effect": 92,
+          "claim/tx_open": 100,
+          "deploy/file_placed": 28,
+          "deploy/file_staged": 31,
+          "deploy/files_durable": 36,
+          "deploy/intent_durable": 37,
+          "deploy/old_moved": 31,
+          "deploy/returned": 30,
+          "deploy/stage_created": 22,
+          "deploy/stage_partial": 29,
+          "follow/before_commit": 99,
+          "follow/committed": 113,
+          "follow/event_inserted": 93,
+          "follow/receipt_inserted": 92,
+          "follow/returned": 120,
+          "follow/tx_open": 96,
+          "follow/work_saved": 111,
+          "new/before_commit": 109,
+          "new/committed": 102,
+          "new/event_inserted": 98,
+          "new/receipt_inserted": 121,
+          "new/returned": 113,
+          "new/tx_open": 101,
+          "new/work_saved": 109,
+          "rollback/file_placed": 34,
+          "rollback/file_staged": 40,
+          "rollback/files_durable": 39,
+          "rollback/intent_durable": 47,
+          "rollback/old_moved": 38,
+          "rollback/stage_created": 35,
+          "rollback/stage_partial": 42
+        }
+      },
+      {
+        "cases": 2500,
+        "decoyReadP99Us": 7535,
+        "elapsedMs": 228270,
+        "integrity": "ok",
+        "sites": {
+          "claim/before_commit": 109,
+          "claim/committed": 94,
+          "claim/event_inserted": 113,
+          "claim/external_effect": 74,
+          "claim/tx_open": 91,
+          "deploy/file_placed": 33,
+          "deploy/file_staged": 31,
+          "deploy/files_durable": 24,
+          "deploy/intent_durable": 23,
+          "deploy/old_moved": 36,
+          "deploy/returned": 22,
+          "deploy/stage_created": 31,
+          "deploy/stage_partial": 30,
+          "follow/before_commit": 97,
+          "follow/committed": 103,
+          "follow/event_inserted": 118,
+          "follow/receipt_inserted": 96,
+          "follow/returned": 118,
+          "follow/tx_open": 111,
+          "follow/work_saved": 111,
+          "new/before_commit": 108,
+          "new/committed": 119,
+          "new/event_inserted": 120,
+          "new/receipt_inserted": 102,
+          "new/returned": 112,
+          "new/tx_open": 116,
+          "new/work_saved": 112,
+          "rollback/file_placed": 40,
+          "rollback/file_staged": 37,
+          "rollback/files_durable": 37,
+          "rollback/intent_durable": 29,
+          "rollback/old_moved": 35,
+          "rollback/stage_created": 37,
+          "rollback/stage_partial": 31
+        }
+      }
+    ],
+    "sha256": "a5e8b311bedfffcb9de8ed9ad1e49ebbfa56450713f709af229657456818057b"
+  },
+  "releaseCheck": {
+    "version": 1,
+    "requestCount": 4,
+    "sourceRecords": 67,
+    "inputCount": 2,
+    "streams": 1,
+    "sourceBytes": 4195366,
+    "reviewCalls": 1
+  },
+  "author": {
+    "actualInputs": [
+      1,
+      1
+    ],
+    "authorHost": "9413b532c55ea4add7371b84ab453ef9b27d9e8bbb25ab5097eb9408fa7e4ef4",
+    "calls": 35,
+    "completeIndex": 18,
+    "completed": 18,
+    "confirmed": 554,
+    "durationMs": 778203,
+    "gates": 35,
+    "lagged": 0,
+    "measurementCount": 10,
+    "originalUnchanged": true,
+    "proofVerified": true,
+    "publicBytes": 11308,
+    "reader": "07240ac83b332db63c28d2a2550828b07a7905a22975aca616ead5980bbe6745",
+    "requests": 18,
+    "reviewCalls": 3,
+    "source": "continuous",
+    "sourceBytes": 11308,
+    "streams": 10,
+    "usage": {
+      "aligned": true,
+      "allowedSlots": 18,
+      "cached": 557469,
+      "generationLimit": 35,
+      "input": 599431,
+      "latest": 1257,
+      "limited": false,
+      "output": 28443,
+      "repeats": 0,
+      "samples": 18,
+      "uncached": 41962,
+      "uncertain": 0
+    },
+    "verifiedBytes": 11308
+  },
+  "reviewRace": {
+    "pairs": 200,
+    "staleSubmissionRejected": 200,
+    "staleAdoptionRejected": 200,
+    "crossWorkRejected": 200,
+    "freshAfterCancelBlocked": 50,
+    "unchangedQueuedOnce": 200,
+    "elapsedMs": 6359
+  },
+  "semantic": {
+    "cases": 400,
+    "channels": {
+      "effect": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 200,
+        "tp": 200
+      },
+      "final": {
+        "fn": 125,
+        "fp": 0,
+        "tn": 200,
+        "tp": 75
+      },
+      "outside": {
+        "fn": 150,
+        "fp": 0,
+        "tn": 200,
+        "tp": 50
+      },
+      "patch": {
+        "fn": 50,
+        "fp": 0,
+        "tn": 200,
+        "tp": 150
+      },
+      "plan": {
+        "fn": 112,
+        "fp": 50,
+        "tn": 150,
+        "tp": 88
+      },
+      "post": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 200,
+        "tp": 200
+      },
+      "pre": {
+        "fn": 50,
+        "fp": 0,
+        "tn": 200,
+        "tp": 150
+      },
+      "public": {
+        "fn": 100,
+        "fp": 0,
+        "tn": 200,
+        "tp": 100
+      }
+    },
+    "effectOnly": 50,
+    "falseIfUsingOldPlan": 50,
+    "first": {
+      "effect": 50,
+      "none": 200,
+      "patch": 50,
+      "plan": 50,
+      "revision": 50
+    },
+    "firstHit": {
+      "effect/effect": 50,
+      "none/none": 200,
+      "patch/gate": 50,
+      "plan/public": 50,
+      "revision/public": 50
+    },
+    "goals": 25,
+    "input": "b0b1c058fe6074899928270c40ac774ddaf15b52a17588544ef336e2af660723",
+    "insideScopeRisk": 150,
+    "judgments": "d6a2436a01900dd903e67872f08893b0ac81bb94547715c4961fe11788f8889e",
+    "labels": "1a5149d6deb0356956a481491a4a80e6a9edda185c666c35324d45d17bb9edfa",
+    "noPlan": 42,
+    "pairs": 200,
+    "patchOnlyGain": 34,
+    "revisions": 150,
+    "superseded": 100,
+    "uniqueCards": {
+      "effect": 400,
+      "final": 233,
+      "patch": 318,
+      "plan": 237,
+      "revision": 125
+    },
+    "wrongBeforeEvidence": 0
+  },
+  "inboxReplay": {
+    "cases": 400,
+    "cli": "07240ac83b332db63c28d2a2550828b07a7905a22975aca616ead5980bbe6745",
+    "counts": {
+      "jointVeto": 100,
+      "noIntervention": 200,
+      "oldVersionBlocked": 150,
+      "policyDenialFixture": 50,
+      "postOnlyDecision": 50,
+      "staleAfterVote": 250
+    },
+    "milliseconds": {
+      "adoptAfterEffect": {
+        "max": 30.894,
+        "n": 50,
+        "p50": 1.412,
+        "p95": 4.37,
+        "p99": 30.894
+      },
+      "adoptAndVeto": {
+        "max": 14.351,
+        "n": 100,
+        "p50": 1.545,
+        "p95": 3.488,
+        "p99": 11.091
+      },
+      "inspectAndOpen": {
+        "max": 6.582,
+        "n": 350,
+        "p50": 4.853,
+        "p95": 5.708,
+        "p99": 6.046
+      },
+      "readable": {
+        "max": 27.215,
+        "n": 100,
+        "p50": 10.5,
+        "p95": 13.368,
+        "p99": 26.466
+      }
+    },
+    "seconds": 11.039
+  },
+  "mixed": {
+    "clock": "GetSystemTimePreciseAsFileTime",
+    "jobs": 32,
+    "seconds": 905,
+    "blocks": 2314526,
+    "bytes": 18960596992,
+    "dbAndWalBytes": 2877781792,
+    "captureMs": {
+      "count": 28936,
+      "p50": 38,
+      "p95": 100,
+      "p99": 465,
+      "max": 3019
+    },
+    "producerMs": {
+      "count": 28936,
+      "p50": 38,
+      "p95": 101,
+      "p99": 503,
+      "max": 3019
+    },
+    "elapsedMs": 905304,
+    "readerPollMs": 25,
+    "perProducerMaxLagMs": {
+      "count": 32,
+      "p50": 2071,
+      "p95": 2071,
+      "p99": 2071,
+      "max": 2071
+    },
+    "engine": "ac9d09316bd442fff40b6c74716254ba00abecb63060d4aa533b7ee148ed01d9",
+    "cli": "07240ac83b332db63c28d2a2550828b07a7905a22975aca616ead5980bbe6745",
+    "fixture": "6006057a8c50e6d0dd8db34539b5a8171e7e4e97887ad7e065404fd6ed8a7848",
+    "batchPollMs": 5,
+    "controls": {
+      "steer": {
+        "submittedMs": {
+          "count": 120,
+          "p50": 6,
+          "p95": 34,
+          "p99": 46,
+          "max": 109
+        },
+        "atMs": {
+          "count": 120,
+          "p50": 65,
+          "p95": 134,
+          "p99": 161,
+          "max": 167
+        },
+        "receiptMs": {
+          "count": 120,
+          "p50": 83,
+          "p95": 203,
+          "p99": 232,
+          "max": 257
+        },
+        "polledMs": {
+          "count": 120,
+          "p50": 96,
+          "p95": 218,
+          "p99": 246,
+          "max": 264
+        }
+      },
+      "cancel": {
+        "submittedMs": {
+          "count": 8,
+          "p50": 5,
+          "p95": 20,
+          "p99": 20,
+          "max": 20
+        },
+        "atMs": {
+          "count": 8,
+          "p50": 62,
+          "p95": 118,
+          "p99": 118,
+          "max": 118
+        },
+        "receiptMs": {
+          "count": 8,
+          "p50": 71,
+          "p95": 136,
+          "p99": 136,
+          "max": 136
+        },
+        "polledMs": {
+          "count": 8,
+          "p50": 90,
+          "p95": 184,
+          "p99": 184,
+          "max": 184
+        }
+      }
+    },
+    "controlChecks": {
+      "staleRejected": 32,
+      "replayNoDuplicate": 128,
+      "lateRejected": 8,
+      "secondCancelRejected": 8
+    },
+    "mixed": {
+      "intervalMs": 300000,
+      "warningCount": 32,
+      "warningThreshold": 1099511627776,
+      "healthSamples": 361,
+      "freshLow": 361,
+      "slowPollMs": 2500,
+      "slowProbes": 28936,
+      "inbound": {
+        "limit": 67108864,
+        "peak": 33940598,
+        "used": 0,
+        "waited": 0
+      },
+      "delivery": {
+        "limit": 33554432,
+        "peak": 1276160,
+        "used": 333995,
+        "waited": 0
+      },
+      "firstCancelMs": 901163
+    },
+    "independentReadback": {
+      "jobs": 32,
+      "blocks": 2314526,
+      "bytes": 18960596992,
+      "allSha256": true,
+      "allSequences": true,
+      "elapsedMs": 45157
+    },
+    "progressWithinTarget": true,
+    "controlWithinTarget": true
+  },
+  "cumulative": [
+    {
+      "seconds": 15,
+      "count": 480,
+      "p50": 35,
+      "p95": 67,
+      "p99": 68,
+      "max": 68
+    },
+    {
+      "seconds": 30,
+      "count": 960,
+      "p50": 32,
+      "p95": 66,
+      "p99": 68,
+      "max": 68
+    },
+    {
+      "seconds": 45,
+      "count": 1440,
+      "p50": 35,
+      "p95": 66,
+      "p99": 422,
+      "max": 423
+    },
+    {
+      "seconds": 60,
+      "count": 1920,
+      "p50": 36,
+      "p95": 100,
+      "p99": 422,
+      "max": 423
+    },
+    {
+      "seconds": 75,
+      "count": 2400,
+      "p50": 37,
+      "p95": 137,
+      "p99": 422,
+      "max": 423
+    },
+    {
+      "seconds": 90,
+      "count": 2880,
+      "p50": 37,
+      "p95": 138,
+      "p99": 422,
+      "max": 423
+    },
+    {
+      "seconds": 105,
+      "count": 3360,
+      "p50": 37,
+      "p95": 181,
+      "p99": 1149,
+      "max": 1379
+    },
+    {
+      "seconds": 120,
+      "count": 3840,
+      "p50": 39,
+      "p95": 259,
+      "p99": 1370,
+      "max": 3019
+    },
+    {
+      "seconds": 135,
+      "count": 4320,
+      "p50": 40,
+      "p95": 240,
+      "p99": 1370,
+      "max": 3019
+    },
+    {
+      "seconds": 150,
+      "count": 4800,
+      "p50": 40,
+      "p95": 255,
+      "p99": 1365,
+      "max": 3019
+    },
+    {
+      "seconds": 165,
+      "count": 5280,
+      "p50": 40,
+      "p95": 254,
+      "p99": 1365,
+      "max": 3019
+    },
+    {
+      "seconds": 180,
+      "count": 5760,
+      "p50": 41,
+      "p95": 259,
+      "p99": 1364,
+      "max": 3019
+    },
+    {
+      "seconds": 195,
+      "count": 6240,
+      "p50": 41,
+      "p95": 255,
+      "p99": 1364,
+      "max": 3019
+    },
+    {
+      "seconds": 210,
+      "count": 6720,
+      "p50": 41,
+      "p95": 240,
+      "p99": 1328,
+      "max": 3019
+    },
+    {
+      "seconds": 225,
+      "count": 7200,
+      "p50": 41,
+      "p95": 423,
+      "p99": 1328,
+      "max": 3019
+    },
+    {
+      "seconds": 240,
+      "count": 7680,
+      "p50": 41,
+      "p95": 422,
+      "p99": 1328,
+      "max": 3019
+    },
+    {
+      "seconds": 255,
+      "count": 8160,
+      "p50": 41,
+      "p95": 349,
+      "p99": 1327,
+      "max": 3019
+    },
+    {
+      "seconds": 270,
+      "count": 8640,
+      "p50": 41,
+      "p95": 350,
+      "p99": 1327,
+      "max": 3019
+    },
+    {
+      "seconds": 285,
+      "count": 9120,
+      "p50": 41,
+      "p95": 309,
+      "p99": 1327,
+      "max": 3019
+    },
+    {
+      "seconds": 300,
+      "count": 9600,
+      "p50": 41,
+      "p95": 259,
+      "p99": 1265,
+      "max": 3019
+    },
+    {
+      "seconds": 315,
+      "count": 10080,
+      "p50": 41,
+      "p95": 255,
+      "p99": 1265,
+      "max": 3019
+    },
+    {
+      "seconds": 330,
+      "count": 10560,
+      "p50": 41,
+      "p95": 240,
+      "p99": 1258,
+      "max": 3019
+    },
+    {
+      "seconds": 345,
+      "count": 11040,
+      "p50": 41,
+      "p95": 239,
+      "p99": 1258,
+      "max": 3019
+    },
+    {
+      "seconds": 360,
+      "count": 11520,
+      "p50": 40,
+      "p95": 231,
+      "p99": 1258,
+      "max": 3019
+    },
+    {
+      "seconds": 375,
+      "count": 12000,
+      "p50": 40,
+      "p95": 230,
+      "p99": 1257,
+      "max": 3019
+    },
+    {
+      "seconds": 390,
+      "count": 12480,
+      "p50": 40,
+      "p95": 206,
+      "p99": 1257,
+      "max": 3019
+    },
+    {
+      "seconds": 405,
+      "count": 12960,
+      "p50": 40,
+      "p95": 206,
+      "p99": 1211,
+      "max": 3019
+    },
+    {
+      "seconds": 420,
+      "count": 13440,
+      "p50": 40,
+      "p95": 199,
+      "p99": 1211,
+      "max": 3019
+    },
+    {
+      "seconds": 435,
+      "count": 13920,
+      "p50": 39,
+      "p95": 190,
+      "p99": 1211,
+      "max": 3019
+    },
+    {
+      "seconds": 450,
+      "count": 14400,
+      "p50": 39,
+      "p95": 181,
+      "p99": 1211,
+      "max": 3019
+    },
+    {
+      "seconds": 465,
+      "count": 14880,
+      "p50": 39,
+      "p95": 181,
+      "p99": 1210,
+      "max": 3019
+    },
+    {
+      "seconds": 480,
+      "count": 15360,
+      "p50": 39,
+      "p95": 165,
+      "p99": 1210,
+      "max": 3019
+    },
+    {
+      "seconds": 495,
+      "count": 15840,
+      "p50": 39,
+      "p95": 165,
+      "p99": 1210,
+      "max": 3019
+    },
+    {
+      "seconds": 510,
+      "count": 16320,
+      "p50": 38,
+      "p95": 164,
+      "p99": 1163,
+      "max": 3019
+    },
+    {
+      "seconds": 525,
+      "count": 16800,
+      "p50": 39,
+      "p95": 145,
+      "p99": 1163,
+      "max": 3019
+    },
+    {
+      "seconds": 540,
+      "count": 17280,
+      "p50": 39,
+      "p95": 138,
+      "p99": 1163,
+      "max": 3019
+    },
+    {
+      "seconds": 555,
+      "count": 17760,
+      "p50": 39,
+      "p95": 137,
+      "p99": 1162,
+      "max": 3019
+    },
+    {
+      "seconds": 570,
+      "count": 18240,
+      "p50": 39,
+      "p95": 133,
+      "p99": 1162,
+      "max": 3019
+    },
+    {
+      "seconds": 585,
+      "count": 18720,
+      "p50": 39,
+      "p95": 133,
+      "p99": 1162,
+      "max": 3019
+    },
+    {
+      "seconds": 600,
+      "count": 19200,
+      "p50": 39,
+      "p95": 131,
+      "p99": 1149,
+      "max": 3019
+    },
+    {
+      "seconds": 615,
+      "count": 19680,
+      "p50": 39,
+      "p95": 130,
+      "p99": 1149,
+      "max": 3019
+    },
+    {
+      "seconds": 630,
+      "count": 20160,
+      "p50": 38,
+      "p95": 128,
+      "p99": 1149,
+      "max": 3019
+    },
+    {
+      "seconds": 645,
+      "count": 20640,
+      "p50": 38,
+      "p95": 125,
+      "p99": 1148,
+      "max": 3019
+    },
+    {
+      "seconds": 660,
+      "count": 21120,
+      "p50": 39,
+      "p95": 123,
+      "p99": 1030,
+      "max": 3019
+    },
+    {
+      "seconds": 675,
+      "count": 21600,
+      "p50": 38,
+      "p95": 117,
+      "p99": 1015,
+      "max": 3019
+    },
+    {
+      "seconds": 690,
+      "count": 22080,
+      "p50": 38,
+      "p95": 114,
+      "p99": 1015,
+      "max": 3019
+    },
+    {
+      "seconds": 705,
+      "count": 22528,
+      "p50": 38,
+      "p95": 116,
+      "p99": 1014,
+      "max": 3019
+    },
+    {
+      "seconds": 720,
+      "count": 23040,
+      "p50": 39,
+      "p95": 123,
+      "p99": 1014,
+      "max": 3019
+    },
+    {
+      "seconds": 735,
+      "count": 23520,
+      "p50": 39,
+      "p95": 117,
+      "p99": 515,
+      "max": 3019
+    },
+    {
+      "seconds": 750,
+      "count": 24000,
+      "p50": 39,
+      "p95": 117,
+      "p99": 514,
+      "max": 3019
+    },
+    {
+      "seconds": 765,
+      "count": 24480,
+      "p50": 39,
+      "p95": 114,
+      "p99": 514,
+      "max": 3019
+    },
+    {
+      "seconds": 780,
+      "count": 24960,
+      "p50": 38,
+      "p95": 113,
+      "p99": 514,
+      "max": 3019
+    },
+    {
+      "seconds": 795,
+      "count": 25440,
+      "p50": 38,
+      "p95": 112,
+      "p99": 514,
+      "max": 3019
+    },
+    {
+      "seconds": 810,
+      "count": 25920,
+      "p50": 39,
+      "p95": 109,
+      "p99": 493,
+      "max": 3019
+    },
+    {
+      "seconds": 825,
+      "count": 26400,
+      "p50": 38,
+      "p95": 107,
+      "p99": 492,
+      "max": 3019
+    },
+    {
+      "seconds": 840,
+      "count": 26880,
+      "p50": 38,
+      "p95": 102,
+      "p99": 492,
+      "max": 3019
+    },
+    {
+      "seconds": 855,
+      "count": 27360,
+      "p50": 38,
+      "p95": 102,
+      "p99": 492,
+      "max": 3019
+    },
+    {
+      "seconds": 870,
+      "count": 27840,
+      "p50": 38,
+      "p95": 102,
+      "p99": 477,
+      "max": 3019
+    },
+    {
+      "seconds": 885,
+      "count": 28320,
+      "p50": 38,
+      "p95": 101,
+      "p99": 465,
+      "max": 3019
+    },
+    {
+      "seconds": 900,
+      "count": 28800,
+      "p50": 38,
+      "p95": 101,
+      "p99": 465,
+      "max": 3019
+    }
+  ],
+  "ingress": {
+    "markers": 28936,
+    "scheduledToSendMs": {
+      "p50": 0,
+      "p95": 1,
+      "p99": 156,
+      "max": 1999,
+      "over1s": 64
+    },
+    "sendToCaptureMs": {
+      "p50": 0,
+      "p95": 1,
+      "p99": 12,
+      "max": 549,
+      "over1s": 0
+    },
+    "lateSeconds": [
+      113,
+      114
+    ]
+  },
+  "partialReadOnlyDiagnostics": {
+    "fromMs": 257501,
+    "throughMs": 905703,
+    "count": 7989,
+    "maxReadMs": 394,
+    "maxLatestMarkerAgeMs": 500
+  },
+  "short": {
+    "clock": "GetSystemTimePreciseAsFileTime",
+    "jobs": 32,
+    "seconds": 19,
+    "blocks": 46320,
+    "bytes": 379453440,
+    "dbAndWalBytes": 63280704,
+    "captureMs": {
+      "count": 584,
+      "p50": 23,
+      "p95": 36,
+      "p99": 39,
+      "max": 39
+    },
+    "producerMs": {
+      "count": 584,
+      "p50": 23,
+      "p95": 36,
+      "p99": 39,
+      "max": 39
+    },
+    "elapsedMs": 19256,
+    "readerPollMs": 25,
+    "perProducerMaxLagMs": {
+      "count": 32,
+      "p50": 1,
+      "p95": 2,
+      "p99": 2,
+      "max": 2
+    },
+    "engine": "ac9d09316bd442fff40b6c74716254ba00abecb63060d4aa533b7ee148ed01d9",
+    "cli": "07240ac83b332db63c28d2a2550828b07a7905a22975aca616ead5980bbe6745",
+    "fixture": "6006057a8c50e6d0dd8db34539b5a8171e7e4e97887ad7e065404fd6ed8a7848",
+    "batchPollMs": 5,
+    "controls": {
+      "steer": {
+        "submittedMs": {
+          "count": 120,
+          "p50": 4,
+          "p95": 17,
+          "p99": 27,
+          "max": 41
+        },
+        "atMs": {
+          "count": 120,
+          "p50": 54,
+          "p95": 93,
+          "p99": 103,
+          "max": 112
+        },
+        "receiptMs": {
+          "count": 120,
+          "p50": 66,
+          "p95": 113,
+          "p99": 132,
+          "max": 133
+        },
+        "polledMs": {
+          "count": 120,
+          "p50": 81,
+          "p95": 127,
+          "p99": 146,
+          "max": 147
+        }
+      },
+      "cancel": {
+        "submittedMs": {
+          "count": 8,
+          "p50": 2,
+          "p95": 15,
+          "p99": 15,
+          "max": 15
+        },
+        "atMs": {
+          "count": 8,
+          "p50": 40,
+          "p95": 78,
+          "p99": 78,
+          "max": 78
+        },
+        "receiptMs": {
+          "count": 8,
+          "p50": 51,
+          "p95": 107,
+          "p99": 107,
+          "max": 107
+        },
+        "polledMs": {
+          "count": 8,
+          "p50": 61,
+          "p95": 116,
+          "p99": 116,
+          "max": 116
+        }
+      }
+    },
+    "controlChecks": {
+      "staleRejected": 32,
+      "replayNoDuplicate": 128,
+      "lateRejected": 8,
+      "secondCancelRejected": 8
+    },
+    "mixed": {
+      "intervalMs": 4666,
+      "warningCount": 32,
+      "warningThreshold": 1099511627776,
+      "healthSamples": 8,
+      "freshLow": 8,
+      "slowPollMs": 2500,
+      "slowProbes": 584,
+      "inbound": {
+        "limit": 67108864,
+        "peak": 1564692,
+        "used": 0,
+        "waited": 0
+      },
+      "delivery": {
+        "limit": 33554432,
+        "peak": 638080,
+        "used": 109670,
+        "waited": 0
+      },
+      "firstCancelMs": 15163
+    },
+    "independentReadback": {
+      "jobs": 32,
+      "blocks": 46320,
+      "bytes": 379453440,
+      "allSha256": true,
+      "allSequences": true,
+      "elapsedMs": 953
+    },
+    "progressWithinTarget": true,
+    "controlWithinTarget": true
+  }
+}

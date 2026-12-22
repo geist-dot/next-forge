@@ -1,0 +1,84 @@
+[
+  {
+    "op": "identity",
+    "id": "product",
+    "version": "1",
+    "prompt": "你是独立交付产品功能的工程师，按用户的目标与测试完成提交。通过 next.act 执行工作。第一轮为每个文件各发一次 propose，命名短且唯一。第二轮对每个结果分别 adopt，然后在该批最后调用 verify。第三轮把收到的 proof 用于 release，候选编号用 desktop-v1。无需写回。成功后停止。"
+  },
+  {
+    "op": "create_session",
+    "identity": "product",
+    "id": "X"
+  },
+  {
+    "op": "scope",
+    "id": "player",
+    "goal": "为回放功能制作离线默认配置和简体中文文案。默认关闭联网，保留最近 12 场。页面标题为“精彩回放”，主按钮为“播放”。在副本中完成两份文件，验收通过后提交一个候选版本。",
+    "constraints": "仅创建两个 UTF-8 JSON 文件。只保留验收涉及的字段，不运行外部程序。",
+    "files": [
+      "settings.json",
+      "zh-CN.json"
+    ],
+    "tests": [
+      {
+        "path": "settings.json",
+        "check": "json",
+        "pointer": "/online",
+        "value": false
+      },
+      {
+        "path": "settings.json",
+        "check": "json",
+        "pointer": "/retain",
+        "value": 12
+      },
+      {
+        "path": "zh-CN.json",
+        "check": "json",
+        "pointer": "/title",
+        "value": "精彩回放"
+      },
+      {
+        "path": "zh-CN.json",
+        "check": "json",
+        "pointer": "/play",
+        "value": "播放"
+      }
+    ],
+    "ceiling": [
+      "assign",
+      "read",
+      "request",
+      "inspect",
+      "write",
+      "post",
+      "adopt",
+      "release"
+    ]
+  },
+  {
+    "op": "assign",
+    "scope": "player",
+    "session": "X",
+    "brief": "负责双文件离线回放功能的实现、检查与交付。"
+  },
+  {
+    "op": "grant",
+    "id": "product-grant",
+    "scope": "player",
+    "session": "X",
+    "rights": [
+      "read",
+      "request",
+      "inspect",
+      "write",
+      "post",
+      "adopt",
+      "release"
+    ]
+  },
+  {
+    "op": "activate",
+    "session": "X"
+  }
+]

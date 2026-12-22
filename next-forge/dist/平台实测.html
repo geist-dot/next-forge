@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>NEXT Forge · 平台实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f7;color:#172e46;font:15px/1.65 'Segoe UI','Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+header{background:#172e46;color:#fff}main,header div{max-width:1200px;margin:auto;padding:0 4vw}header div{display:flex;gap:22px;align-items:center;height:66px}
+b.brand{font-size:20px}b.brand:before{content:"";display:inline-block;width:9px;height:20px;transform:skew(-15deg);background:#68dcc5;margin:0 15px 0 4px;box-shadow:6px 0 #172e46,11px 0 white}
+header a{color:#abf0df;margin-left:auto}a{color:#1858ac;text-underline-offset:4px}
+h1,h2,p{margin:0}h1{margin-top:23px;font-weight:650;font-size:clamp(23px,3vw,34px)}p{margin:7px 0 17px;color:#425e75}h2{font-size:19px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;padding:0}
+section{background:white;border-radius:12px;margin:16px 0 18px;box-shadow:0 2px 4px #1010260a;overflow:hidden}
+.plot{background:#203f61;color:white;padding:18px 24px}.axis{display:grid;grid-template-columns:94px 1fr 82px;gap:15px;align-items:center}.axis>span:last-child{text-align:right}.track{height:43px;background:repeating-linear-gradient(to right,#ffffff30 0 1px,transparent 1px 20%);position:relative}.track button{position:absolute;height:25px;top:9px;border-radius:4px;background:#71dac6;color:#102e47;font-weight:bold}
+.axis:nth-child(3) button{background:#aec4ff}.axis:nth-child(4) button{background:#ffd886}button:focus-visible,.track button:hover,.track button[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px}button:focus-visible{outline-color:#e37537}
+.axis:first-child{color:#cde2ff;font-size:13px}.ticks{display:flex;justify-content:space-between}
+.parts{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}
+article,aside{padding:20px 24px;min-width:0}aside{background:#fbfdff;border-left:1px solid #dfe8f0}
+small,.note,footer{color:#526b80;font-size:13px}.meta{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.side{color:#006b61;font-size:14px;font-weight:600}
+.pick{display:grid;grid-template-columns:75px 1fr 1fr;text-align:left;gap:8px;width:100%;border-bottom:1px solid #e2ebf3;padding:11px 12px;border-left:4px solid transparent}
+.pick:hover{background:#edf6fb}.pick[aria-pressed=true]{background:#e4eeff;border-left-color:#2351c4}.index{font-size:13px;color:#556b80;background:#f5f8fa;margin-top:12px}
+#detail>div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #dde8f0;padding:8px 0}
+code{font-size:13px;overflow-wrap:anywhere}#files .pick{grid-template-columns:minmax(0,1fr) 1fr 1fr}#files{font-size:14px}#detail p{font-size:14px}.trail{display:flex;flex-wrap:wrap;gap:7px}.trail span{color:#425e75;background:#edf3f8;border-radius:4px;padding:3px 6px;font-size:13px}
+footer{padding-bottom:30px}footer a{margin-right:20px}h2+small{display:block;margin-top:4px}
+@media(max-width:760px){header div{gap:12px;font-size:13px;height:57px}b.brand{font-size:16px}.parts{display:block}aside{border-left:0;border-top:1px solid #dde8f0}article,aside,.plot{padding:15px}.axis{grid-template-columns:54px 1fr 57px;gap:6px;font-size:12px}.axis:first-child{font-size:11px}.pick{font-size:13px;padding:10px 5px;grid-template-columns:53px 1fr 1fr}.note{font-size:12px}#files .pick{grid-template-columns:1.1fr 1fr .8fr}h2{font-size:17px}}
+</style>
+<header><div><b class="brand">NEXT Forge</b><span>平台实测</span><a href="真实施工复盘.html">施工监听复盘 ↗</a></div></header>
+<main>
+<h1>双线并行，复审只交给 A</h1>
+<p>两项真实施工的执行时间重叠了 <b id="overlap"></b> 秒。A 续接原线程后，从主控指定的复审文档中取出随机值并写入成品。B 保留自己的标记，未出现复审文件。</p>
+<section><div class="plot" id="chart" aria-label="按本机记录时间排列的执行区间"></div>
+<div class="parts"><article><div class="meta"><h2 id="label"></h2><small id="counts"></small></div><div class="pick index"><span>请求</span><span>开发者指令</span><span>本轮任务</span></div><div id="requests"></div><p class="note">点击区间切换轮次，选择请求查看依据。请求编号在每个核心实例内独立计数。</p></article>
+<aside><h2 id="current"></h2><div id="detail"></div></aside></div></section>
+<section class="parts"><article><h2>从真实成果复制出的冲突测试</h2><p class="note">在独立验证目录保留原项目的 readme.txt 修改，再制造同文件冲突。旧核对凭证被拒绝。下表展示重新选择后另存的版本。</p>
+<div id="files"></div></article>
+<aside><h2 id="filename"></h2><small>SHA-256 前 16 位</small><div id="hashes"></div><p class="note">原项目和施工副本都保留。测试改动合并成果后，复核检测到了差异。还原后再次通过。</p></aside></section>
+<footer>0.4.0 开发预览 · 本地只读。时间从首个进程启动事件到工作结束，包含本机准备和收尾。前序引用只证明响应标识关联。<br><a href="平台能力实测.md">完整报告与边界</a><a href="证据样本/平台实测.json">核对数据</a><a href="使用说明.md">使用说明</a></footer>
+</main>
+<script>
+const data={"runs":[{"case":"A1","model":"gpt-6.3-astra","start":0,"finish":26281,"records":91,"checksum":"47de13d06de3adcce85fcc8619594923959d79715c297aff2f4d18d57a007238","calls":6,"requests":[{"number":3,"previous":null,"items":[{"kind":"profile","positions":[[3,1]],"prior":null,"seq":12,"state":"encoded"},{"kind":"task","positions":[[5,1]],"prior":null,"seq":12,"state":"encoded"}],"complete":true},{"number":29,"previous":3,"items":[{"kind":"profile","positions":[],"prior":3,"seq":12,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":12,"state":"referenced"}],"complete":true},{"number":57,"previous":29,"items":[{"kind":"profile","positions":[],"prior":3,"seq":12,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":12,"state":"referenced"}],"complete":true},{"number":84,"previous":57,"items":[{"kind":"profile","positions":[],"prior":3,"seq":12,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":12,"state":"referenced"}],"complete":true}],"usage":{"aligned":true,"allowedSlots":0,"cached":44202,"generationLimit":0,"input":59367,"latest":444,"limited":false,"output":388,"repeats":0,"samples":4,"uncached":15165,"uncertain":0},"acceptance":[{"kind":"thread.bound","seq":18},{"kind":"turn.dispatch","seq":19},{"kind":"turn.accepted","seq":21},{"kind":"work.end","seq":451}],"netChanges":2,"milestones":[{"kind":"context.prepared","seq":12},{"kind":"thread.bound","seq":18},{"kind":"turn.accepted","seq":21},{"kind":"item/completed","seq":132},{"kind":"item/completed","seq":433},{"kind":"files.measured","seq":450},{"kind":"work.end","seq":451},{"kind":"advice.received","seq":515},{"kind":"advice.decided","seq":516}]},{"case":"B1","model":"gpt-6.3-astra","start":15,"finish":27504,"records":91,"checksum":"f42f971c440115c1facb650ec52676170071440b885147ae45ac7f81590d00d7","calls":6,"requests":[{"number":3,"previous":null,"items":[{"kind":"profile","positions":[[3,1]],"prior":null,"seq":11,"state":"encoded"},{"kind":"task","positions":[[5,1]],"prior":null,"seq":11,"state":"encoded"}],"complete":true},{"number":29,"previous":3,"items":[{"kind":"profile","positions":[],"prior":3,"seq":11,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":11,"state":"referenced"}],"complete":true},{"number":57,"previous":29,"items":[{"kind":"profile","positions":[],"prior":3,"seq":11,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":11,"state":"referenced"}],"complete":true},{"number":84,"previous":57,"items":[{"kind":"profile","positions":[],"prior":3,"seq":11,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":11,"state":"referenced"}],"complete":true}],"usage":{"aligned":true,"allowedSlots":0,"cached":48327,"generationLimit":0,"input":55400,"latest":507,"limited":false,"output":465,"repeats":0,"samples":4,"uncached":7073,"uncertain":0},"acceptance":[{"kind":"thread.bound","seq":13},{"kind":"turn.dispatch","seq":14},{"kind":"turn.accepted","seq":15},{"kind":"work.end","seq":514}],"netChanges":2,"milestones":[{"kind":"context.prepared","seq":11},{"kind":"thread.bound","seq":13},{"kind":"turn.accepted","seq":15},{"kind":"item/completed","seq":127},{"kind":"item/completed","seq":506},{"kind":"files.measured","seq":513},{"kind":"work.end","seq":514}]},{"case":"A2","model":"gpt-6.3-astra","start":27587,"finish":49518,"records":63,"checksum":"18f433638b525e6a235b9588fa1562baf416fe6dd72b59f758d7df5168fa8f49","calls":4,"requests":[{"number":3,"previous":null,"items":[{"kind":"profile","positions":[[3,1]],"prior":null,"seq":522,"state":"encoded"},{"kind":"task","positions":[[16,1]],"prior":null,"seq":522,"state":"encoded"}],"complete":true},{"number":29,"previous":3,"items":[{"kind":"profile","positions":[],"prior":3,"seq":522,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":522,"state":"referenced"}],"complete":true},{"number":56,"previous":29,"items":[{"kind":"profile","positions":[],"prior":3,"seq":522,"state":"referenced"},{"kind":"task","positions":[],"prior":3,"seq":522,"state":"referenced"}],"complete":true}],"usage":{"aligned":true,"allowedSlots":0,"cached":46481,"generationLimit":0,"input":47585,"latest":693,"limited":false,"output":520,"repeats":0,"samples":3,"uncached":1104,"uncertain":0},"acceptance":[{"kind":"thread.bound","seq":523},{"kind":"turn.dispatch","seq":524},{"kind":"turn.accepted","seq":525},{"kind":"work.end","seq":699}],"netChanges":1,"milestones":[{"kind":"work.follow","seq":518},{"kind":"context.prepared","seq":522},{"kind":"thread.bound","seq":523},{"kind":"turn.accepted","seq":525},{"kind":"item/completed","seq":572},{"kind":"item/completed","seq":692},{"kind":"files.measured","seq":698},{"kind":"work.end","seq":699}]}],"overlapMs":26266,"concurrentEdit":"readme.txt","conflict":"choice.py","delivery":{"sha256":"84d29fe56ccb40e5208af100e54be03118c941a22299d2ede0baef234bd33de9","files":[{"base":"cbcaa8b08380fe88887dcea1acd3d6dabcb8bcfd1a2dc1dda5614975f80384f0","conflict":true,"copy":"6fe6ffe8b778356eeec667a2f5da1a8a04a38fb1d86fe52fd3d535fa516813a6","original":"c0b80f7164484a7eec35938fd0a13030768566d9f5688cc19f30d0d1d6af298a","path":"choice.py","side":"copy"},{"base":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","conflict":false,"copy":"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5","original":"f8a84500f46a1a9599fa7e1fd682130ff4758639ba772f9128f86d8ae43e2ea7","path":"readme.txt","side":"original"},{"base":null,"conflict":false,"copy":"ee4e21fa527210c75db1503cf04037b0246bf031c4a041e073fb21f7e06cde50","original":null,"path":"review.txt","side":"copy"},{"base":null,"conflict":false,"copy":"dc401ddb3718fd30b632e75f9f002f3639c84440d89adbc203c5390ffec60e63","original":null,"path":"tag.txt","side":"copy"}],"rechecked":true}}, el=id=>document.getElementById(id);
+const names=['A 首轮','B 首轮','A 续接'],desc=['两项任务的正文相同。A 按自己的开发者指令写入了专属标记。','B 的线程、目录和标记与 A 独立。两边的测试文件均未变化。','主控复审记录 #515，采纳决定 #516，下一轮任务 #518。新文件 review.txt 通过随机值核对。'];
+const total=Math.max(...data.runs.map(x=>x.finish)),sec=t=>(t/1000).toFixed(3);
+function n(tag,text,cls){const v=document.createElement(tag);v.textContent=text??'';v.className=cls||'';return v}
+function b(txt,fn,sel,cls){const v=n('button',txt,cls);v.onclick=fn;v.setAttribute('aria-pressed',String(sel));return v}
+el('overlap').textContent=sec(data.overlapMs);
+const ticks=n('div','','ticks'),axis=n('div','','axis');for(let i=0;i<=5;i++)ticks.append(n('span',(total*i/5000).toFixed(1)+'s'));
+axis.append(n('span','经过时间'),ticks,n('span','用时'));el('chart').append(axis);
+data.runs.forEach((x,i)=>{
+ const line=n('div','','axis'),track=n('div','','track'),v=b(x.case,()=>run(i,0),false);
+ v.style.left=x.start/total*100+'%';v.style.width=(x.finish-x.start)/total*100+'%';v.title=names[i]+'  '+sec(x.start)+' – '+sec(x.finish)+' 秒';
+ track.append(v);line.append(n('span',names[i]),track,n('span',sec(x.finish-x.start)+'s'));el('chart').append(line)
+});
+function run(i,j){
+ const r=data.runs[i],q=r.requests[j];
+ document.querySelectorAll('.track button').forEach((v,k)=>v.setAttribute('aria-pressed',String(i===k)));
+ el('label').textContent=names[i]+' · '+r.model;
+ el('counts').textContent=r.records+' 条源记录　'+r.calls+' 次调用';
+ el('requests').replaceChildren(...r.requests.map((x,k)=>{
+  const v=b('',()=>run(i,k),j===k,'pick');v.append(n('b','#'+x.number));
+  for (const part of x.items){
+    const match=part.state==='encoded';
+    v.append(n('span',match?'全文匹配':part.state==='referenced'?'前序引用':'未核实',match?'side':''))
+  }
+  return v
+ }));
+ el('current').textContent=r.case+'　请求 #'+q.number;const detail=el('detail');detail.replaceChildren(n('p',desc[i]));
+ for(const p of q.items){
+   const v=n('div');v.append(n('span',p.kind==='profile'?'开发者 · developer':'用户 · user'));
+   const pos=p.positions[0];
+   v.append(n('b',pos?'输入 '+pos[0]+' / 片段 '+pos[1]:p.prior?'追溯到请求 #'+p.prior:'未核实'));detail.append(v)
+ }
+ detail.append(n('p',q.previous?'本次请求引用响应所对应的请求 #'+q.previous+'。所列正文仅在前序请求中直接匹配。':'已在本地编码的对应角色文本段中匹配完整摘要。远端没有提供请求体签收摘要。'));
+ const t=n('div','','trail');for(const e of r.milestones){const k={'thread.bound':'线程绑定','turn.accepted':'开轮','files.measured':'文件核对','work.end':'结束'}[e.kind];if(k)t.append(n('span',k+' #'+e.seq))}detail.append(t);
+}
+function file(index){
+ const rows=data.delivery.files;
+ el('files').replaceChildren(...rows.map((f,i)=>{
+ const line=b('',()=>file(i),index===i,'pick');
+ line.append(n('b',f.path),n('span',f.side==='original'?'保留原项目':'采用副本'),n('span',f.conflict?'解决冲突':'自动核对',f.conflict?'':'side'));return line
+ }));
+ const f=rows[index];el('filename').textContent=f.path;
+ el('hashes').replaceChildren(...[['初始文件','base'],['原项目','original'],['施工副本','copy'],['合并成果',f.side]].map(([s,k])=>{
+  const r=n('div','','meta');r.append(n('span',s),n('code',f[k]?.slice(0,16)||'无此文件'));return r
+ }))
+}
+run(2,0);file(0)
+</script></html>

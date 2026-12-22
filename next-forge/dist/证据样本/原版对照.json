@@ -1,0 +1,21 @@
+{
+  "calls": [],
+  "cursor": 26,
+  "id": "fbdc0a0d6dfe4807be42e2b984a4da17",
+  "issues": 0,
+  "measurementEvent": 25,
+  "requests": [],
+  "rev": 1,
+  "source": {
+    "committed": 0,
+    "confirmed": 0,
+    "excluded": 0,
+    "instance": "daa1a42a2114421b811dd11183af76b2",
+    "issue": null,
+    "lastChecksum": "",
+    "pid": 43416,
+    "state": "unavailable",
+    "turnEnded": false,
+    "turnStarted": false
+  }
+}
