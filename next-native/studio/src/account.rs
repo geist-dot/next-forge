@@ -125,12 +125,21 @@ fn browser(url: &str) -> Result<()> {
 fn browser(_: &str) -> Result<()> {
     bail!("Windows required")
 }
+#[cfg(windows)]
 fn root() -> Result<PathBuf> {
     Ok(
         PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?)
             .join("NEXT Native")
             .join("SIWC"),
     )
+}
+#[cfg(not(windows))]
+fn root() -> Result<PathBuf> {
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
+        .context("HOME")?;
+    Ok(base.join("next-native").join("siwc"))
 }
 fn lock() -> Result<(PathBuf, File, V)> {
     let d = root()?;
@@ -503,11 +512,17 @@ pub fn stream(payload: &[u8]) -> Result<ureq::Body> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
     #[test]
     fn protect_roundtrip() {
         let c = protect(b"roundtrip", true).unwrap();
         assert_ne!(c, b"roundtrip");
         assert_eq!(protect(&c, false).unwrap(), b"roundtrip");
+    }
+    #[cfg(not(windows))]
+    #[test]
+    fn protect_fails_closed_off_windows() {
+        assert!(protect(b"roundtrip", true).is_err());
     }
     #[test]
     fn require_direct_scope() {

@@ -1,9 +1,10 @@
 # NEXT Forge & NEXT Native (Rust Research Preview)
 
 [![CI](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml)
+[![NEXT Native: Linux | macOS | Windows](https://img.shields.io/badge/NEXT%20Native-Linux%20%7C%20macOS%20%7C%20Windows-008052.svg)](#quick-start-run-next-native-on-linux--macos--windows)
+[![NEXT Forge: Windows x64](https://img.shields.io/badge/NEXT%20Forge-Windows%20x64-0078D6.svg)](#honest-boundaries--status)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust Edition 2024](https://img.shields.io/badge/Rust-2024%20Edition-DEA584.svg)](https://www.rust-lang.org/)
-[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#honest-boundaries--status)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -42,11 +43,25 @@ To ensure platform observation and state persistence never bottleneck parallel e
 
 ---
 
+## Quick Start: Run `next-native` on Linux / macOS / Windows
+
+`next-native` (zero-dependency core) and `next-studio` (partitioned `NEXTDB03` storage & scheduling engine) build and pass their full test suites natively on **Linux, macOS, and Windows** with standard Rust stable—no V8, GPU driver, or upstream Codex patch required:
+
+```bash
+# Zero-dependency core crate
+cd next-native && cargo test --locked
+
+# Partitioned storage & studio (both default and offline feature builds)
+cd studio && cargo test --locked && cargo test --locked --no-default-features
+```
+
+---
+
 ## Honest Boundaries & Status
 
 We disclose our real measured limits rather than overselling:
 
-1. **Windows x64 Research Preview**: Both Rust crates are currently built and validated on Windows 11 with Rust MSVC; cross-platform adaptation is not yet complete.
+1. **Platform Split**: `next-native/` builds and passes CI on **Ubuntu Linux, macOS, and Windows** (offline storage, partitioned pages, and scheduling logic are cross-platform; Windows DPAPI credential sealing in `account.rs` intentionally fails closed off Windows). The full `next-forge/` GUI workbench and `codex-forge.patch` remain a **Windows x64** research preview.
 2. **Unmet Tail Latency Under Extreme Concurrency**: Under 32-way concurrent fault-injection stress, `NEXT Forge 0.8.0` passed 100% block-level SHA-256 data integrity readback, but visibility tail latency hit **P95 928 ms / P99 1,500 ms** (above our 250 ms / 1,000 ms targets).
 3. **Open Higher-Level Scheduling**: The underlying observation, atomic veto, and storage performance baselines are already validated; we are no longer chasing further micro-optimizations on new Rust rewrites. The open design frontier is how to cleanly compose [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), builder agents, and an in-flight Review Advisor into an effortless everyday workflow.
 

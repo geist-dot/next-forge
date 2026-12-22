@@ -1,6 +1,8 @@
 # NEXT Forge & NEXT Native（研发预览源码仓库）
 
 [![CI](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml)
+[![NEXT Native: Linux | macOS | Windows](https://img.shields.io/badge/NEXT%20Native-Linux%20%7C%20macOS%20%7C%20Windows-008052.svg)](#快速体验在-linux--macos--windows-上直接运行-next-native)
+[![NEXT Forge: Windows x64](https://img.shields.io/badge/NEXT%20Forge-Windows%20x64-0078D6.svg)](#坦诚的边界与开放状态)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust Edition 2024](https://img.shields.io/badge/Rust-2024%20Edition-DEA584.svg)](https://www.rust-lang.org/)
 
@@ -40,9 +42,23 @@
 
 ---
 
+## 快速体验：在 Linux / macOS / Windows 上直接运行 `next-native`
+
+`next-native`（零第三方依赖核心库）与 `next-studio`（`NEXTDB03` 分区不可变页存储与调度引擎）已原生支持 **Linux、macOS 与 Windows**，只需标准 Rust 工具链即可直接编译测试，无需 V8、GPU 驱动或上游 Codex 补丁：
+
+```bash
+# 零依赖核心库
+cd next-native && cargo test --locked
+
+# 分区存储与调度引擎（同时验证默认与纯离线特性）
+cd studio && cargo test --locked && cargo test --locked --no-default-features
+```
+
+---
+
 ## 坦诚的边界与开放状态
 
-1. **当前为 Windows x64 研发预览**：两个工程目前均在 Windows 11 + Rust MSVC 环境下实测验证，跨平台适配尚未完成。
+1. **平台分工**：`next-native/` 已在 **Ubuntu Linux、macOS 与 Windows 三平台**通过云端 CI 验证（核心存储、分区页与离线调度均跨平台；`account.rs` 中的 Windows DPAPI 凭据加密在非 Windows 下默认安全拒绝）。完整的 `next-forge/` 桌面轨道工作台与 `codex-forge.patch` 继续维持 **Windows x64** 研发预览。
 2. **已知未达标项**：`NEXT Forge 0.8.0` 在 32 路高并发混合压力下数据完整性（SHA-256 逐块核对）通过，但事件可见延迟 P95 为 **928 ms**、P99 为 **1,500 ms**，高于 250 ms / 1,000 ms 的预期目标。
 3. **上层调度策略保持开放**：底层的监听、复审事务与并行存储能力已具备实测数据基线，但如何把 [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles) 思维范式、施工对话与实时审查顾问收敛成固定且对新手零负担的 `workmode` 调度策略，仍处于开放探索期。
 
