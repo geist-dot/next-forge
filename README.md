@@ -1,5 +1,6 @@
 # NEXT Forge & NEXT Native (Rust Research Preview)
 
+[![CI](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/geist-dot/next-forge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust Edition 2024](https://img.shields.io/badge/Rust-2024%20Edition-DEA584.svg)](https://www.rust-lang.org/)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#honest-boundaries--status)

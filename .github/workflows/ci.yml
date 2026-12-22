@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  next-native-tests:
+    name: NEXT Native & Studio (Windows Rust)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            next-native -> target
+            next-native/studio -> target
+
+      - name: Test next-native core crate
+        working-directory: next-native
+        run: cargo test --locked
+
+      - name: Test next-studio (default & offline features)
+        working-directory: next-native/studio
+        run: |
+          cargo test --locked
+          cargo test --locked --no-default-features
+
+  next-forge-tests:
+    name: NEXT Forge & Observer (Windows Rust)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            next-forge -> target
+            next-forge/observer -> target
+
+      - name: Test forge-observer crate
+        working-directory: next-forge/observer
+        run: cargo test --locked
+
+      - name: Test next-forge unit suite
+        working-directory: next-forge
+        run: cargo test --locked
