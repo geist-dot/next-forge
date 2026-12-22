@@ -1,45 +1,56 @@
-# NEXT Forge & NEXT Native（研发预览源码仓库）
+# NEXT Forge & NEXT Native (Rust Research Preview)
 
-本仓库公开 [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion) 背后的下一代原生 Rust 实验源码与一手实证数据，面向对**实时施工监听、在途审查顾问并发纠偏、以及低延迟多路存储底座**感兴趣的开发者。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Rust Edition 2024](https://img.shields.io/badge/Rust-2024%20Edition-DEA584.svg)](https://www.rust-lang.org/)
+[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#honest-boundaries--status)
 
-> **日常使用请先看轻量版**：如果你希望零编译负担、直接上手双端额度协作、远程网页端 Agent 桥接以及完整的 [`GOAL` / `Audit` / `Astra` 提示词资产库](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles)，请优先使用轻量主仓库 [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion)。
+**English** | [简体中文](README.zh-CN.md)
+
+This repository publishes the next-generation native Rust research source code and empirical benchmarks behind [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion), focused on **live execution monitoring, an in-flight Review Advisor for real-time drift interception, and a low-latency partitioned storage engine**.
+
+> **Looking for the lightweight everyday edition?**  
+> If you want zero-compilation setup, local multi-agent quota coordination, the remote OAuth 2.0 + PKCE MCP bridge, and the standalone [`GOAL` / `Audit` / `Astra` prompt asset library](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), start with [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion).
 
 ---
 
-## 我们为什么要造这两个底层引擎？
+## Why We Built These Two Rust Engines
 
-在用主控 Agent 调度施工 Agent 的过程中，仅靠“事后独立审查”仍然存在滞后：施工模型可能在中途偏航、在授权目录内引入越界行为，或测试通过后又顺手改写文件。
+When a controller agent orchestrates a builder agent, *post-hoc* auditing is often too late: a coding model can silently drift from the user's intent, add out-of-scope behavior inside an allowed directory, or modify files again after tests pass.
 
-我们的目标是用一个独立的**「审查顾问」**对话，在施工对话运行 Token 流、公布计划、申请工具与补丁的**同时**进行实时监视，在错误变更落盘前就完成介入纠偏或原子否决，并在写回原项目前经由不可绕过的候选门禁验收。
+Our goal is to run an independent **Review Advisor** conversation concurrently alongside the builder's live token stream, published plans, and patch requests—enabling real-time oversight, atomic rejection of drifting patches *before* execution, and non-bypassable candidate release clearance before anything touches the original project.
 
-为了不让平台本身的观测与存储拖垮并行协作，我们把这一轮攻坚拆成两个独立 Rust 工程：
+To ensure platform observation and state persistence never bottleneck parallel execution, we split this research line into two independent Rust projects:
 
-| 目录 | 版本 | 核心职责 | 关键实证结果 |
+| Directory | Version | Core Responsibility | Key Empirical Results |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.8.0` | **实时施工监听、范围硬锁、审查顾问在途否决、候选验收门禁**（原生 Iced + WGSL 轨道工作台 + 定制内核补丁 `codex-forge.patch`） | 200 对独立出题偏航实测：仅看终稿识别 **75/200** → 计划 + 路径 + 待审补丁预执行拦截 **150/200**（零误报）→ 叠加行为证据 **200/200**；覆盖 34 处故障点完成 10,000 次进程异常退出恢复检查 |
-| [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **零第三方依赖核心库 + 分区不可变页存储引擎（`NEXTDB03`）**，切断历史工程膨胀对多路并发监视的拖累 | 100 倍背景工程（5,616 份成果）下逻辑状态读取减少 **99.40%**（56.4 MB → 340 KB）；单路准备 P50 从 997.9 ms 降至 **8.6 ms**；四路并发整批 P50 从 5,007.8 ms 降至 **87.8 ms** |
+| [next-forge/](next-forge/README.md) | `0.8.0` | **Live execution tracing, hard path-scope locks, atomic in-flight patch rejection, and candidate release clearance** (native Iced + WGSL track workbench + custom kernel patch `codex-forge.patch`) | **200-pair independent drift benchmark**: final-output review caught **75/200** drifts → latest plan + scope + pending patch review caught **150/200 before execution (0 false positives)** → **200/200** with behavioral evidence. Verified 10,000 injected crash exits across 34 fault points with full DB integrity. |
+| [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **Zero-dependency core crate + partitioned immutable-page storage (`NEXTDB03`)** to stop historical project bloat from slowing down concurrent observation | At **100x background project scale** (5,616 artifacts, 145,696 dependencies): logical state reads cut by **99.40%** (56.4 MB → 340 KB); single-turn prepare P50 dropped **997.9 ms → 8.6 ms** (-99.14%); 4-way concurrent batch P50 dropped **5,007.8 ms → 87.8 ms** (-98.25%). |
 
 ---
 
-## 仓库结构与实证档案入口
+## Key Architecture & Empirical Reports
 
-- **`next-forge/`**：
-  - [架构与重建说明](next-forge/README.md) · [0.8.0 验证记录](next-forge/验证记录.md) · [0.7.0 留档](next-forge/验证记录-0.7.md)
-  - [实时施工监听实证](next-forge/dist/施工监听.md) · [200 对范围控制与复审实测](next-forge/dist/范围控制与复审实测.md) · [使用与接口文档](next-forge/dist/使用说明.md)
-  - 离线交互复盘页面（克隆后可直接用浏览器打开，不联网、不消耗额度）：`next-forge/dist/偏航复审.html`、`next-forge/dist/真实施工复盘.html`、`next-forge/dist/平台实测.html`
-  - 核心补丁：`next-forge/codex-forge.patch`（基于上游 `openai/codex` `rust-v0.177.4` 提交 `50c90d2e9294930c2a5ee77eb106498f1e2a096e`，本仓库不含上游完整源码树与预编译 V8/可执行文件，需按 [next-forge/README.md](next-forge/README.md) 自行克隆上游并应用补丁）
-- **`next-native/`**：
-  - [当前工作与历史隔离实测报告](next-native/实测与架构说明.md) · [受管测试清理与验证说明](next-native/测试清理与验证.md)
-  - 零第三方依赖核心实现：`next-native/src/`；分区存储与调度实现：`next-native/studio/src/`
+- **`next-forge/`**
+  - Build & architecture guide: [next-forge/README.md](next-forge/README.md) · [0.8.0 Verification](next-forge/验证记录.md) · [0.7.0 Archive](next-forge/验证记录-0.7.md)
+  - Empirical reports: [Live Execution Tracing](next-forge/dist/施工监听.md) · [200-Pair Scope Control & Review Benchmark](next-forge/dist/范围控制与复审实测.md) · [Usage & JSON Interface](next-forge/dist/使用说明.md)
+  - **Offline Interactive Replay Pages** (clone and open locally in any browser—no network, no API quota): `next-forge/dist/偏航复审.html`, `next-forge/dist/真实施工复盘.html`, `next-forge/dist/平台实测.html`
+  - **Custom Kernel Patch**: `next-forge/codex-forge.patch` (anchored to upstream `openai/codex` `rust-v0.177.4`, commit `50c90d2e9294930c2a5ee77eb106498f1e2a096e`). Upstream source trees and prebuilt V8/binaries are excluded from this repository; see [next-forge/README.md](next-forge/README.md) for reproduction instructions.
+- **`next-native/`**
+  - Benchmarks & architecture: [Isolation & Scale Benchmark](next-native/实测与架构说明.md) · [Managed Test Cleanup Verification](next-native/测试清理与验证.md)
+  - Zero-dependency core crate: `next-native/src/`; partitioned board & scheduling studio: `next-native/studio/src/`
 
 ---
 
-## 坦诚的边界与开放状态
+## Honest Boundaries & Status
 
-1. **当前为 Windows x64 研发预览**：两个工程目前均在 Windows 11 + Rust MSVC 环境下实测验证，跨平台适配尚未完成。
-2. **已知未达标项**：`NEXT Forge 0.8.0` 在 32 路高并发混合压力下数据完整性（SHA-256 逐块核对）通过，但事件可见延迟 P95 为 **928 ms**、P99 为 **1,500 ms**，高于 250 ms / 1,000 ms 的预期目标。
-3. **上层调度策略保持开放**：底层的监听、复审事务与并行存储能力已具备实测数据基线，但如何把 [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles) 思维范式、施工对话与实时审查顾问收敛成固定且对新手零负担的 `workmode` 调度策略，仍处于开放探索期。
+We disclose our real measured limits rather than overselling:
 
-欢迎对这些底层机制或提示词编排感兴趣的开发者直接拿走源码、运行本地离线演练与回归测试，并通过 Issues / PR 一起探讨更优的多智能体实时协作架构。
+1. **Windows x64 Research Preview**: Both Rust crates are currently built and validated on Windows 11 with Rust MSVC; cross-platform adaptation is not yet complete.
+2. **Unmet Tail Latency Under Extreme Concurrency**: Under 32-way concurrent fault-injection stress, `NEXT Forge 0.8.0` passed 100% block-level SHA-256 data integrity readback, but visibility tail latency hit **P95 928 ms / P99 1,500 ms** (above our 250 ms / 1,000 ms targets).
+3. **Open Higher-Level Scheduling**: The underlying observation, atomic veto, and storage performance baselines are already validated; we are no longer chasing further micro-optimizations on new Rust rewrites. The open design frontier is how to cleanly compose [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), builder agents, and an in-flight Review Advisor into an effortless everyday workflow.
 
-本项目自有源码采用 [MIT 许可证](LICENSE)；如按说明构建 `codex-forge.patch` 对应的上游 Codex 核心，请同时遵守上游 `openai/codex`（Apache-2.0）及相关第三方依赖许可证。
+---
+
+## License
+
+Original source code in this repository is licensed under the [MIT License](LICENSE). If you apply `codex-forge.patch` to build the patched upstream Codex core, please also comply with upstream `openai/codex` (Apache-2.0) and third-party dependency licenses.
