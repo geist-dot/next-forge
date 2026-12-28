@@ -595,12 +595,15 @@ impl App {
                         let name = match field(part, "kind") {
                             "profile" => "方案",
                             "task" => "任务",
+                            "goal" => "Goal 基础指令",
                             _ => "补充",
                         };
                         let state = match field(part, "state") {
                             "encoded" => format!("正文匹配 {}", part["positions"]),
                             "referenced" => format!("前序引用 #{}", part["prior"]),
                             "not_found" => "未匹配".into(),
+                            "duplicate" => "重复装配".into(),
+                            "not_first" => "未位于首条文字".into(),
                             "pending" => "尚未观察到".into(),
                             "role_mismatch" => "角色不符".into(),
                             _ => "未知".into(),

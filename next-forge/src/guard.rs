@@ -518,23 +518,30 @@ pub fn decide(c: &Connection, w: &Work, q: &Value, op: &str) -> Result<()> {
 }
 pub fn pending(c: &Connection, id: Option<&str>) -> Result<Vec<Value>> {
     let mut stmt = c.prepare(
-        "SELECT g.work,g.rev,g.info,g.preview FROM tool_grants g JOIN works w ON w.id=g.work
+        "SELECT w.id,w.status,w.body,g.rev,g.info,g.preview,g.instance FROM tool_grants g JOIN works w ON w.id=g.work
          WHERE g.state='pending' AND g.expires>? AND (? IS NULL OR g.work=?)
-         AND w.status='running' AND json_extract(w.body,'$.rev')=g.rev
-         AND json_extract(w.body,'$.instance')=g.instance
-         AND json_extract(w.body,'$.turn')=json_extract(g.info,'$.turn')
+         AND w.status='running'
          AND NOT EXISTS(SELECT 1 FROM commands WHERE work=g.work AND rev=g.rev AND kind='cancel')
          ORDER BY g.rowid",
     )?;
     let mut rows = stmt.query(params![now(), id, id])?;
     let mut items = vec![];
     while let Some(row) = rows.next()? {
-        let mut v: Value = serde_json::from_str(&row.get::<_, String>(2)?)?;
-        v["id"] = json!(row.get::<_, String>(0)?);
-        v["rev"] = json!(row.get::<_, u64>(1)?);
-        if let Some(work) = id {
-            v["reviewToken"] = json!(store::load(c, work)?.review_token());
-            v["preview"] = json!(row.get::<_, String>(3)?);
+        let Some(work) = store::work_record(row)? else {
+            continue;
+        };
+        if row.get::<_, u64>(3)? != work.rev || row.get::<_, String>(6)? != work.instance {
+            continue;
+        }
+        let mut v: Value = serde_json::from_str(&row.get::<_, String>(4)?)?;
+        if v["turn"].as_str() != Some(work.turn.as_str()) {
+            continue;
+        }
+        v["id"] = json!(work.id);
+        v["rev"] = json!(work.rev);
+        if id.is_some() {
+            v["reviewToken"] = json!(work.review_token());
+            v["preview"] = json!(row.get::<_, String>(5)?);
         }
         items.push(v);
     }

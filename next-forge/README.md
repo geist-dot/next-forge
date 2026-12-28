@@ -1,4 +1,10 @@
-# NEXT Forge 0.8.0
+# NEXT Forge 0.9.0-preview.6
+
+[预览版重建与验收](PREVIEW.md) · [自主工作使用说明](自主工作使用说明.md) · [验收摘要](preview/verification-summary.json)
+
+本版新增两种角色结构、原版 Goal 保底、施工中与退修前的监察、封存后的受管独立复验。请保留同级的 companion-rust 和 next-native-isolated 文件夹。下文为历次技术记录，当前测试入口以预览指南为准。
+
+## 0.8.0 历史说明
 
 [本次交付](验证记录.md) · [使用说明](dist/使用说明.md) · [验收核心](src/clearance.rs) · [端到端测试](qa/clearance.py) · [分段计时](src/timing.rs)
 
@@ -50,7 +56,7 @@
 
 ## 重建和验证
 
-保留工程目录内的 upstream、observer、core-deps、Cargo.lock 和 build-core.ps1。独立核心以 [rust-v0.177.4](https://github.com/openai/codex/tree/50c90d2e9294930c2a5ee77eb106498f1e2a096e) 为基线，实际代码已改好，无需重复应用补丁。原始提交为 50c90d2e9294930c2a5ee77eb106498f1e2a096e。仅当重新建立空白工程时，才在同一相对位置克隆该提交，并在 upstream 中使用 git apply ../codex-forge.patch。补丁包含上游锁文件的工作区版本对齐和 V8 本地路径，独立的 observer 目录供两端引用。
+保留工程目录内的 upstream、observer、core-deps、Cargo.lock 和 build-core.ps1。独立核心以 [rust-v0.177.4](https://github.com/openai/codex/tree/50c90d2e9294930c2a5ee77eb106498f1e2a096e) 为基线，本源码包提供补丁。新检出的上游源码须应用一次，已应用的目录无需重复操作。原始提交为 50c90d2e9294930c2a5ee77eb106498f1e2a096e。仅当重新建立空白工程时，才在同一相对位置克隆该提交，并在 upstream 中使用 git apply ../codex-forge.patch。补丁包含上游锁文件的工作区版本对齐和 V8 本地路径，独立的 observer 目录供两端引用。
 
 本机使用 PowerShell 7、Rust stable MSVC、Visual Studio Build Tools 2022、CMake、Python 3.12。核心默认限制 2 个构建任务，较高并发曾出现 Windows 映射内存不足。构建脚本验证两个 V8 文件摘要和辅助程序版本。同机重建命令如下。
 
@@ -59,7 +65,7 @@ pwsh -NoProfile -File ./build-core.ps1 -Offline
 cargo build --locked --offline --release
 Copy-Item -LiteralPath 'target/release/next-forge.exe','target/release/forge.exe' -Destination dist
 cargo clippy --locked --offline --release --all-targets --no-deps -- -D warnings
-cargo test --locked --offline --release -- --include-ignored --nocapture
+python -B ..\next-native-isolated\qa\run_tests.py forge
 $env:NEXT_FORGE_CODEX=(Resolve-Path 'dist/engine/bin/codex.exe').Path
 python -B -X utf8 qa/trace.py dist
 python -B -X utf8 qa/smoke.py dist
@@ -133,8 +139,7 @@ python -B -X utf8 qa/review_race.py
 python -B -X utf8 qa/recovery_many.py
 python -B -X utf8 qa/stream_proof.py burst
 python -B -X utf8 qa/stream_proof.py quota
-cargo test --release --offline --locked --lib --no-run --message-format=json > test-exe9.txt
-python -B -X utf8 qa/fault_campaign.py 10000 4
+# 历史故障注入实验依赖专用构建清单，未纳入本版常规复验。
 cargo build --locked --offline --release --bins --example io_relay
 python -B -X utf8 qa/throughput.py --jobs 32 --seconds 900 --output repeat.json *> repeat.txt
 python -B -X utf8 qa/readback.py repeat.json

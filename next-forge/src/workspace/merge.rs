@@ -209,20 +209,36 @@ pub fn verify(c: &Connection, q: &Value) -> Result<Value> {
     let s:String=c.query_row("SELECT body FROM events WHERE work=? AND seq=? AND kind IN ('release.ready','release.combined','release.staged')",
         params![text(q,"id"),q["seq"].as_i64().context("缺少交付事件编号")?],|r|r.get(0)).context("交付不属于此工作")?;
     let v: Value = serde_json::from_str(&s)?;
+    let (mut report, _) = verify_files(text(q, "id"), &v)?;
+    report["seq"] = q["seq"].clone();
+    Ok(report)
+}
+
+// The policy checks must use the very manifest whose bytes and file set we checked.
+pub(crate) fn verify_files(id: &str, v: &Value) -> Result<(Value, Value)> {
     let p = Path::new(text(&v, "path"));
     ensure!(safe_file(p)?.is_dir(), "成果目录不可用");
-    let bytes = fs::read(p.join("MANIFEST.json"))?;
-    let manifest: Value = serde_json::from_slice(&bytes)?;
+    let path = p.join("MANIFEST.json");
+    ensure!(safe_file(&path)?.is_file(), "交付清单不可用");
     let files = scan(&p.join("project"), None)?;
-    let expected: Snapshot = serde_json::from_value(manifest["files"].clone())?;
-    let valid = files == expected
-        && digest(&files) == v["digest"]
+    // Check the pinned bytes at the end of the (potentially long) tree scan.
+    ensure!(safe_file(&path)?.is_file(), "核对期间清单变化");
+    let bytes = fs::read(path)?;
+    let manifest: Value = serde_json::from_slice(&bytes)?;
+    let expected = manifest["files"].as_object().context("交付文件清单缺失")?;
+    let actual = digest(&files);
+    let valid = files.len() == expected.len()
+        && files
+            .iter()
+            .all(|(name, h)| expected.get(name).and_then(Value::as_str) == Some(h.as_str()))
+        && actual == v["digest"]
         && manifest["digest"] == v["digest"]
-        && manifest["id"] == q["id"]
+        && manifest["id"] == id
         && (v["manifest"].is_null() || hash(bytes) == v["manifest"]);
-    Ok(
-        json!({"valid":valid,"seq":q["seq"],"expected":v["digest"],"actual":digest(&files),"manifestPinned":v["manifest"].is_string()}),
-    )
+    Ok((
+        json!({"valid":valid,"expected":v["digest"],"actual":actual,"manifestPinned":v["manifest"].is_string()}),
+        manifest,
+    ))
 }
 #[cfg(test)]
 mod tests {

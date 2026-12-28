@@ -259,6 +259,17 @@ impl Context {
                         "documents":if kind=="task"{v["references"].clone()}else{Value::Null}
                     }));
                 }
+                // Keep the first two slots stable for old evidence consumers.
+                if let Some(digest) = v.get("baseSha256") {
+                    self.expected.push(json!({
+                        "kind":"goal","role":"developer","sha256":digest,"seq":seq
+                    }));
+                }
+                if let Some(digest) = v.get("libraryBaseSha256") {
+                    self.expected.push(json!({
+                        "kind":"libraryBase","role":"developer","sha256":digest,"seq":seq
+                    }));
+                }
             }
             "control.sending" => self.expected.push(json!({
                 "kind":"steer", "role":"user", "op":v["op"], "note":v["note"],
@@ -350,6 +361,15 @@ impl Context {
                     // tell us which of two same-role intentions was sent.
                     positions.clear();
                     "unknown"
+                } else if spec["kind"] == "goal" && positions.len() > 1 {
+                    "duplicate"
+                } else if spec["kind"] == "goal" && !positions.is_empty() && p
+                    .and_then(|page| page.parts.iter().find(|entry| entry["bytes"] != 0))
+                    .is_none_or(|first| first["role"] != role || first["sha256"] != digest)
+                {
+                    // Context indexes enumerate instruction/user/developer text.
+                    // Structured tool declarations are deliberately not counted.
+                    "not_first"
                 } else if !positions.is_empty() {
                     refs[i] = Some(n);
                     hits[i].push(n);
@@ -371,7 +391,10 @@ impl Context {
                     "kind":spec["kind"], "seq":spec["seq"], "state":state,
                     "prior":prior, "positions":positions
                 }));
-                review |= matches!(state, "role_mismatch" | "not_found" | "unknown");
+                review |= matches!(
+                    state,
+                    "role_mismatch" | "not_found" | "unknown" | "duplicate" | "not_first"
+                );
             }
             if review {
                 r["needsReview"] = json!(true);
@@ -518,6 +541,44 @@ mod tests {
             "core.context_index",
             &json!({"request":request,"total":entries.len(),"offset":0,"entries":entries}),
         );
+    }
+
+    #[test]
+    fn goal_needs_one_first_developer_entry_and_keeps_legacy_slots() {
+        let goal = part("developer", "g", 2, 1);
+        let profile = part("developer", "a", 3, 1);
+        let task = part("user", "b", 4, 1);
+        for (entries, expected) in [
+            (vec![goal.clone(), profile.clone(), task.clone()], "encoded"),
+            (vec![profile.clone(), task.clone()], "not_found"),
+            (vec![part("user", "g", 1, 1), profile.clone(), task.clone()], "role_mismatch"),
+            (vec![part("developer", "a", 1, 1), goal.clone(), task.clone()], "not_first"),
+            (vec![part("developer", "g", 1, 1), goal.clone(), profile.clone(), task.clone()], "duplicate"),
+        ] {
+            let mut c = Context::default();
+            c.push(1, "context.prepared", &json!({
+                "baseSha256":"g", "developerSha256":"a", "inputSha256":"b"
+            }));
+            index(&mut c, 3, 2, &entries);
+            index(&mut c, 5, 4, &[]);
+            let mut requests = BTreeMap::from([
+                (2, json!({"seq":2,"previous":null})),
+                (4, json!({"seq":4,"previous":"r","previousRequest":2})),
+            ]);
+            let inputs = c.join(&mut requests);
+            assert_eq!(inputs[0]["kind"], "profile");
+            assert_eq!(inputs[1]["kind"], "task");
+            assert_eq!(inputs[2]["kind"], "goal");
+            assert_eq!(requests[&2]["context"]["items"][2]["state"], expected);
+            if expected == "encoded" {
+                assert_eq!(inputs[2]["matches"], json!([2]));
+                assert_eq!(requests[&4]["context"]["items"][2]["state"], "referenced");
+            } else {
+                assert_eq!(inputs[2]["matches"], json!([]));
+                assert_eq!(requests[&2]["needsReview"], true);
+                assert_eq!(requests[&4]["context"]["items"][2]["state"], "unknown");
+            }
+        }
     }
 
     #[test]

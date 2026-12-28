@@ -8,6 +8,12 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+## NEXT Forge 0.9.0-preview.6
+
+[Preview guide](next-forge/PREVIEW.md) · [Verification summary](next-forge/preview/verification-summary.json) · [Source release](https://github.com/geist-dot/next-forge/releases/tag/v0.9.0-preview.6)
+
+On Windows x64, trusted Forge projects can opt into an offline test for every sealed revision. The reviewer receives evidence for that revision. A failed assertion goes through inspection and repair before a fresh check. External owners retain final approval. The CI badge above covers the default branch. The preview results below come from local managed runs.
+
 This repository publishes the next-generation native Rust research source code and empirical benchmarks behind [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion), focused on **live execution monitoring, an in-flight Review Advisor for real-time drift interception, and a low-latency partitioned storage engine**.
 
 > **Looking for the lightweight everyday edition?**  
@@ -25,7 +31,7 @@ To ensure platform observation and state persistence never bottleneck parallel e
 
 | Directory | Version | Core Responsibility | Key Empirical Results |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.8.0` | **Live execution tracing, hard path-scope locks, atomic in-flight patch rejection, and candidate release clearance** (native Iced + WGSL track workbench + custom kernel patch `codex-forge.patch`) | **200-pair independent drift benchmark**: final-output review caught **75/200** drifts → latest plan + scope + pending patch review caught **150/200 before execution (0 false positives)** → **200/200** with behavioral evidence. Verified 10,000 injected crash exits across 34 fault points with full DB integrity. |
+| [next-forge/](next-forge/README.md) | `0.9.0-preview.6` | [Delegation, inspection, independent verification and review](next-forge/PREVIEW.md) | 301 passed, one GPU test skipped. Both the first-pass and repair scenarios reached delivery with zero requests for help. |
 | [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **Zero-dependency core crate + partitioned immutable-page storage (`NEXTDB03`)** to stop historical project bloat from slowing down concurrent observation | At **100x background project scale** (5,616 artifacts, 145,696 dependencies): logical state reads cut by **99.40%** (56.4 MB → 340 KB); single-turn prepare P50 dropped **997.9 ms → 8.6 ms** (-99.14%); 4-way concurrent batch P50 dropped **5,007.8 ms → 87.8 ms** (-98.25%). |
 
 ---
@@ -63,7 +69,7 @@ We disclose our real measured limits rather than overselling:
 
 1. **Platform Split**: `next-native/` builds and passes CI on **Ubuntu Linux, macOS, and Windows** (offline storage, partitioned pages, and scheduling logic are cross-platform; Windows DPAPI credential sealing in `account.rs` intentionally fails closed off Windows). The full `next-forge/` GUI workbench and `codex-forge.patch` remain a **Windows x64** research preview.
 2. **Unmet Tail Latency Under Extreme Concurrency**: Under 32-way concurrent fault-injection stress, `NEXT Forge 0.8.0` passed 100% block-level SHA-256 data integrity readback, but visibility tail latency hit **P95 928 ms / P99 1,500 ms** (above our 250 ms / 1,000 ms targets).
-3. **Open Higher-Level Scheduling**: The underlying observation, atomic veto, and storage performance baselines are already validated; we are no longer chasing further micro-optimizations on new Rust rewrites. The open design frontier is how to cleanly compose [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), builder agents, and an in-flight Review Advisor into an effortless everyday workflow.
+3. **Scheduling policy** remains a project choice. The preview supports small and full role structures. The demonstrations use scripted model replies and real local tool execution.
 
 ---
 

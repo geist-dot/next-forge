@@ -8,6 +8,12 @@
 
 [English](README.md) | **简体中文**
 
+## NEXT Forge 0.9.0-preview.6
+
+[预览指南](next-forge/PREVIEW.md) · [验收摘要](next-forge/preview/verification-summary.json) · [源码预发布](https://github.com/geist-dot/next-forge/releases/tag/v0.9.0-preview.6)
+
+可信的 Windows x64 Forge 工程可以在创建委托时选定独立复验。每个版本封存后单独验证，审查者直接收到对应凭据。明确的测试失败经监察、退修和新版复验后再送审。外部主控保留最终批准权。页首 CI 徽章对应默认分支，本版结果来自本机受管验收。
+
 本仓库公开 [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion) 背后的下一代原生 Rust 实验源码与一手实证数据，面向对**实时施工监听、在途审查顾问并发纠偏、以及低延迟多路存储底座**感兴趣的开发者。
 
 > **日常使用请先看轻量版**：如果你希望零编译负担、直接上手双端额度协作、远程网页端 Agent 桥接以及完整的 [`GOAL` / `Audit` / `Astra` 提示词资产库](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles)，请优先使用轻量主仓库 [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion)。
@@ -24,7 +30,7 @@
 
 | 目录 | 版本 | 核心职责 | 关键实证结果 |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.8.0` | **实时施工监听、范围硬锁、审查顾问在途否决、候选验收门禁**（原生 Iced + WGSL 轨道工作台 + 定制内核补丁 `codex-forge.patch`） | 200 对独立出题偏航实测：仅看终稿识别 **75/200** → 计划 + 路径 + 待审补丁预执行拦截 **150/200**（零误报）→ 叠加行为证据 **200/200**；覆盖 34 处故障点完成 10,000 次进程异常退出恢复检查 |
+| [next-forge/](next-forge/README.md) | `0.9.0-preview.6` | [委托、监察、独立复验与成品审查](next-forge/PREVIEW.md) | 301 项通过，1 项 GPU 测试跳过。首次通过与失败退修两条流程均零求助交付。 |
 | [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **零第三方依赖核心库 + 分区不可变页存储引擎（`NEXTDB03`）**，切断历史工程膨胀对多路并发监视的拖累 | 100 倍背景工程（5,616 份成果）下逻辑状态读取减少 **99.40%**（56.4 MB → 340 KB）；单路准备 P50 从 997.9 ms 降至 **8.6 ms**；四路并发整批 P50 从 5,007.8 ms 降至 **87.8 ms** |
 
 ---
@@ -60,7 +66,7 @@ cd studio && cargo test --locked && cargo test --locked --no-default-features
 
 1. **平台分工**：`next-native/` 已在 **Ubuntu Linux、macOS 与 Windows 三平台**通过云端 CI 验证（核心存储、分区页与离线调度均跨平台；`account.rs` 中的 Windows DPAPI 凭据加密在非 Windows 下默认安全拒绝）。完整的 `next-forge/` 桌面轨道工作台与 `codex-forge.patch` 继续维持 **Windows x64** 研发预览。
 2. **已知未达标项**：`NEXT Forge 0.8.0` 在 32 路高并发混合压力下数据完整性（SHA-256 逐块核对）通过，但事件可见延迟 P95 为 **928 ms**、P99 为 **1,500 ms**，高于 250 ms / 1,000 ms 的预期目标。
-3. **上层调度策略保持开放**：底层的监听、复审事务与并行存储能力已具备实测数据基线，但如何把 [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles) 思维范式、施工对话与实时审查顾问收敛成固定且对新手零负担的 `workmode` 调度策略，仍处于开放探索期。
+3. **调度策略**由项目选择。当前支持小型和完整两种角色结构。演练使用脚本模拟模型回复，文件改动与测试由本机实际执行。
 
 欢迎对这些底层机制或提示词编排感兴趣的开发者直接拿走源码、运行本地离线演练与回归测试，并通过 Issues / PR 一起探讨更优的多智能体实时协作架构。
 

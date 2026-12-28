@@ -10,9 +10,11 @@ pub mod engine;
 mod faults;
 mod guard;
 mod lab;
+mod mission;
 mod monitor;
 mod observation;
 mod pressure;
+pub mod profiles;
 mod report;
 mod scope;
 pub mod store;
@@ -45,11 +47,29 @@ pub fn hex(b: impl AsRef<[u8]>) -> String {
 pub fn hash(b: impl AsRef<[u8]>) -> String {
     hex(Sha256::digest(b))
 }
+// Managed, in-process mission tests use separate stores even when run in
+// parallel. Never change the process environment or launch a host for them.
+#[cfg(test)]
+thread_local! {
+    static TEST_ROOT: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
 pub fn root() -> PathBuf {
+    #[cfg(test)]
+    if let Some(path) = TEST_ROOT.with_borrow(Clone::clone) {
+        return path;
+    }
     env::var_os("NEXT_FORGE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            PathBuf::from(env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join("NextForge")
+            // Only the separately packaged trial carries this marker. Never
+            // attach it to an existing preview host via the default engine.lock.
+            let isolated = env::current_exe()
+                .is_ok_and(|p| p.with_file_name("forge-structure-preview.flag").is_file());
+            PathBuf::from(env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join(if isolated {
+                "NextForge-Structure-20261227"
+            } else {
+                "NextForge-0.9-preview"
+            })
         })
 }
 pub fn codex() -> Result<PathBuf> {
@@ -104,7 +124,17 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 }
 pub fn call(req: &Value) -> Result<Value> {
     let cmd = text(req, "cmd");
+    ensure!(
+        cmd == "new" || (req.get("profileId").is_none() && req.get("profileDigest").is_none()),
+        "只可在新建普通工作时选择提示词库方案"
+    );
     match cmd {
+        "profiles" => match req.get("refresh") {
+            None | Some(Value::Bool(false)) => Ok(json!(profiles::list()?)),
+            Some(Value::Bool(true)) => Ok(json!(profiles::refresh()?)),
+            _ => anyhow::bail!("refresh 应为布尔值"),
+        },
+        "mission_new" | "mission" => mission::call(req),
         "info" => Ok(
             json!({"home":root(),"codex":codex().ok(),"version":env!("CARGO_PKG_VERSION"),"local":local_home()}),
         ),

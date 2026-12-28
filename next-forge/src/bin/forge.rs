@@ -1,5 +1,7 @@
 #[path = "forge/mcp.rs"]
 mod mcp;
+#[path = "forge/mission.rs"]
+mod mission;
 use next_forge::{call, init};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
@@ -7,6 +9,16 @@ fn main() -> anyhow::Result<()> {
     init()?;
     let mut args = std::env::args().skip(1);
     if let Some(cmd) = args.next() {
+        if cmd == "mission" {
+            return mission::cli(args.collect());
+        }
+        if cmd == "mission-mcp" {
+            let id = args
+                .next()
+                .filter(|_| args.next().is_none())
+                .ok_or_else(|| anyhow::anyhow!("forge mission-mcp MISSION_ID"))?;
+            return mission::serve(&id);
+        }
         if cmd == "mcp" {
             return mcp::serve(
                 args.next()
@@ -47,9 +59,10 @@ fn main() -> anyhow::Result<()> {
             return Ok(());
         }
         anyhow::bail!(
-            "forge info | state | watch ID [cursor] | calls ID [rev] | reconcile ID rev | 通过 stdin 读写 JSON Lines"
+            "forge mission help | mission-mcp ID | mcp ID | info | state | watch ID [cursor] | calls ID [rev] | reconcile ID rev | 通过 stdin 读写 JSON Lines"
         )
     }
+    next_forge::profiles::preload();
     for l in io::stdin().lock().lines() {
         let line = l?;
         let a = serde_json::from_str::<Value>(line.trim_start_matches('\u{feff}'))

@@ -1,0 +1,14 @@
+{
+  "display_name": "NEXT Forge · 单项通知",
+  "description": "仅通知指定对话。不会创建工作或代表用户发言。",
+  "restart_policy": "never",
+  "command": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+  "args": [
+    "-NoProfile", "-NonInteractive", "-File", "D:/Tools/NEXT-Forge/antigravity/start.ps1",
+    "-Mode", "Notify",
+    "-Mission", "替换为32位委托编号",
+    "-Conversation", "替换为原对话UUID",
+    "-Forge", "D:/Tools/NEXT-Forge/forge.exe",
+    "-Python", "C:/Python312/python.exe"
+  ]
+}

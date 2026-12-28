@@ -27,3 +27,10 @@ __pycache__/
 .venv/
 .DS_Store
 Thumbs.db
+
+# Per-installation tool paths and runtime evidence
+forge-offline-v1.json
+.next-work-*/
+/work/
+/outputs/
+/NEXT-QA/

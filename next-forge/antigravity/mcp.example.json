@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "next-forge-mission": {
+      "command": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+      "args": [
+        "-NoProfile", "-NonInteractive", "-File", "D:/Tools/NEXT-Forge/antigravity/start.ps1",
+        "-Mode", "Mcp",
+        "-Mission", "替换为32位委托编号",
+        "-Conversation", "替换为原对话UUID",
+        "-Forge", "D:/Tools/NEXT-Forge/forge.exe"
+      ]
+    }
+  }
+}

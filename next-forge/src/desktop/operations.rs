@@ -1,9 +1,64 @@
 use super::*;
 use iced::widget::column;
 use std::collections::{BTreeMap, BTreeSet};
+
+const VERDICTS: [(&str, &str); 4] = [
+    ("untested", "未测试"),
+    ("blocked", "受阻"),
+    ("fail", "未通过"),
+    ("pass", "通过"),
+];
+#[derive(Clone)]
+pub(super) struct Finding {
+    pub status: &'static str,
+    pub actual: String,
+    pub evidence: String,
+}
+impl Default for Finding {
+    fn default() -> Self {
+        Self {
+            status: "untested",
+            actual: String::new(),
+            evidence: String::new(),
+        }
+    }
+}
+impl Finding {
+    fn reason(&self, structured: bool) -> Option<&'static str> {
+        if structured {
+            match self.status {
+                "pass" => {}
+                "fail" => return Some("未通过，须修复后重新验收"),
+                "blocked" => return Some("受阻，须先解决阻碍"),
+                _ => return Some("尚未测试"),
+            }
+        }
+        if self.actual.trim().is_empty() {
+            return Some("缺少核对结果");
+        }
+        if structured && self.evidence.trim().is_empty() {
+            return Some("缺少验收依据");
+        }
+        if self.actual.len() > 2048 || self.evidence.len() > 2048 {
+            return Some("单个输入框内容超过 2048 字节");
+        }
+        None
+    }
+}
+pub(super) struct FormOptions {
+    waits: Option<waits::Draft>,
+    structure: missions::Structure,
+    hold: bool,
+    review_all: bool,
+    limit: String,
+    scope_input: String,
+    criteria: String,
+}
 #[derive(Default)]
 pub(super) struct Panel {
     pub board: Value,
+    pub structure: missions::Structure,
+    pub waits: Option<waits::Draft>,
     pub hold: bool,
     pub review_all: bool,
     pub archive: bool,
@@ -15,7 +70,7 @@ pub(super) struct Panel {
     pub scope_input: String,
     pub criteria: String,
     pub candidate: Value,
-    pub findings: Vec<String>,
+    pub findings: Vec<Finding>,
     pub pending: Vec<Value>,
     pub deployments: Vec<Value>,
     pub deployment: Value,
@@ -24,14 +79,94 @@ pub(super) struct Panel {
     pub file_view: Value,
     pub carry: BTreeSet<String>,
     pub generation: u64,
+    pub extending: Option<missions::PendingExtension>,
     pub comparison: Value,
     pub choices: BTreeMap<String, String>,
     pub waiting: bool,
 }
 impl Panel {
+    pub(super) fn has_limits(&self) -> bool {
+        self.hold
+            || self
+                .waits
+                .as_ref()
+                .is_some_and(|draft| !draft.selected.is_empty())
+            || self.review_all
+            || self.archive
+            || !self.limit.trim().is_empty()
+            || !self.scope_input.trim().is_empty()
+            || !self.criteria.trim().is_empty()
+    }
+    pub(super) fn form_options(&self) -> Option<FormOptions> {
+        (self.has_limits() || self.structure != missions::Structure::Legacy).then(|| FormOptions {
+            waits: self.waits.clone(),
+            structure: self.structure,
+            hold: self.hold,
+            review_all: self.review_all,
+            limit: self.limit.clone(),
+            scope_input: self.scope_input.clone(),
+            criteria: self.criteria.clone(),
+        })
+    }
+    pub(super) fn restore_form(&mut self, options: FormOptions) {
+        self.waits = options.waits;
+        self.structure = options.structure;
+        self.hold = options.hold;
+        self.review_all = options.review_all;
+        self.limit = options.limit;
+        self.scope_input = options.scope_input;
+        self.criteria = options.criteria;
+        self.archive = false;
+    }
+    pub(super) fn checks(&self) -> Vec<Value> {
+        list(&self.candidate["criteria"])
+            .iter()
+            .zip(&self.findings)
+            .map(|(criterion, row)| {
+                json!({"criterion":criterion,"status":row.status,"actual":row.actual,"evidence":row.evidence})
+            })
+            .collect()
+    }
+    pub(super) fn can_approve(&self, structured: bool, count: usize) -> bool {
+        !self.waiting
+            && self.candidate["ready"] == true
+            && self.candidate["structured"] == structured
+            && count > 0
+            && self.findings.len() == count
+            && list(&self.candidate["criteria"]).len() == count
+            && self
+                .findings
+                .iter()
+                .all(|row| row.reason(structured).is_none())
+    }
+    pub(super) fn can_return(&self) -> bool {
+        !self.waiting
+            && self.candidate["ready"] == true
+            && self.candidate["structured"] == true
+            && self.findings.iter().any(|r| r.status != "pass")
+            && self
+                .findings
+                .iter()
+                .any(|r| !r.actual.trim().is_empty() || !r.evidence.trim().is_empty())
+            && self
+                .findings
+                .iter()
+                .all(|r| r.actual.len() <= 2048 && r.evidence.len() <= 2048)
+    }
     pub fn reset(&mut self) {
+        self.reset_for("");
+    }
+    pub(super) fn reset_for(&mut self, mission: &str) {
+        // An extension can itself advance the lead's revision before the
+        // worker returns. All file checks still expire with the old revision.
+        self.extending = self
+            .extending
+            .take()
+            .filter(|p| !mission.is_empty() && p.mission == mission);
         self.generation += 1;
         self.hold = false;
+        self.structure = missions::Structure::Legacy;
+        self.waits = None;
         self.review_all = false;
         self.archive = false;
         self.strict = false;
@@ -51,22 +186,171 @@ impl Panel {
         self.file_view = Value::Null;
         self.carry.clear();
         self.choices.clear();
-        self.waiting = false;
+        self.waiting = self.extending.is_some();
         self.comparison = Value::Null;
     }
 }
 fn list(v: &Value) -> &[Value] {
     v.as_array().map_or(&[], Vec::as_slice)
 }
+
+// Only show controls for current work. The server rechecks the live assignment
+// and the request token when the operator makes a decision.
+fn show_tool_decision(m: &Value, w: &Work) -> bool {
+    if w.mission.is_empty() {
+        return true;
+    }
+    if m["id"] != w.mission {
+        return false;
+    }
+    let stage = field(&m["supervision"], "stage");
+    match (w.duty.as_str(), field(m, "phase")) {
+        ("controller", "working") => {
+            m["controller"]["id"] == w.id
+                && matches!(stage, "planning" | "dispatching" | "responding")
+        }
+        ("inspector", "working") => {
+            m["inspector"]["id"] == w.id && matches!(stage, "checking" | "inspecting")
+        }
+        ("lead", "working") => {
+            m["lead"]["id"] == w.id
+                && m["supervision"]["repairPending"] != true
+                && (!m["supervision"].is_object()
+                    || matches!(stage, "working" | "checking" | "responding"))
+        }
+        ("consult", "working") => m["consult"]["id"] == w.id,
+        ("review", "reviewing") => m["reviewer"]["id"] == w.id,
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod clearance_tests {
+    use super::*;
+
+    #[test]
+    fn tool_controls_follow_the_current_assignment_and_stage() {
+        let mut m = json!({
+            "id":"m","phase":"working","supervision":{"stage":"planning"},
+            "lead":{"id":"builder"},"controller":{"id":"c"},"inspector":{"id":"i"}
+        });
+        let assigned = |duty: &str, id: &str| Work {
+            mission: "m".into(),
+            duty: duty.into(),
+            id: id.into(),
+            ..Work::default()
+        };
+        let controller = assigned("controller", "c");
+        let inspector = assigned("inspector", "i");
+        let lead = assigned("lead", "builder");
+        assert!(show_tool_decision(&m, &controller));
+        assert!(!show_tool_decision(&m, &lead));
+        assert!(!show_tool_decision(&m, &inspector));
+        m["supervision"]["stage"] = json!("checking");
+        assert!(show_tool_decision(&m, &inspector));
+        assert!(show_tool_decision(&m, &lead));
+        assert!(!show_tool_decision(&m, &assigned("inspector", "previous")));
+        m["supervision"]["stage"] = json!("responding");
+        assert!(show_tool_decision(&m, &controller));
+        assert!(show_tool_decision(&m, &lead));
+        m["phase"] = json!("paused");
+        assert!(!show_tool_decision(&m, &controller));
+        assert!(!show_tool_decision(&m, &lead));
+        assert!(show_tool_decision(&m, &Work::default()));
+        let legacy = json!({"id":"m", "phase":"working", "lead":{"id":"builder"}});
+        assert!(show_tool_decision(&legacy, &lead));
+    }
+
+    #[test]
+    fn corrupt_work_does_not_appear_dispatchable() {
+        let label = reason(&json!({"blocked":"invalid_work"}));
+        assert!(label.contains("工作记录损坏"));
+        assert_ne!(label, reason(&json!({"blocked":""})));
+        assert_ne!(label, reason(&json!({"blocked":"stale"})));
+    }
+
+    #[test]
+    fn damaged_release_has_a_distinct_queue_label() {
+        let invalid = reason(&json!({"blocked":"invalid_release"}));
+        for other in ["", "waiting", "blocked", "stale"] {
+            assert_ne!(invalid, reason(&json!({"blocked":other})));
+        }
+    }
+
+    #[test]
+    fn invalid_mission_is_distinct_from_an_intentional_hold() {
+        let label = reason(&json!({"blocked":"invalid_mission"}));
+        assert!(label.contains("委托记录缺失或损坏"));
+        for other in ["", "mission", "held", "waiting", "invalid_release"] {
+            assert_ne!(label, reason(&json!({"blocked":other})));
+        }
+    }
+
+    #[test]
+    fn switching_work_keeps_unsubmitted_limits_without_reusing_archive_consent() {
+        let mut p = Panel {
+            hold: true,
+            review_all: true,
+            archive: true,
+            limit: "6".into(),
+            scope_input: "src/".into(),
+            criteria: "核查入口".into(),
+            ..Panel::default()
+        };
+        let options = p.form_options().unwrap();
+        p.reset();
+        assert!(!p.has_limits());
+        p.restore_form(options);
+        assert!(p.hold && p.review_all && !p.archive);
+        assert_eq!(p.limit, "6");
+        assert_eq!(p.scope_input, "src/");
+        assert_eq!(p.criteria, "核查入口");
+    }
+    #[test]
+    fn no_approval_control_for_unsatisfied_conditions() {
+        let mut panel = Panel {
+            candidate: json!({"ready":true,"structured":true,"criteria":["启动","打开"]}),
+            findings: vec![Finding::default(); 2],
+            ..Panel::default()
+        };
+        for f in &mut panel.findings {
+            f.actual = "可复现".into();
+            f.evidence = "实测记录".into();
+        }
+        panel.findings[0].status = "pass";
+        for state in ["untested", "blocked", "fail"] {
+            panel.findings[1].status = state;
+            assert!(!panel.can_approve(true, 2));
+            assert!(panel.can_return());
+        }
+        panel.findings[1].status = "pass";
+        assert!(panel.can_approve(true, 2));
+        assert!(!panel.can_return());
+        assert_eq!(panel.checks()[1]["criterion"], "打开");
+        assert!(!panel.can_approve(false, 2));
+        assert!(!panel.can_approve(true, 1));
+        panel.findings[1].evidence.clear();
+        assert!(!panel.can_approve(true, 2));
+        panel.candidate["structured"] = json!(false);
+        assert!(panel.can_approve(false, 2));
+        panel.candidate["ready"] = json!(false);
+        assert!(!panel.can_approve(false, 2));
+    }
+}
 fn reason(e: &Value) -> &'static str {
     match field(e, "blocked") {
+        "mission" => "委托尚未允许派发",
+        "invalid_mission" => "委托记录缺失或损坏",
+        "invalid_work" => "前置工作记录损坏",
         "held" => "单项暂缓",
         "exclusive" => "等待独占组",
         "blocked" => "前置未完成",
+        "invalid_release" => "前置成果或验收凭据失效",
         "waiting" => "等待前置",
         "stale" => "前置已换轮",
         "paused" => "全局暂停",
-        _ => "可派发",
+        "" => "可派发",
+        _ => "暂不可派发，请核对",
     }
 }
 impl App {
@@ -89,9 +373,9 @@ impl App {
         let q = json!({"cmd":if seq.is_some(){"verify"}else{"compare"},"id":w.id,"rev":w.rev,"seq":seq,"original":basis,"resolutions":self.ops.choices});
         self.background_files(q)
     }
-    pub(super) fn background_files(&mut self, q: Value) -> Task<Msg> {
+    pub(super) fn begin_files(&mut self, q: &Value) -> Option<u64> {
         if self.ops.waiting {
-            return Task::none();
+            return None;
         }
         self.ops.generation += 1;
         let g = self.ops.generation;
@@ -99,12 +383,37 @@ impl App {
         self.ops.waiting = true;
         self.notice = if q["cmd"] == "release_check" {
             "正在重新核验输入、源记录和命令归档"
+        } else if q["cmd"] == "mission"
+            && matches!(
+                field(q, "action"),
+                "extend" | "advise" | "answer" | "rework"
+            )
+        {
+            self.ops.extending = Some(missions::PendingExtension {
+                generation: g,
+                mission: field(q, "id").to_owned(),
+                op: field(q, "op").to_owned(),
+                action: field(q, "action").to_owned(),
+                draft: (q["action"] != "extend").then(|| self.submitted_draft(field(q, "text"))),
+            });
+            match field(q, "action") {
+                "answer" => "正在核验施工副本和附件，通过后答复并继续",
+                "rework" => "正在核验退修依据和施工副本，通过后退修一次",
+                "advise" => "正在核验原候选、施工副本和附件，通过后答复并返工一次",
+                _ => "正在核验原候选、施工副本和附件，通过后追加并接续原工作",
+            }
         } else if q["cmd"] == "deploy" {
             "正在核对并更改原项目，不要同时编辑文件"
         } else {
             "正在后台读取文件并核算摘要"
         }
         .into();
+        Some(g)
+    }
+    pub(super) fn background_files(&mut self, q: Value) -> Task<Msg> {
+        let Some(g) = self.begin_files(&q) else {
+            return Task::none();
+        };
         let (tx, rx) = iced::futures::channel::oneshot::channel();
         std::thread::spawn(move || {
             let result = call(&q).unwrap_or_else(|e| json!({"error":e.to_string()}));
@@ -296,6 +605,24 @@ impl App {
             .align_y(Center)
         ]
         .spacing(10);
+        if let Some(error) = board["readError"].as_str() {
+            out = out.push(label(
+                format!("调度信息读取失败，请重新读取。{error}"),
+                14,
+                RED,
+            ));
+        }
+        let damaged = list(&board["invalidWorks"]);
+        if !damaged.is_empty() {
+            out = out.push(label(
+                format!(
+                    "另有 {} 项排队或执行记录损坏，请核对左侧工作编号。",
+                    damaged.len()
+                ),
+                14,
+                RED,
+            ));
+        }
         let health = &board["health"];
         if health["fresh"] == true && health["low"] == true {
             out = out.push(label(
@@ -308,16 +635,32 @@ impl App {
                 RED,
             ));
         }
+        if !w.mission.is_empty() {
+            out = out.push(self.mission_panel(w));
+        }
         if let Some(policy) = &w.release_rules {
             out = out.push(label("交付验收", 17, INK));
+            if policy.structured {
+                out = out.push(label(
+                    "逐项验收 · 所有条件均须通过，并注明实测结果与依据。",
+                    13,
+                    BLUE,
+                ));
+            } else {
+                out = out.push(label("旧版验收 · 本工作沿用原约定的文字结论。", 13, MUTED));
+            }
             if policy.require_evidence {
                 out = out.push(label("已约定完整证据。封存前须先核验并绑定。", 13, BLUE));
             }
-            if w.status == "review" {
+            if w.status == "review" && (w.mission.is_empty() || self.mission["phase"] == "ready") {
                 let p = &self.ops.candidate;
                 out = out.push(
                     label(
-                        format!("候选 #{}    {}", w.candidate_seq, w.published),
+                        format!(
+                            "候选 #{}    {}",
+                            w.candidate_seq,
+                            candidate_path(&w.published)
+                        ),
                         13,
                         MUTED,
                     )
@@ -360,19 +703,59 @@ impl App {
                         for (i, (item, value)) in
                             policy.criteria.iter().zip(&self.ops.findings).enumerate()
                         {
-                            out = out.push(label(format!("{}. {item}", i + 1), 14, INK)).push(
-                                text_input("记录核对方法与结论", value)
-                                    .on_input(move |s| Msg::Finding(i, s))
-                                    .padding(8),
+                            out = out.push(label(format!("{}. {item}", i + 1), 14, INK));
+                            if policy.structured {
+                                let mut choices = row![].spacing(6);
+                                for (key, title) in VERDICTS {
+                                    let msg = Msg::FindingStatus(i, key);
+                                    let selected = if key == "pass" { TEAL } else { RED };
+                                    choices = choices.push(if value.status == key {
+                                        btn(title, msg, selected, PAPER)
+                                    } else {
+                                        secondary(title, msg)
+                                    });
+                                }
+                                out = out.push(choices);
+                            }
+                            out = out.push(
+                                text_input(
+                                    if policy.structured {
+                                        "实测结果或受阻原因"
+                                    } else {
+                                        "记录核对方法与结论"
+                                    },
+                                    &value.actual,
+                                )
+                                .on_input(move |s| Msg::Finding(i, s))
+                                .padding(8),
                             );
+                            if policy.structured {
+                                out = out.push(
+                                    text_input("验收依据，如测试记录或报告路径", &value.evidence)
+                                        .on_input(move |s| Msg::FindingEvidence(i, s))
+                                        .padding(8),
+                                );
+                                if let Some(reason) = value.reason(true) {
+                                    out = out.push(label(
+                                        format!("第 {} 项{reason}", i + 1),
+                                        13,
+                                        RED,
+                                    ));
+                                }
+                            }
                         }
-                        if !self.ops.waiting
-                            && self.ops.findings.len() == policy.criteria.len()
-                            && self.ops.findings.iter().all(|s| !s.trim().is_empty())
+                        if self
+                            .ops
+                            .can_approve(policy.structured, policy.criteria.len())
                         {
                             out = out.push(action(
                                 "确认全部通过，允许交付",
                                 Msg::ApproveCandidate(basis.into()),
+                            ));
+                        } else if self.ops.can_return() && w.mission.is_empty() {
+                            out = out.push(secondary(
+                                "保存为复审文档，暂不放行",
+                                Msg::SaveFindings(basis.into()),
                             ));
                         }
                     } else {
@@ -391,16 +774,36 @@ impl App {
                     }
                 }
             } else if w.status == "released" {
-                out = out
-                    .push(label(
-                        format!("已通过验收    许可 #{}", w.approval_seq),
-                        14,
-                        TEAL,
-                    ))
-                    .push(secondary(
+                out = out.push(label(
+                    format!("已通过验收    许可 #{}", w.approval_seq),
+                    14,
+                    TEAL,
+                ));
+                if w.mission.is_empty() {
+                    out = out.push(secondary(
                         "撤销验收许可，保留已写入内容",
                         Msg::Withdraw(w.approval_seq),
                     ));
+                }
+                if policy.structured {
+                    if !self.ops.waiting {
+                        out = out.push(secondary("复核已签认的结果与依据", Msg::ReviewCandidate));
+                    }
+                    for (criterion, check) in policy
+                        .criteria
+                        .iter()
+                        .zip(list(&self.ops.candidate["approvedChecks"]))
+                    {
+                        out = out
+                            .push(label(format!("已通过 · {criterion}"), 14, TEAL))
+                            .push(label(format!("实测  {}", field(check, "actual")), 13, INK))
+                            .push(label(
+                                format!("依据  {}", field(check, "evidence")),
+                                13,
+                                MUTED,
+                            ));
+                    }
+                }
             } else {
                 for item in &policy.criteria {
                     out = out.push(label(item, 14, INK));
@@ -452,7 +855,7 @@ impl App {
                     RED
                 ),
                 label(
-                    "这是施工者提交的工具参数。允许仅针对本次调度，仍受原权限限制。",
+                    "这是当前工作提交的工具参数。允许仅针对本次调度，仍受原权限限制。",
                     13,
                     MUTED
                 ),
@@ -462,7 +865,13 @@ impl App {
                     .wrapping(iced::widget::text::Wrapping::Glyph)
             ]
             .spacing(8);
-            if remain > 0 {
+            if !show_tool_decision(&self.mission, w) {
+                review = review.push(label(
+                    "委托未处于本工作可授权的阶段，当前不能放行。",
+                    13,
+                    RED,
+                ));
+            } else if remain > 0 {
                 review = review.push(
                     row![
                         btn("拒绝", request("deny"), RED, PAPER),
@@ -549,7 +958,7 @@ impl App {
             };
             out = out.push(label(format!("{mode}    {budget}"), 14, INK));
         }
-        if w.status == "queued" {
+        if w.mission.is_empty() && w.status == "queued" {
             let policy = &w.schedule;
             out = out.push(
                 row![
@@ -567,6 +976,23 @@ impl App {
                 ]
                 .spacing(6),
             );
+            out = out.push(self.wait_editor(Some(w)));
+        }
+        if !w.approved_inputs.is_empty() {
+            out = out.push(label(format!("R{} 开工时采用的批准", w.rev), 16, INK));
+            for input in &w.approved_inputs {
+                out = out
+                    .push(label(
+                        format!("{}    R{}    批准 #{}", input.id, input.rev, input.approval),
+                        14,
+                        TEAL,
+                    ))
+                    .push(label(format!("封存摘要    {}", input.digest), 13, MUTED));
+            }
+            out = out.push(secondary(
+                "复制批准记录",
+                Msg::Copy(json!(w.approved_inputs).to_string()),
+            ));
         }
         for e in active.iter().chain(queue) {
             let name = short(field(e, "title"), 21);
@@ -593,6 +1019,15 @@ impl App {
                 )
                 .width(Fill),
             );
+            let inputs = list(&e["inputs"]);
+            if !inputs.is_empty() {
+                let ready = inputs.iter().filter(|v| v["ready"] == true).count();
+                out = out.push(label(
+                    format!("前置就绪  {ready} / {}", inputs.len()),
+                    13,
+                    MUTED,
+                ));
+            }
         }
         for e in reviews {
             let title = self
@@ -674,7 +1109,7 @@ impl App {
                 MUTED,
             ))
             .push(secondary("逐次查看请求与响应", Msg::CallFilter(3)));
-        if w.status == "done" && w.writable() && !w.digest.is_empty() {
+        if w.mission.is_empty() && w.status == "done" && w.writable() && !w.digest.is_empty() {
             out=out.push(label("本次交付的证据核验",16,INK))
               .push(label("核验通过后绑定当前选择下的封存与合并。切换工作或轮次后需重新选择。需核查的工具仍须人工判断。",13,MUTED));
             if !self.ops.waiting {

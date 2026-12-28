@@ -1,6 +1,9 @@
 mod evidence;
+mod missions;
 mod operations;
 mod reader;
+mod waits;
+mod work_list;
 use crate::render::{Camera, Scene, Track};
 use iced::{
     widget::{
@@ -8,7 +11,7 @@ use iced::{
     },
     *,
 };
-use next_forge::{call, clip, id, root, store::Work, text as field};
+use next_forge::{call, clip, id, profiles, root, store::Work, text as field};
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -23,19 +26,70 @@ const TEAL: Color = color!(0x007973);
 const RED: Color = color!(0xb94039);
 const LANES: [&str; 5] = ["调度", "输入", "模型", "工具", "成果"];
 type El<'a> = Element<'a, Msg>;
+// A selected reviewer can stay unchanged while its mission moves on. Keep
+// the Work token for reviewToken and track the controller's decision too.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DraftToken {
+    work: String,
+    decision: Option<String>,
+}
+
+impl DraftToken {
+    fn new(w: &Work, m: &Value) -> Self {
+        let decision = (!w.mission.is_empty()).then(|| {
+            let help = &m["help"];
+            next_forge::hash(
+                json!([
+                    w.mission,
+                    m["id"],
+                    m["owner"],
+                    m["epoch"],
+                    m["phase"],
+                    m["lead"]["id"],
+                    m["lead"]["rev"],
+                    m["submission"]["version"],
+                    help["id"],
+                    help["kind"],
+                    help["rev"],
+                    help["seq"],
+                    m["candidate"]["seq"],
+                    m["questionStop"]["work"],
+                    m["questionStop"]["rev"],
+                    m["questionStop"]["seq"]
+                ])
+                .to_string(),
+            )
+        });
+        Self {
+            work: w.review_token(),
+            decision,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Msg {
     Drop(std::path::PathBuf),
     Tick,
+    ReloadWorks,
     New,
     Select(String),
     Mode(&'static str),
     Project(String),
     Model(String),
     Edit(text_editor::Action),
-    RecheckDraft(String),
+    RecheckDraft(DraftToken),
     Profile(text_editor::Action),
+    RefreshProfiles,
+    PickProfile(Option<profiles::Entry>),
     Run(&'static str),
+    ConfirmExecution(DraftToken, &'static str),
+    PickStructure(missions::Structure),
+    MissionLab,
+    MissionAction(String, u64, &'static str),
+    PickExtension(Option<missions::Extension>),
+    ConfirmExtension(missions::Extension),
+    Pickup(String, u64, i64),
     Decide(String, &'static str),
     Carry(String),
     ToggleHold,
@@ -46,6 +100,9 @@ pub enum Msg {
     Criteria(String),
     ReviewCandidate,
     Finding(usize, String),
+    FindingStatus(usize, &'static str),
+    FindingEvidence(usize, String),
+    SaveFindings(String),
     ApproveCandidate(String),
     Withdraw(i64),
     BlockPatch(String, u64),
@@ -54,6 +111,7 @@ pub enum Msg {
     Permit(Box<Value>),
     InspectTool(String),
     Schedule(bool, i64),
+    Waits(waits::Edit),
     Review(String),
     Compare,
     RecheckChoices,
@@ -88,13 +146,24 @@ pub enum Msg {
 }
 struct App {
     list: Vec<Value>,
+    invalid_works: Vec<String>,
+    state_reader: reader::Reader,
+    state_at: Instant,
+    saved_waits: std::collections::HashMap<String, waits::Draft>,
     paused: bool,
     cur: Option<Work>,
+    mission: Value,
+    mission_at: Option<Instant>,
+    extension: Option<missions::Extension>,
+    retry_ops: std::collections::HashMap<String, String>,
+    form_options: Option<operations::FormOptions>,
     events: Vec<Value>,
     activity: Value,
     previous_activity: Option<Value>,
     live_reader: reader::Reader,
     history_reader: reader::Reader,
+    board_reader: reader::Reader,
+    board_at: Option<Instant>,
     more_events: bool,
     notes: Vec<Value>,
     ops: operations::Panel,
@@ -111,6 +180,9 @@ struct App {
     model: String,
     input: text_editor::Content,
     profile: text_editor::Content,
+    profiles: Vec<profiles::Entry>,
+    profile_error: Option<String>,
+    picked_profile: Option<profiles::Entry>,
     notice: String,
     shot: Option<Instant>,
     parent: String,
@@ -121,7 +193,7 @@ struct App {
     call_page: usize,
     request_page: usize,
     drafts: std::collections::HashMap<String, String>,
-    draft_tokens: std::collections::HashMap<String, String>,
+    draft_tokens: std::collections::HashMap<String, DraftToken>,
 }
 fn short(s: &str, n: usize) -> String {
     if s.chars().count() > n {
@@ -162,6 +234,13 @@ fn action<'a>(s: &str, m: Msg) -> iced::widget::Button<'a, Msg> {
 }
 fn secondary<'a>(s: &str, m: Msg) -> iced::widget::Button<'a, Msg> {
     btn(s, m, BG, INK)
+}
+fn candidate_path(path: &str) -> &str {
+    if std::env::var_os("NEXT_FORGE_CAPTURE").is_some() {
+        "截图已隐藏本机目录"
+    } else {
+        path
+    }
 }
 fn mode_name(s: &str) -> &'static str {
     match s {
@@ -217,10 +296,12 @@ fn event_label(v: &Value) -> String {
         "process.started" => "Codex 进程启动",
         "context.prepared" => "指令与权限装配",
         "thread.bound" => "线程绑定",
-        "turn.dispatch" => "提交输入",
+        "turn.dispatch" => "登记派发",
         "storage.warning" => "可用磁盘空间低于预警值",
         "storage.normal" => "磁盘空间已恢复",
         "scope.bound" => "已绑定改动范围与初始清单",
+        "copy.bound" => "已绑定副本初始清单",
+        "files.checked" => "本机已核查副本",
         "guard.armed" => "执行控制已接通",
         "guard.request" => "检查工具准入",
         "guard.voted" => "主控已决定",
@@ -338,16 +419,27 @@ fn empty() -> text_editor::Content {
     text_editor::Content::new()
 }
 impl App {
-    fn boot() -> Self {
-        let mut s = Self {
+    fn initial() -> Self {
+        Self {
             list: vec![],
+            invalid_works: Vec::new(),
+            state_reader: Default::default(),
+            state_at: Instant::now(),
+            saved_waits: Default::default(),
             paused: false,
             cur: None,
+            mission: Value::Null,
+            mission_at: None,
+            extension: None,
+            retry_ops: Default::default(),
+            form_options: None,
             events: vec![],
             activity: Value::Null,
             previous_activity: None,
             live_reader: Default::default(),
             history_reader: Default::default(),
+            board_reader: Default::default(),
+            board_at: None,
             more_events: false,
             notes: vec![],
             ops: Default::default(),
@@ -364,6 +456,9 @@ impl App {
             model: String::new(),
             input: empty(),
             profile: empty(),
+            profiles: Vec::new(),
+            profile_error: None,
+            picked_profile: None,
             notice: String::new(),
             shot: std::env::var_os("NEXT_FORGE_CAPTURE")
                 .map(|_| Instant::now() + Duration::from_millis(2300)),
@@ -376,7 +471,11 @@ impl App {
             request_page: 0,
             drafts: Default::default(),
             draft_tokens: Default::default(),
-        };
+        }
+    }
+    fn boot() -> Self {
+        let mut s = Self::initial();
+        s.load_profiles(false);
         if let Err(e) = s.refresh().and_then(|_| {
             if let Some(v) = s.list.first() {
                 s.select(field(v, "id").to_string())?;
@@ -392,7 +491,29 @@ impl App {
         }
         s
     }
+    fn load_profiles(&mut self, refresh: bool) {
+        // Keep the chosen revision on refresh. A changed or removed entry
+        // must be explicitly reselected, never replaced by a manual draft.
+        let result = if refresh { profiles::refresh() } else { profiles::list() };
+        match result {
+            Ok(entries) => {
+                self.profiles = entries;
+                self.profile_error = None;
+                if refresh {
+                    self.notice = format!("方案库已刷新，{} 个普通方案。已创建的工作沿用原版。", self.profiles.len());
+                }
+            }
+            Err(e) => {
+                let state = if self.profiles.is_empty() { "方案库不可用" } else { "更新失败，保留上次加载的方案" };
+                self.profile_error = Some(format!("{state} · {e:#}"));
+            }
+        }
+    }
+    fn has_profile(&self) -> bool {
+        self.picked_profile.is_some() || !self.profile.text().trim().is_empty()
+    }
     fn refresh(&mut self) -> anyhow::Result<()> {
+        self.refresh_mission();
         if let Some(v) = self.live_reader.poll()
             && self
                 .cur
@@ -412,13 +533,31 @@ impl App {
         {
             self.previous_activity = Some(v);
         }
+        // Files and mission records can change without advancing the event
+        // cursor. Recheck off the UI thread even after the engine goes idle.
+        if let Some(board) = self.board_reader.poll() {
+            if let Some(e) = board["readError"].as_str() {
+                self.notice = e.to_owned();
+            }
+            self.ops.board = board;
+            self.board_at = Some(Instant::now());
+        }
         let st = call(&json!({"cmd":"state","known":self.last}))?;
-        if self.paused != (st["paused"] == true) {
-            self.ops.board = call(&json!({"cmd":"board"}))?;
+        let cursor = st["cursor"].as_i64().unwrap();
+        let list_changed = self.refresh_list(&st, cursor);
+        let retry = self
+            .board_at
+            .is_some_and(|t| t.elapsed() >= Duration::from_secs(5))
+            && (self.ops.board["readError"].is_string()
+                || self.ops.board["queue"]
+                    .as_array()
+                    .is_some_and(|queue| queue.iter().any(waits::needs_refresh)));
+        if self.last != cursor || list_changed || self.paused != (st["paused"] == true) || retry {
+            self.board_reader.request_board();
+            self.board_at = None;
         }
         self.paused = st["paused"] == true;
-        let cursor = st["cursor"].as_i64().unwrap();
-        if self.last == cursor && !self.more_events {
+        if self.last == cursor && !list_changed && !self.more_events {
             if self.list.iter().any(|w| {
                 matches!(
                     field(w, "status"),
@@ -433,14 +572,17 @@ impl App {
             }
             return Ok(());
         }
-        if self.last != cursor {
-            self.ops.board = call(&json!({"cmd":"board"}))?;
-            self.list = st["works"].as_array().unwrap().clone();
-        }
         self.last = cursor;
         if let Some(w) = &self.cur {
             let sid = w.id.clone();
-            let work: Work = serde_json::from_value(call(&json!({"cmd":"get","id":sid}))?)?;
+            let work = match Self::read_work(&sid) {
+                Ok(work) => work,
+                Err(error) => {
+                    // The record can disappear between state and get.
+                    self.detach_work();
+                    return Err(error.context("工作读取失败，草稿已保留，请重新读取列表"));
+                }
+            };
             let chunk = call(
                 &json!({"cmd":"events","id":sid,"after":self.cursor,"limit":4096,"compact":true,"track":true}),
             )?;
@@ -542,7 +684,7 @@ impl App {
                 self.ops.deployment = Value::Null;
             }
             if w.rev != work.rev {
-                self.ops.reset();
+                self.ops.reset_for(&work.mission);
             }
             if work.mode == "copy" {
                 self.ops.deployments = call(&json!({"cmd":"deployments","id":sid}))?
@@ -550,10 +692,8 @@ impl App {
                     .cloned()
                     .unwrap_or_default();
             }
-            self.ops.pending = if self.ops.board["pending"]
-                .as_array()
-                .is_some_and(|a| a.iter().any(|v| v["id"] == sid))
-            {
+            // Guard decisions must not wait for the asynchronous board scan.
+            self.ops.pending = if work.status == "running" {
                 call(&json!({"cmd":"pending","id":sid}))?
                     .as_array()
                     .cloned()
@@ -568,23 +708,49 @@ impl App {
     fn draft_key(&self) -> String {
         self.cur.as_ref().map(|w| w.id.clone()).unwrap_or_default()
     }
+    fn stale_draft(&self, w: &Work) -> bool {
+        self.draft_tokens
+            .get(&w.id)
+            .is_some_and(|saved| *saved != DraftToken::new(w, &self.mission))
+    }
     fn select(&mut self, sid: String) -> anyhow::Result<()> {
-        self.drafts.insert(self.draft_key(), self.input.text());
-        self.cur = if sid.is_empty() {
+        // A stale review link must not clear the current work or draft.
+        anyhow::ensure!(
+            sid.is_empty() || !self.invalid_works.contains(&sid),
+            "工作记录损坏，恢复后请重新读取列表"
+        );
+        let next = if sid.is_empty() {
+            self.load_profiles(false);
             None
         } else {
-            Some(serde_json::from_value(call(
-                &json!({"cmd":"get","id":sid}),
-            )?)?)
+            Some(Self::read_work(&sid)?)
         };
+        self.switch_work(next);
+        self.refresh()
+    }
+    fn switch_work(&mut self, next: Option<Work>) {
+        self.mission = Value::Null;
+        self.mission_at = None;
+        self.extension = None;
+        if self.cur.is_none() {
+            self.form_options = self.ops.form_options();
+        }
+        self.drafts.insert(self.draft_key(), self.input.text());
+        self.cur = next;
+        let sid = self.draft_key();
         self.input = self
             .drafts
             .get(&sid)
             .map(|s| text_editor::Content::with_text(s))
             .unwrap_or_else(empty);
-        self.ops.reset();
+        self.ops
+            .reset_for(self.cur.as_ref().map_or("", |w| &w.mission));
         self.scene = Scene::default();
         self.events.clear();
+        self.notes.clear();
+        self.changes.clear();
+        self.round_changes = Value::Null;
+        self.detail_text.clear();
         self.live_reader.reset();
         self.history_reader.reset();
         self.more_events = false;
@@ -602,7 +768,35 @@ impl App {
         self.filter.clear();
         self.parent.clear();
         self.notice.clear();
-        self.refresh()
+        if let Some(w) = &self.cur
+            && let Some(draft) = self.saved_waits.remove(&w.id)
+            && w.mission.is_empty()
+            && draft.request(w).is_ok()
+        {
+            self.ops.waits = Some(draft);
+            self.notice = "已恢复本轮的前置草稿，保存前请核对。".into();
+        }
+        if self.cur.is_none()
+            && let Some(options) = self.form_options.take()
+        {
+            self.ops.restore_form(options);
+            self.notice = "已恢复未提交的工作设置。原始命令归档须重新选择。".into();
+        }
+    }
+    // A committed launch may still return an error while waking the engine.
+    // A repeat click on the exact same request must retrieve that receipt.
+    fn pin_operation(&mut self, q: &mut Value) -> String {
+        q["op"] = Value::Null;
+        let fingerprint = next_forge::hash(q.to_string());
+        let op = self.retry_ops.entry(fingerprint.clone()).or_insert_with(id);
+        q["op"] = json!(op.as_str());
+        fingerprint
+    }
+    fn operator_call(&mut self, mut q: Value) -> anyhow::Result<Value> {
+        let fingerprint = self.pin_operation(&mut q);
+        let answer = call(&q)?;
+        self.retry_ops.remove(&fingerprint);
+        Ok(answer)
     }
     fn dispatch(&mut self, m: &str, extra: Value) -> anyhow::Result<()> {
         let mut q = json!({"cmd":m,"op":id()});
@@ -615,7 +809,7 @@ impl App {
                 q["reviewToken"] = json!(
                     self.draft_tokens
                         .get(&w.id)
-                        .cloned()
+                        .map(|saved| saved.work.clone())
                         .unwrap_or_else(|| w.review_token())
                 );
             }
@@ -624,7 +818,17 @@ impl App {
         if let Some(map) = extra.as_object() {
             q.as_object_mut().unwrap().extend(map.clone());
         }
-        if m == "new" && self.mode != "read" && !self.ops.scope_input.trim().is_empty() {
+        if matches!(m, "new" | "mission_new")
+            && let Some(draft) = &self.ops.waits
+            && !draft.selected.is_empty()
+        {
+            anyhow::ensure!(m == "new", "请用普通工作提交前置，或先清空前置");
+            q["waits"] = json!(draft.selected);
+        }
+        if matches!(m, "new" | "mission_new")
+            && self.mode != "read"
+            && !self.ops.scope_input.trim().is_empty()
+        {
             let mut trees = Vec::new();
             let mut files = Vec::new();
             for raw in self.ops.scope_input.split([';', '；']) {
@@ -638,14 +842,32 @@ impl App {
             }
             q["changeScope"] = json!({"trees":trees,"files":files});
         }
-        if m == "new" && self.mode != "read" && !self.ops.criteria.trim().is_empty() {
+        if matches!(m, "new" | "mission_new")
+            && self.mode != "read"
+            && !self.ops.criteria.trim().is_empty()
+        {
             let criteria = self
                 .ops
                 .criteria
                 .split([';', '；'])
                 .map(str::trim)
                 .collect::<Vec<_>>();
-            q["releaseRules"] = json!({"criteria":criteria});
+            q["releaseRules"] = json!({"criteria":criteria,"structured":true});
+        }
+        if m == "mission_new" {
+            anyhow::ensure!(
+                self.mode == "copy" && self.parent.is_empty() && self.cur.is_none(),
+                "请在新建工作的副本施工页发起自主委托"
+            );
+            anyhow::ensure!(
+                q["releaseRules"].is_object(),
+                "真实自主委托需要至少一项验收条件"
+            );
+            anyhow::ensure!(
+                !self.has_profile() && !self.ops.archive,
+                "自主委托使用受管指令。请取消所选方案、清空开发者指令并关闭原始命令归档，或启动普通工作。"
+            );
+            self.ops.structure.configure(&mut q);
         }
         if matches!(m, "accept" | "combine") && self.ops.strict {
             let proof = &self.ops.proof;
@@ -658,18 +880,29 @@ impl App {
             );
             q["evidenceToken"] = proof["token"].clone();
         }
-        let res = call(&q)?;
+        let res = self.operator_call(q)?;
         self.last = -1;
-        if matches!(m, "new" | "follow" | "steer" | "note" | "resolve") {
+        if matches!(
+            m,
+            "new" | "mission_new" | "follow" | "steer" | "note" | "resolve"
+        ) {
             self.draft_tokens.remove(&self.draft_key());
             self.input = empty();
         }
+        if matches!(m, "new" | "mission_new") {
+            // Submitted settings must not become defaults for a new job.
+            self.ops.reset();
+            self.picked_profile = None;
+        }
         if m == "new" {
             self.select(field(&res, "id").to_owned())?;
+        } else if m == "mission_new" {
+            self.select(field(&res, "lead").to_owned())?;
         } else {
             self.refresh()?;
         }
         self.notice = match m {
+            "mission_new" => "已授权真实自主委托，独立复核，最多返工两次，不写回原项目。",
             "note" => "文档已封存，等待主控处理",
             "decide" => "已记录决定，请查看投递回执",
             "cancel" => "已登记中断，等待停止确认",
@@ -687,6 +920,11 @@ impl App {
     }
     fn handle(&mut self, msg: Msg) -> anyhow::Result<Task<Msg>> {
         match msg {
+            Msg::ReloadWorks => {
+                self.last = -1;
+                self.reset_board();
+                self.refresh()?;
+            }
             Msg::Tick => {
                 self.refresh()?;
                 if self.shot.is_some_and(|t| Instant::now() > t) {
@@ -714,20 +952,86 @@ impl App {
                     } else {
                         self.draft_tokens
                             .entry(w.id.clone())
-                            .or_insert_with(|| w.review_token());
+                            .or_insert_with(|| DraftToken::new(w, &self.mission));
                     }
                 }
             }
             Msg::RecheckDraft(token) => {
                 if let Some(w) = &self.cur
-                    && token == w.review_token()
+                    && token == DraftToken::new(w, &self.mission)
+                    && (w.mission.is_empty() || self.mission["id"] == w.mission)
+                    && self.draft_tokens.contains_key(&w.id)
                 {
                     self.draft_tokens.insert(w.id.clone(), token);
-                    self.notice = "草稿已关联当前工作版本，尚未发送".to_owned();
+                    self.notice = if w.mission.is_empty() {
+                        "草稿已关联当前工作版本，尚未发送"
+                    } else {
+                        "草稿已关联当前委托和求助状态，尚未发送"
+                    }
+                    .to_owned();
                 }
             }
             Msg::Profile(a) => self.profile.perform(a),
+            Msg::RefreshProfiles => self.load_profiles(true),
+            Msg::PickProfile(choice) => self.picked_profile = choice,
             Msg::New => self.select(String::new())?,
+            Msg::PickStructure(choice) => {
+                if self.cur.is_none() && self.parent.is_empty() {
+                    self.ops.structure = choice;
+                }
+            }
+            Msg::MissionLab => {
+                if self.cur.is_none() && self.mode == "lab" && self.parent.is_empty() {
+                    anyhow::ensure!(
+                        !self.ops.has_limits() && !self.has_profile(),
+                        "内置演练仅适用于默认设置。已指定限制时，请用下方普通演练。"
+                    );
+                    let mut request = json!({"cmd":"mission_new","mode":"lab"});
+                    self.ops.structure.configure(&mut request);
+                    let res = self.operator_call(request)?;
+                    self.ops.reset();
+                    self.select(field(&res, "lead").to_owned())?;
+                    self.notice =
+                        "已启动内置自主委托演练。使用固定本地响应，不消耗真实模型额度。".into();
+                }
+            }
+            Msg::MissionAction(key, epoch, "advise") => {
+                let request = self.advice_request(&key, epoch)?;
+                return Ok(self.background_files(request));
+            }
+            Msg::MissionAction(key, epoch, action) => {
+                if let Some(request) = self.mission_action(key, epoch, action)? {
+                    return Ok(self.background_files(request));
+                }
+            }
+            Msg::PickExtension(choice) => {
+                if let Some(item) = &choice {
+                    item.check(&self.mission)?;
+                }
+                self.extension = choice;
+            }
+            Msg::ConfirmExtension(choice) => {
+                anyhow::ensure!(
+                    !self.ops.waiting
+                        && self.extension.as_ref() == Some(&choice)
+                        && self.cur.as_ref().is_some_and(|w| w.mission == choice.key),
+                    "委托或选定的次数已变化，请重新核对"
+                );
+                let request = choice.request(&self.mission)?;
+                self.extension = None;
+                return Ok(self.background_files(request));
+            }
+            Msg::Pickup(key, epoch, seq) => {
+                if self.cur.as_ref().is_some_and(|w| w.mission == key)
+                    && self.mission["id"] == key
+                    && self.mission["epoch"] == epoch
+                    && self.mission["candidate"]["seq"] == seq
+                {
+                    return Ok(
+                        self.background_files(json!({"cmd":"mission","action":"pickup","id":key}))
+                    );
+                }
+            }
             Msg::Select(id) => self.select(id)?,
             Msg::Child => {
                 if let Some(w) = self.cur.clone() {
@@ -834,13 +1138,50 @@ impl App {
             Msg::Criteria(value) => self.ops.criteria = value,
             Msg::Finding(i, value) => {
                 if let Some(t) = self.ops.findings.get_mut(i) {
-                    *t = value;
+                    t.actual = value;
+                }
+            }
+            Msg::FindingStatus(i, value) => {
+                if let Some(t) = self.ops.findings.get_mut(i) {
+                    t.status = value;
+                }
+            }
+            Msg::FindingEvidence(i, value) => {
+                if let Some(t) = self.ops.findings.get_mut(i) {
+                    t.evidence = value;
+                }
+            }
+            Msg::SaveFindings(basis) => {
+                if let Some(w) = &self.cur
+                    && self.ops.can_return()
+                    && w.status == "review"
+                    && self.ops.candidate["reviewBasis"] == basis
+                    && self.ops.candidate["seq"] == w.candidate_seq
+                {
+                    // Preserve this review without consuming an unrelated composer draft.
+                    let record = json!({"id":w.id,"rev":w.rev,"candidate":w.candidate_seq,
+                        "reviewBasis":basis,"digest":self.ops.candidate["digest"],"checks":self.ops.checks()});
+                    let body = format!(
+                        "# 待复核的验收记录\n\n{}",
+                        serde_json::to_string_pretty(&record)?
+                    );
+                    call(&json!({"cmd":"note","op":id(),"id":w.id,"rev":w.rev,
+                        "decision":w.decision,"reviewToken":w.review_token(),
+                        "source":"工作台逐项验收","body":body}))?;
+                    self.last = -1;
+                    self.ops.candidate = Value::Null;
+                    self.ops.findings.clear();
+                    self.refresh()?;
+                    self.notice = "已保存验收记录，请在复审中处理。当前候选尚未放行。".into();
                 }
             }
             Msg::ReviewCandidate => {
                 if let Some(w) = &self.cur
-                    && w.status == "review"
+                    && matches!(w.status.as_str(), "review" | "released")
+                    && !self.ops.waiting
                 {
+                    self.ops.candidate = Value::Null;
+                    self.ops.findings.clear();
                     return Ok(self.background_files(
                         json!({"cmd":"release_review","id":w.id,"rev":w.rev,"seq":w.candidate_seq}),
                     ));
@@ -851,8 +1192,36 @@ impl App {
                     && self.ops.candidate["reviewBasis"] == basis
                     && w.status == "review"
                     && self.ops.candidate["seq"] == w.candidate_seq
+                    && let Some(policy) = &w.release_rules
+                    && self
+                        .ops
+                        .can_approve(policy.structured, policy.criteria.len())
                 {
-                    return Ok(self.background_files(json!({"cmd":"approve_release","id":w.id,"rev":w.rev,"seq":w.candidate_seq,"reviewBasis":basis,"confirm":true,"op":id(),"findings":self.ops.findings})));
+                    let mut q = json!({"cmd":"approve_release","id":w.id,"rev":w.rev,
+                        "seq":w.candidate_seq,"reviewBasis":basis,"confirm":true,"op":id()});
+                    if policy.structured {
+                        q["checks"] = json!(self.ops.checks());
+                    } else {
+                        q["findings"] = json!(
+                            self.ops
+                                .findings
+                                .iter()
+                                .map(|r| &r.actual)
+                                .collect::<Vec<_>>()
+                        );
+                    }
+                    if !w.mission.is_empty() {
+                        anyhow::ensure!(
+                            self.mission["id"] == w.mission
+                                && self.mission["phase"] == "ready"
+                                && self.mission["candidate"]["seq"] == w.candidate_seq,
+                            "请先刷新并核对待验收委托"
+                        );
+                        q = json!({"cmd":"mission","action":"approve","op":id(),"id":w.mission,
+                            "epoch":self.mission["epoch"],"seq":w.candidate_seq,"confirm":true,
+                            "checks":self.ops.checks()});
+                    }
+                    return Ok(self.background_files(q));
                 }
             }
             Msg::Withdraw(n) => {
@@ -935,6 +1304,7 @@ impl App {
             Msg::Schedule(held, priority) => {
                 self.dispatch("schedule", json!({"held":held,"priority":priority}))?
             }
+            Msg::Waits(edit) => self.edit_waits(edit)?,
             Msg::Review(id) => {
                 self.select(id)?;
                 self.tab = 3;
@@ -1007,30 +1377,57 @@ impl App {
                 }
             }
             Msg::Checked(g, result) => {
-                if self.ops.generation == g {
+                if self.ops.extending.is_some() {
+                    self.finish_extension(g, &result)?;
+                } else if self.ops.waiting && self.ops.generation == g {
                     self.ops.waiting = false;
                     if let Some(e) = result["error"].as_str() {
+                        self.mission_at = None;
                         self.notice = e.to_owned();
+                    } else if result["candidate"]["verified"] == true {
+                        anyhow::ensure!(
+                            result["id"] == self.mission["id"]
+                                && result["epoch"] == self.mission["epoch"]
+                                && result["candidate"]["seq"] == self.mission["candidate"]["seq"]
+                                && result["candidate"]["path"] == self.mission["candidate"]["path"],
+                            "取件期间委托已变化，请重新核对"
+                        );
+                        let path = field(&result["candidate"], "path").to_owned();
+                        self.notice = "已核对当前候选文件、封存记录及约定的附件。".into();
+                        return self.handle(Msg::ViewFolder(path));
                     } else if result["reviewBasis"].is_string() {
                         if self.cur.as_ref().is_some_and(|w| {
                             result["id"] == w.id
                                 && result["rev"] == w.rev
                                 && result["seq"] == w.candidate_seq
-                                && w.status == "review"
+                                && result["status"] == w.status
+                                && result["approval"] == w.approval_seq
+                                && matches!(w.status.as_str(), "review" | "released")
                         }) {
                             self.ops.findings =
                                 vec![
-                                    String::new();
+                                    operations::Finding::default();
                                     result["criteria"].as_array().map_or(0, Vec::len)
                                 ];
+                            self.notice = if result["status"] == "released" {
+                                "已重新核对候选文件及逐项验收收据"
+                            } else {
+                                "请在调配页逐项核对候选版本"
+                            }
+                            .into();
                             self.ops.candidate = *result;
-                            self.notice = "请在调配页逐项核对候选版本".into();
                         }
-                    } else if result["cmd"] == "approve_release" {
+                    } else if result["cmd"] == "approve_release" || result["phase"] == "delivered" {
+                        self.mission_at = None;
                         self.last = -1;
                         self.ops.candidate = Value::Null;
                         self.ops.findings.clear();
-                        self.notice = "验收许可已登记。原项目写回仍需预览和确认。".into();
+                        self.notice = if result["phase"] == "delivered" {
+                            "已签认并交还候选，未写回原项目。"
+                        } else {
+                            "验收许可已登记。原项目写回仍需预览和确认。"
+                        }
+                        .into();
                     } else if result["inputsSha256"].is_string() && result["token"].is_string() {
                         self.ops.proof = *result;
                         self.notice = "证据核验通过，封存和合并前会再次复核".into();
@@ -1070,10 +1467,16 @@ impl App {
                     self.ops.comparison = Value::Null;
                 }
             }
+            Msg::ConfirmExecution(expected, execution) => {
+                let extra = self.execution_request(&expected, execution)?;
+                self.mission_at = None;
+                self.dispatch("resolve", extra)?;
+                self.notice = "已记录本轮核查结论，未派工。请重新查看委托状态。".into();
+            }
             Msg::Run(m) => {
                 let prompt = self.input.text();
                 let extra = match m {
-                    "new" => {
+                    "new" | "mission_new" => {
                         if self.cur.is_some() {
                             return Ok(Task::none());
                         }
@@ -1086,9 +1489,19 @@ impl App {
                                 .parse::<u64>()
                                 .map_err(|_| anyhow::anyhow!("生成上限应为非负整数"))?
                         };
-                        json!({"archiveMiB":if self.ops.archive{256}else{0},"retainRaw":self.ops.archive,"guard":{"reviewAll":self.ops.review_all,"generationLimit":generation_limit},"mode":self.mode,"project":self.project.trim().trim_matches('"'),"parent":self.parent,
-                            "model":self.model,"profile":self.profile.text(),"confirm":true,"held":self.ops.hold,
-                            "prompt":if self.mode=="lab"&&prompt.trim().is_empty(){"从桌面随时演示精彩对局"}else{&prompt}})
+                        let mut request = json!({"archiveMiB":if self.ops.archive{256}else{0},"retainRaw":self.ops.archive,"guard":{"reviewAll":self.ops.review_all,"generationLimit":generation_limit},"mode":self.mode,"project":self.project.trim().trim_matches('"'),"parent":self.parent,
+                            "model":self.model,"confirm":true,"held":self.ops.hold,
+                            "prompt":if self.mode=="lab"&&prompt.trim().is_empty(){"从桌面随时演示精彩对局"}else{&prompt}});
+                        if m == "new" {
+                            if let Some(entry) = &self.picked_profile {
+                                anyhow::ensure!(self.profiles.contains(entry), "所选方案已变更或不可用，请刷新后重新选择。");
+                                request["profileId"] = json!(entry.id);
+                                request["profileDigest"] = json!(entry.digest);
+                            } else {
+                                request["profile"] = json!(self.profile.text());
+                            }
+                        }
+                        request
                     }
                     "follow" => {
                         json!({"prompt":prompt,"confirm":true,"includeNotes":self.ops.carry})
@@ -1111,6 +1524,21 @@ impl App {
 
     fn sidebar(&self) -> El<'_> {
         let mut list = column![].spacing(5);
+        if !self.invalid_works.is_empty() {
+            list = list.push(label(
+                format!("{} 项记录损坏，恢复后请重新读取", self.invalid_works.len()),
+                13,
+                color!(0xffb5aa),
+            ));
+            for id in &self.invalid_works {
+                list = list.push(btn(
+                    format!("复制编号  {}", short(id, 13)),
+                    Msg::Copy(id.clone()),
+                    color!(0x25435e),
+                    PAPER,
+                ));
+            }
+        }
         for v in &self.list {
             let id = field(v, "id");
             let active = self.cur.as_ref().is_some_and(|w| w.id == id);
@@ -1185,15 +1613,20 @@ impl App {
                 ),
                 btn("＋   新建工作", Msg::New, color!(0x3876e5), PAPER).width(Fill),
                 scrollable(list).spacing(12).height(Fill),
-                label(
-                    if self.paused {
-                        "已暂停派发"
-                    } else {
-                        "本机工作队列"
-                    },
-                    13,
-                    color!(0xa6c7dc)
-                ),
+                row![
+                    label(
+                        if self.paused {
+                            "已暂停派发"
+                        } else {
+                            "本机工作队列"
+                        },
+                        13,
+                        color!(0xa6c7dc)
+                    ),
+                    space().width(Fill),
+                    btn("重新读取", Msg::ReloadWorks, color!(0x25435e), PAPER)
+                ]
+                .align_y(Center),
                 pause.width(Fill)
             ]
             .spacing(17),
@@ -1230,6 +1663,22 @@ impl App {
         .spacing(14);
         if lab {
             form=form.push(label("使用本机 Codex 与固定的本地模型响应，实际执行一次补丁。输入用于验证指令传递，不会由真实模型作答。",14,TEAL));
+            if self.parent.is_empty() && !self.ops.has_limits() && !self.has_profile() {
+                form = form
+                    .push(self.ops.structure.picker())
+                    .push(action("一键演练自主委托 · 离线", Msg::MissionLab))
+                    .push(label(
+                        "按所选分工演练固定案例，不使用下方普通工作表单。",
+                        13,
+                        MUTED,
+                    ));
+            } else if self.parent.is_empty() {
+                form = form.push(label(
+                    "已填写工作设置。内置自主演练已禁用，可用下方按钮按指定条件演练。",
+                    13,
+                    MUTED,
+                ));
+            }
         } else {
             form=form.push(label(if self.mode=="copy"{"将项目文件复制到独立工作目录，所有交付另存。请仅选择可信项目，检查敏感文件。"}else{"在指定项目中使用只读沙箱，不允许交互提权。只读不代表模型无法读取文件。"},14,RED))
                 .push(text_input("拖入本地项目文件夹或填写绝对路径",&self.project).on_input(Msg::Project).padding(11))
@@ -1255,14 +1704,43 @@ impl App {
                     .height(136)
                     .padding(12),
             )
-            .push(label("开发者指令  ·  可选，绑定本工作", 14, INK))
-            .push(
+            .push(label("普通工作提示词  ·  可选，绑定本工作", 14, INK));
+        let mut choices = row![
+            iced::widget::pick_list(
+                self.profiles.as_slice(),
+                self.picked_profile.as_ref(),
+                |entry| Msg::PickProfile(Some(entry)),
+            )
+            .placeholder("从 PromptHelper 方案库选择")
+            .width(Fill)
+            .padding(8),
+            secondary("刷新方案库", Msg::RefreshProfiles)
+        ].spacing(8).align_y(Center);
+        if self.picked_profile.is_some() {
+            choices = choices.push(secondary("改为手填", Msg::PickProfile(None)));
+        }
+        form = form.push(choices);
+        if let Some(error) = &self.profile_error {
+            form = form.push(label(error, 13, RED));
+        } else if self.profiles.is_empty() {
+            form = form.push(label("方案库中暂无可用方案。", 13, MUTED));
+        }
+        if let Some(entry) = &self.picked_profile {
+            form = form.push(if self.profiles.contains(entry) {
+                label("只使用所选方案，不附加手填内容。自主委托使用独立的受管指令。",13,MUTED)
+            } else {
+                label("所选方案已变更或不可用，请重新选择。",13,RED)
+            });
+        } else {
+            form = form.push(
                 text_editor(&self.profile)
-                    .placeholder("工作原则、边界、交付要求…")
+                    .placeholder("手填开发者指令，留空沿用默认设置…")
                     .on_action(Msg::Profile)
                     .height(98)
                     .padding(12),
-            )
+            );
+        }
+        form = form
             .push(label(
                 if lab {
                     "独立演练目录，记录保留在本机，不使用真实账号额度。"
@@ -1300,7 +1778,7 @@ impl App {
             );
             form = form.push(
                 text_input(
-                    "验收条件可留空。填写后需逐项确认，多条用分号分隔",
+                    "逐项验收（可选）· 输入必需条件，多条用分号分隔",
                     &self.ops.criteria,
                 )
                 .on_input(Msg::Criteria)
@@ -1308,7 +1786,7 @@ impl App {
             );
             if !self.ops.criteria.trim().is_empty() {
                 form = form.push(label(
-                    "先封存候选版本，再去调配页验收。新的复审会撤销原许可。",
+                    "已启用逐项验收。封存后在调配页填写结果与依据，全部通过才能交付。新增复审会撤销许可。",
                     13,
                     BLUE,
                 ));
@@ -1321,6 +1799,7 @@ impl App {
                 ));
             }
         }
+        form = form.push(self.wait_editor(None));
         form=form.push(secondary(if self.ops.archive {"本轮将保留未脱敏命令输出 · 256 MiB · 点此关闭"} else {"本轮另存未脱敏命令输出 · 当前关闭"},Msg::ToggleArchive))
             .push(label("逐次确认时请在「调配」处理工具请求，120 秒未答复将拒绝。生成次数不等同于账单金额。",13,MUTED))
             .push(secondary(
@@ -1343,6 +1822,21 @@ impl App {
                 },
                 Msg::Run("new"),
             ));
+        if self.mode == "copy"
+            && self.parent.is_empty()
+            && self
+                .ops
+                .waits
+                .as_ref()
+                .is_none_or(|draft| draft.selected.is_empty())
+        {
+            form=form.push(label("自主委托 · 可选",17,INK))
+                .push(self.ops.structure.picker())
+                .push(label("使用上方项目、任务正文、模型、范围、单项暂缓及验收条件。请至少填写一条验收条件。自主委托不支持外部方案、手填开发者指令和原始命令归档。",13,MUTED))
+                .push(label("工具逐次确认和生成上限按各角色的轮次分别计算。暂缓时须另行启动。",13,MUTED))
+                .push(label("授权 Codex 在副本施工、独立复核并自动返工最多 2 次。会使用真实模型额度。通过后自动交还候选，不写回原项目。",14,RED))
+                .push(btn(if self.ops.hold {"授权真实自主委托并暂缓"} else {"授权并启动真实自主委托"}, Msg::Run("mission_new"),TEAL,PAPER));
+        }
         scrollable(container(form.max_width(820)).padding([22, 28]).width(Fill))
             .height(Fill)
             .into()
@@ -1562,7 +2056,7 @@ impl App {
             if !w.parent.is_empty() {
                 b = b.push(secondary("查看上级工作", Msg::Select(w.parent.clone())));
             }
-            if !w.published.is_empty() {
+            if !w.published.is_empty() && w.mission.is_empty() {
                 b = b.push(action(
                     "打开已封存成果",
                     Msg::ViewFolder(w.published.clone()),
@@ -1727,10 +2221,15 @@ impl App {
                         MUTED,
                     ));
                 }
-                if w.mode == "copy" && w.status == "done" && !w.digest.is_empty() {
+                if w.mission.is_empty()
+                    && w.mode == "copy"
+                    && w.status == "done"
+                    && !w.digest.is_empty()
+                {
                     out = out.push(self.comparison());
                 }
-                if w.mode == "copy"
+                if w.mission.is_empty()
+                    && w.mode == "copy"
                     && matches!(
                         w.status.as_str(),
                         "released" | "review" | "done" | "stopped" | "failed"
@@ -1787,6 +2286,9 @@ impl App {
             5 => self.operations(w),
             _ => {
                 let mut out = column![].spacing(9);
+                if !w.mission.is_empty() {
+                    out = out.push(self.mission_panel(w));
+                }
                 let failed = self.activity["calls"]
                     .as_array()
                     .into_iter()
@@ -1871,17 +2373,75 @@ impl App {
                 TEAL,
             ));
         }
-        if self
-            .draft_tokens
-            .get(&w.id)
-            .is_some_and(|token| *token != w.review_token())
-        {
-            controls = controls
-                .push(label("工作已变化，草稿未发", 13, RED))
-                .push(secondary(
+        if self.stale_draft(w) {
+            let warning = if w.mission.is_empty() {
+                "工作已变化，草稿未发"
+            } else {
+                "工作或求助已变化，草稿未发"
+            };
+            controls = controls.push(label(warning, 13, RED));
+            if w.mission.is_empty() || self.mission["id"] == w.mission {
+                controls = controls.push(secondary(
                     "已核对，沿用草稿",
-                    Msg::RecheckDraft(w.review_token()),
+                    Msg::RecheckDraft(DraftToken::new(w, &self.mission)),
                 ));
+            }
+        } else if !w.mission.is_empty() {
+            let state = field(&self.mission, "phase");
+            if self.tab != 0 {
+                controls = controls.push(secondary("委托进展", Msg::Tab(0)));
+            }
+            if self.mission["id"] == w.mission && !matches!(state, "delivered" | "cancelled") {
+                let lead = &self.mission["lead"];
+                let lead_state = field(lead, "status");
+                let pending = lead_state == "unknown" || lead["execution"] == "unconfirmed";
+                if w.id == lead["id"] && pending {
+                    let target = DraftToken::new(w, &self.mission);
+                    if lead["execution"] == "unconfirmed" {
+                        controls = controls.push(btn(
+                            "确认未开工",
+                            Msg::ConfirmExecution(target.clone(), "not_started"),
+                            RED,
+                            PAPER,
+                        ));
+                    }
+                    controls = controls.push(btn(
+                        "确认已开工并停止",
+                        Msg::ConfirmExecution(target, "started"),
+                        RED,
+                        PAPER,
+                    ));
+                } else if w.status == "unknown" {
+                    controls = controls.push(btn("记录核查结论", Msg::Run("resolve"), RED, PAPER));
+                } else if pending {
+                    controls = controls.push(secondary(
+                        "核查负责人工作",
+                        Msg::Select(field(lead, "id").to_owned()),
+                    ));
+                } else {
+                    if self.mission["needsAnswer"] == true {
+                        if self.mission["help"]["kind"] == "review"
+                            && self.mission["help"]["canAnswer"] == true
+                            && !self.ops.waiting
+                        {
+                            controls = controls
+                                .push(action("答复并返工一次", self.mission_button(w, "advise")));
+                        } else if self.can_answer_lead() && !self.ops.waiting {
+                            controls = controls
+                                .push(action("答复并继续", self.mission_button(w, "answer")));
+                        }
+                    } else if matches!(state, "blocked" | "ready")
+                        && self.mission["supervision"]["stage"] != "blocked"
+                        && !self.mission["reworkBlocker"].is_object()
+                        && !self.ops.waiting
+                        && self.mission["fixes"].as_u64() < self.mission["maxFixes"].as_u64()
+                    {
+                        controls = controls
+                            .push(action("按输入退修一次", self.mission_button(w, "rework")));
+                    }
+                    controls = controls.push(secondary("仅留言", self.mission_button(w, "post")));
+                }
+            }
         } else if self.tab == 3 {
             controls = controls.push(action("保存复审文档", Msg::Run("note")));
         } else if running {
@@ -1916,10 +2476,18 @@ impl App {
         } else if w.status == "unknown" {
             controls = controls.push(btn("记录核查结论", Msg::Run("resolve"), RED, PAPER));
         }
-        if matches!(&*w.status, "queued" | "starting" | "running") {
+        if w.mission.is_empty() && matches!(&*w.status, "queued" | "starting" | "running") {
             controls = controls.push(btn("中断此项", Msg::Run("cancel"), color!(0xffeeeb), RED));
         }
-        let ph = if self.tab == 3 {
+        let ph = if w.duty == "lead"
+            && (w.status == "unknown" || self.mission["lead"]["execution"] == "unconfirmed")
+        {
+            "写明开工与停止的核查依据。无法确认时请保持停止，不提交结论。"
+        } else if !w.mission.is_empty() && w.status == "unknown" {
+            "先核查工作目录和记录，再在此写下核查结论"
+        } else if !w.mission.is_empty() {
+            "输入答复、退修要求或留言，再选择对应操作。留言不直接改变执行指令。"
+        } else if self.tab == 3 {
             "复审内容，保存后按文档地址交接"
         } else if w.status == "unknown" {
             "先核查原目录和记录，再在此写下核查结论"

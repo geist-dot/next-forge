@@ -1,0 +1,10 @@
+# Preserve exact bytes for embedded inputs, snapshots and release verification.
+next-forge/src/** -text
+next-forge/observer/** -text
+next-forge/tests/** -text
+next-forge/qa/** -text
+next-forge/preview/** -text
+next-forge/Cargo.* -text
+next-forge/codex-forge.patch -text
+next-native-isolated/qa/** -text
+companion-rust/** -text

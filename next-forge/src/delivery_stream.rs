@@ -183,6 +183,12 @@ impl Pipe {
             block,
             ack: self.ack.clone(),
         };
+        // Managed in-process tests have thread-local stores. Keep the real
+        // batch transaction on their thread, never on the global host writer.
+        #[cfg(test)]
+        if TEST_ROOT.with_borrow(Option::is_some) {
+            return write_batch(&mut None, &[row]);
+        }
         queue()
             .send(row)
             .map_err(|_| anyhow::anyhow!("输出写入器退出"))?;

@@ -1,13 +1,35 @@
 use crate::*;
 use anyhow::Context;
 use std::{
-    io::Write,
-    os::windows::process::CommandExt,
+    io::{self, Write},
+    os::windows::{io::AsRawHandle, process::CommandExt},
     process::{Command, Stdio},
     thread,
     time::Duration,
 };
 use store::*;
+use windows_sys::Win32::{
+    Foundation::{HANDLE_FLAG_INHERIT, INVALID_HANDLE_VALUE, SetHandleInformation},
+    Storage::FileSystem::{FILE_TYPE_PIPE, GetFileType},
+};
+
+// Stdio::null sets the child's standard streams, but Windows can also pass
+// inheritable pipe writers as extra handles. Keep these writers local for
+// every subsequent wake without closing them or touching e.g. a QA lease.
+fn keep_output_pipes_local() -> io::Result<()> {
+    for handle in [io::stdout().as_raw_handle(), io::stderr().as_raw_handle()] {
+        if handle.is_null() || handle == INVALID_HANDLE_VALUE {
+            continue;
+        }
+        // SAFETY: borrowed process standard handles. Only change the inherit bit.
+        if unsafe { GetFileType(handle) } == FILE_TYPE_PIPE
+            && unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) } == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+    }
+    Ok(())
+}
 
 pub fn ensure_running() -> Result<()> {
     let exe = env::current_exe()?.with_file_name("next-forge.exe");
@@ -19,7 +41,9 @@ pub fn ensure_running() -> Result<()> {
         .open(root().join("engine.lock"))?;
     if lock.try_lock().is_ok() {
         lock.unlock()?;
+        keep_output_pipes_local().context("无法隔离工作主机的输出管道")?;
         Command::new(exe)
+            .env_remove("FORGE_MISSION_TOKEN")
             .arg("--engine")
             .current_dir(root())
             .stdin(Stdio::null())
@@ -71,8 +95,41 @@ pub(crate) fn break_run(w: &Work, error: &str) -> Result<()> {
     })
 }
 fn next() -> Result<Option<Work>> {
-    tx(|c| {
-        let Some(mut w) = dispatch::next(c)? else {
+    next_on(&mut db()?)
+}
+pub(crate) fn next_on(conn: &mut rusqlite::Connection) -> Result<Option<Work>> {
+    // If confirmation invalidated a snapshot, release the writer turn before
+    // looking for an independent ticket or checking a repaired seal again.
+    let mut interruptions = dispatch::Interruptions::default();
+    let mut retry_queue_change = true;
+    loop {
+        let candidate = {
+            let read = conn.transaction()?;
+            interruptions.select(&read)?
+        };
+        let Some(candidate) = candidate else {
+            return Ok(None);
+        };
+        if let Some(claimed) = claim(conn, &candidate, &mut interruptions)? {
+            return Ok(Some(claimed));
+        }
+        // File interruptions advance a bounded per-input state. Give an
+        // unrelated queue or approval edit one ordinary fresh selection.
+        if !interruptions.interrupted {
+            if !retry_queue_change {
+                return Ok(None);
+            }
+            retry_queue_change = false;
+        }
+    }
+}
+pub(crate) fn claim(
+    conn: &mut rusqlite::Connection,
+    candidate: &dispatch::Selection,
+    interruptions: &mut dispatch::Interruptions,
+) -> Result<Option<Work>> {
+    tx_on(conn, |c| {
+        let Some(mut w) = candidate.confirm_with(c, interruptions)? else {
             return Ok(None);
         };
         w.status = if w.status == "sealing" {
@@ -83,17 +140,16 @@ fn next() -> Result<Option<Work>> {
         .into();
         w.instance = crate::id();
         w.run_ms = now();
-        record(
-            c,
-            &w,
-            "instance.claimed",
-            json!({"instance":w.instance,"phase":w.status,"schedule":w.schedule}),
-        )?;
+        let mut event = json!({"instance":w.instance,"phase":w.status,"schedule":w.schedule});
+        if w.status == "starting" && !w.approved_inputs.is_empty() {
+            event["approvedInputs"] = json!(w.approved_inputs);
+        }
+        record(c, &w, "instance.claimed", event)?;
         save(c, &mut w)?;
         Ok(Some(w))
     })
 }
-fn measure(w: &Work, recovered: bool) -> Result<()> {
+pub(crate) fn measure(w: &Work, recovered: bool) -> Result<()> {
     if w.writable() {
         match workspace::measure(w) {
             Ok(mut v) => edit(&w.id, w.rev, |c, t| {
@@ -202,10 +258,8 @@ pub fn serve() -> Result<()> {
     // Drop the read snapshot before starting any repair transactions.
     let interrupted = {
         let c = db()?;
-        let mut q = c.prepare("SELECT body FROM works WHERE status IN ('starting','running','stopping','publishing') ORDER BY updated,id")?;
-        q.query_map([], |r| r.get::<_, String>(0))?
-            .map(|s| Ok(serde_json::from_str::<Work>(&s?)?))
-            .collect::<Result<Vec<_>>>()?
+        store::work_rows(&c,
+            "SELECT id,status,body FROM works WHERE status IN ('starting','running','stopping','publishing') ORDER BY updated,id")?.0
     };
     for w in interrupted {
         if matches!(w.status.as_str(), "starting" | "running" | "stopping") {
@@ -230,9 +284,14 @@ pub fn serve() -> Result<()> {
         .clamp(1, 32);
     let mut jobs: Vec<thread::JoinHandle<()>> = vec![];
     let mut idle = 0;
+    let mut verifier: Option<thread::JoinHandle<()>> = None;
     let mut health = pressure::Watch::new();
     loop {
         jobs.retain(|t| !t.is_finished());
+        // No model holds a runner while waiting for another work or for the partner.
+        if let Err(e) = mission::tick() {
+            let _ = fs::write(root().join("mission-error.txt"), clean(&format!("{e:#}")));
+        }
         if jobs.len() < max
             && let Some(w) = next()?
         {
@@ -250,7 +309,13 @@ pub fn serve() -> Result<()> {
             continue;
         }
         health.tick(jobs.len());
-        if jobs.is_empty() {
+        if verifier.as_ref().is_some_and(|t| t.is_finished()) {
+            let _ = verifier.take().unwrap().join();
+        }
+        if verifier.is_none() && mission::verification::waiting(&db()?)? {
+            verifier = Some(thread::spawn(mission::verification::drive));
+        }
+        if jobs.is_empty() && verifier.is_none() {
             idle += 1;
         } else {
             idle = 0;
@@ -258,7 +323,7 @@ pub fn serve() -> Result<()> {
         if idle >= 120 {
             lock.unlock()?;
             let c = db()?;
-            if dispatch::next(&c)?.is_some() {
+            if dispatch::next(&c)?.is_some() || mission::verification::waiting(&c)? {
                 ensure_running()?;
             }
             return Ok(());

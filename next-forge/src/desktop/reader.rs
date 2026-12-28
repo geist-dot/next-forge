@@ -4,8 +4,7 @@ use super::*;
 use std::sync::{Arc, Mutex, mpsc};
 struct Request {
     generation: u64,
-    id: String,
-    rev: u64,
+    query: Value,
 }
 pub(super) struct Reader {
     generation: u64,
@@ -24,9 +23,9 @@ impl Default for Reader {
                 let Some(req) = pending.lock().unwrap().take() else {
                     continue;
                 };
-                let q = json!({"cmd":"calls","id":req.id,"rev":req.rev});
+                let q = req.query;
                 let v = call(&q).unwrap_or_else(
-                    |e| json!({"id":req.id,"rev":req.rev,"readError":e.to_string()}),
+                    |e| json!({"id":q["id"],"rev":q["rev"],"readError":e.to_string()}),
                 );
                 if tx.send((req.generation, v)).is_err() {
                     return;
@@ -47,10 +46,18 @@ impl Reader {
         *self.next.lock().unwrap() = None;
     }
     pub fn request(&self, id: &str, rev: u64) {
+        self.enqueue(json!({"cmd":"calls","id":id,"rev":rev}));
+    }
+    pub fn request_board(&self) {
+        self.enqueue(json!({"cmd":"board"}));
+    }
+    pub fn request_state(&self) {
+        self.enqueue(json!({"cmd":"state"}));
+    }
+    fn enqueue(&self, query: Value) {
         *self.next.lock().unwrap() = Some(Request {
             generation: self.generation,
-            id: id.to_owned(),
-            rev,
+            query,
         });
         let _ = self.wake.try_send(());
     }
