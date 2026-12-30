@@ -16,7 +16,7 @@ from mission import Lab, ROOT, identity, key, pickup, require
 from test_lifecycle import Run, digest, plain, recover, write_json
 
 
-VERSION = "0.9.0-preview.6"
+VERSION = "0.9.0-preview.7"
 GOAL = ROOT.parent / "companion-rust/profiles/goal/Goal.txt"
 CODEX = ROOT / "dist/engine/bin/codex.exe"
 REQUEST = "保留第一轮记录，并补交第二轮桌面演示核验记录。"
@@ -349,6 +349,19 @@ def finish(lab, structure, started, goal_hash):
     require(not external or identity(ready) == identity(done), "external approval changed the candidate")
     files = verify_package(lab, done, auth)
     turns = verify_roles(lab, done, reserved, goal_hash)
+    timing = lab.call("mission", action="timing", id=lab.id)
+    write_json(lab.trace.parent / f"{structure}-timing.json", timing)
+    require(not timing["partial"] and timing["turns"] == len(turns)
+            and sum(timing["exclusiveMs"].values()) == timing["elapsedMs"]
+            and {(t["work"], t["rev"]) for t in timing["timeline"]} == {(t["work"], t["rev"]) for t in turns}
+            and timing["roles"]["review"]["turns"] == 2, "repair timeline lost a turn or an old review")
+    lead = [t for t in timing["timeline"] if t["role"] == "lead"]
+    for t in lead:
+        if structure == "small" and t["rev"] == 1:
+            continue
+        event = "supervision.dispatched" if t["rev"] == 1 else "supervision.repair_dispatched"
+        dispatched, = [e["at"] for e in done["history"] if e["event"] == event]
+        require(t["eligibleAt"] == dispatched <= t["claimedAt"], "counted reserved work as queued")
     print("PASS", structure, len(turns), "turns", sum(t["requests"] for t in turns), "requests", flush=True)
     return dict(mission=lab.id, owner=owner, candidate=identity(done), checkpoints=files, turns=turns,
                 participants=done["participants"], roleRequirements=done["roleRequirements"],

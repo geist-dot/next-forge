@@ -91,10 +91,16 @@ pub(crate) fn for_work(w: &Work) -> Result<Option<Binding>> {
         return Ok(None);
     }
     let (structure, role) = match (marker, w.duty.as_str()) {
+        ("[NEXT-FORGE:team:lead]", "lead") => ("team", "lead"),
+        ("[NEXT-FORGE:team:builder]", "builder") => ("team", "member"),
+        ("[NEXT-FORGE:team:review]", "review") => ("team", "review"),
+        ("[NEXT-FORGE:adaptive:lead]", "lead") => ("adaptive", "lead"),
+        ("[NEXT-FORGE:micro:review]", "review") => ("micro", "review"),
         ("[NEXT-FORGE:small:controller]", "lead") => ("small", "controller"),
         ("[NEXT-FORGE:small:inspector]", "inspector") => ("small", "inspector"),
         ("[NEXT-FORGE:small:review]", "review") => ("small", "review"),
         ("[NEXT-FORGE:full:controller]", "controller") => ("full", "controller"),
+        ("[NEXT-FORGE:full:builder]", "builder") => ("full", "builder"),
         ("[NEXT-FORGE:full:lead]", "lead") => ("full", "lead"),
         ("[NEXT-FORGE:full:inspector]", "inspector") => ("full", "inspector"),
         ("[NEXT-FORGE:full:review]", "review") => ("full", "review"),
@@ -109,17 +115,42 @@ pub(crate) fn for_work(w: &Work) -> Result<Option<Binding>> {
         w.duty == "lead" || !w.writable(),
         "Forge 只读职责不可使用可写工作区"
     );
+    // The first turn of an inserted member is an audit. The target
+    // duty is still validated above and is unlocked by the mission receipt.
+    let role = if w.rev == 1
+        && matches!(role, "inspector" | "controller" | "builder")
+        && w.profile.contains("forge_first_check")
+    {
+        "auditor"
+    } else {
+        role
+    };
     Ok(Some(Binding { structure, role }))
 }
 
 impl Binding {
     pub(super) fn scope(self) -> &'static str {
         match (self.structure, self.role) {
+            ("team", "lead") => {
+                "核对当前分工，按约定施工或组织交付。你是唯一写入工作副本的集成人。以最新生效的主控交接为准，不能代替独立审查。"
+            }
+            ("team", "member") => {
+                "你是本单只读参与者。先调用 forge_mission_context，严格按当前阶段与有效分工行动。在审计通过前只可核查，不得自行认领岗位、写入或派工。"
+            }
+            (_, "auditor") => {
+                "本轮首先作为独立审计者。只读，先检查是否走偏、重复劳动、陷入死路或证据不足。路线审计放行前不得履行预定职责。"
+            }
+            ("adaptive", "lead") => {
+                "你是固定施工者。依照当前任务上下文的职责分配，在独立主控接手前兼任内部主控。写入仅限已授权工作副本，不能代替独立验收。"
+            }
             ("small", "controller") => {
                 "你是亲自施工的 Forge 主控。自测不代替独立监察和成品审查。写入仅限已获授权的工作副本。"
             }
             ("full", "lead") => {
                 "你是承担施工的工程负责人。写入仅限已获授权的工作副本，不能给自己的成果签独立审查。"
+            }
+            ("full", "builder") => {
+                "你是协作施工者。先独立审计路线，通过后再交可复核的文件正文与验证方法。工作目录只读，由原施工者核实集成。"
             }
             ("full", "controller") => {
                 "你是负责派工和调动的 Forge 主控。本工作只读，亲自核实依据，不代替施工者写入或替终审下结论。"
@@ -210,10 +241,13 @@ mod tests {
     fn goal_is_pinned_and_scoped_to_the_host_role_on_start_and_resume() -> Result<()> {
         assert_eq!(hash(GOAL), GOAL_SHA256);
         for (structure, role, duty) in [
+            ("adaptive", "lead", "lead"),
+            ("micro", "review", "review"),
             ("small", "controller", "lead"),
             ("small", "inspector", "inspector"),
             ("small", "review", "review"),
             ("full", "controller", "controller"),
+            ("full", "builder", "builder"),
             ("full", "lead", "lead"),
             ("full", "inspector", "inspector"),
             ("full", "review", "review"),

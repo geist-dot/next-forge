@@ -2,7 +2,7 @@
 //! Only the model turns and asynchronous delivery writer are simulated.
 use super::*;
 
-fn send(w: &Work, method: &str, mut params: Value) -> Result<()> {
+pub(super) fn send(w: &Work, method: &str, mut params: Value) -> Result<()> {
     if params.get("threadId").is_none() {
         params["threadId"] = json!(w.thread);
     }
@@ -15,12 +15,12 @@ fn send(w: &Work, method: &str, mut params: Value) -> Result<()> {
     pipe.drain()
 }
 
-fn change(path: &str) -> Value {
+pub(super) fn change(path: &str) -> Value {
     json!({"item":{"id":id(),"type":"fileChange","status":"completed",
         "changes":[{"path":path,"kind":{"type":"update"},"diff":"PATCH_SENTINEL"}]}})
 }
 
-fn context(w: &Work) -> Result<Value> {
+pub(super) fn context(w: &Work) -> Result<Value> {
     agent::tool(w, "forge_mission_context", &id(), &json!({}))
 }
 

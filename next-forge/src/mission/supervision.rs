@@ -11,9 +11,20 @@ pub(crate) enum LeadActivity {
     FileChange { count: usize, files: Vec<String> },
 }
 
+mod adaptive;
+pub(super) use adaptive::{add_member, read_handoff};
+pub(crate) use adaptive::{check_dispatch, claim_entry};
+pub(super) mod clockwork;
+mod input;
+pub(super) use adaptive::{entry_context, first_check, route_audit};
+pub(super) use input::first_read;
+use input::{InspectionCounts, InspectionInput, changed_fields};
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct State {
     pub(super) structure: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    adaptive: Option<adaptive::Policy>,
     original: String,
     origin: String,
     reason: String,
@@ -22,6 +33,10 @@ pub(super) struct State {
     goal_source: String,
     pub(super) controller: String,
     pub(super) inspector: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub(super) builder: String,
+    #[serde(default, skip_serializing_if = "Value::is_null")]
+    contribution: Value,
     #[serde(default)]
     pub(super) reserved_review: String,
     stage: String,
@@ -40,6 +55,10 @@ pub(super) struct State {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     first_activity: Option<LeadActivity>,
     observations: Value,
+    #[serde(default)]
+    input: InspectionInput,
+    #[serde(default = "InspectionCounts::legacy")]
+    inspection_counts: InspectionCounts,
     rev: u64,
     notice: Value,
 }
@@ -47,12 +66,17 @@ pub(super) struct State {
 pub(super) struct Assignment {
     controller: String,
     inspector: String,
+    builder: String,
     stage: String,
     repair_pending: bool,
 }
 
 fn can_build(stage: &str, repair_pending: bool) -> bool {
-    !repair_pending && matches!(stage, "working" | "checking" | "responding")
+    !repair_pending
+        && matches!(
+            stage,
+            "working" | "checking" | "responding" | "contributing"
+        )
 }
 
 impl Assignment {
@@ -62,6 +86,7 @@ impl Assignment {
 
     pub(super) fn assigned(&self, w: &Work) -> bool {
         match w.duty.as_str() {
+            "builder" => self.stage == "contributing" && w.id == self.builder,
             "inspector" => {
                 matches!(self.stage.as_str(), "checking" | "inspecting") && w.id == self.inspector
             }
@@ -82,6 +107,7 @@ pub(super) fn configure(
     prompt: &str,
     version: Option<&driver::goal::Version>,
 ) -> Result<Option<State>> {
+    let adaptive = adaptive::configure(q)?;
     let Some(key) = q.get("structure") else {
         ensure!(
             q.get("originalRequest").is_none() && q.get("userReason").is_none(),
@@ -89,15 +115,18 @@ pub(super) fn configure(
         );
         return Ok(None);
     };
-    let structure = key.as_str().context("structure 应为 small 或 full")?;
+    let structure = match key.as_str() {
+        Some("adaptive") => adaptive
+            .as_ref()
+            .context("缺少人数配置")?
+            .initial_structure(),
+        Some(s @ ("small" | "full")) => s,
+        _ => bail!("structure 应为 small、full 或 adaptive"),
+    };
+    ensure!(m.review, "分工委托需要独立成品审查");
     ensure!(
-        matches!(structure, "small" | "full"),
-        "structure 应为 small 或 full"
-    );
-    ensure!(m.review, "两种结构都需要独立成品审查");
-    ensure!(
-        structure == "full" || !m.allow_consult,
-        "小任务由主控亲自施工，不外派协查"
+        (structure == "full" && adaptive.is_none()) || !m.allow_consult,
+        "只有固定完整分工可另派协查"
     );
     let verbatim = |name: &str, max: usize| -> Result<Option<String>> {
         q.get(name)
@@ -120,6 +149,7 @@ pub(super) fn configure(
     let version = version.context("缺少 Forge Goal 版本")?;
     Ok(Some(State {
         structure: structure.into(),
+        adaptive,
         origin: origin.into(),
         original: user.unwrap_or_else(|| {
             q["prompt"]
@@ -133,6 +163,8 @@ pub(super) fn configure(
         goal_source: version.source.into(),
         controller: String::new(),
         inspector: String::new(),
+        builder: String::new(),
+        contribution: Value::Null,
         reserved_review: String::new(),
         stage: String::new(),
         repair_pending: false,
@@ -146,6 +178,8 @@ pub(super) fn configure(
         response: Value::Null,
         receipt: Value::Null,
         observations: Value::Null,
+        input: InspectionInput::Fixed,
+        inspection_counts: InspectionCounts::default(),
         notice: Value::Null,
     }))
 }
@@ -158,16 +192,36 @@ impl State {
         self.stage == "blocked"
     }
 
+    pub(super) fn accepts_early_answer(&self) -> bool {
+        !self.pending()
+            && !self.repair_pending
+            && matches!(self.stage.as_str(), "working" | "checking")
+    }
+
+    pub(super) fn checked_for_answer(&self, lead: &Work) -> bool {
+        self.accepts_early_answer()
+            && self.stage == "working"
+            && self.rev == lead.rev
+            && !changed(self, lead)
+    }
+
     pub(super) fn assignment(self) -> Assignment {
         Assignment {
             controller: self.controller,
             inspector: self.inspector,
+            builder: self.builder,
             stage: self.stage,
             repair_pending: self.repair_pending,
         }
     }
 
     pub(super) fn lead_profile(&self, m: &Mission) -> String {
+        if self.dynamic() {
+            return format!(
+                "[NEXT-FORGE:adaptive:lead]\n{}\n你是 A，始终负责施工。每次开工和收到交接通知时用 forge_mission_context 查看 brief、staffing 和 supervision。仅在 staffing.controller 为 A 时兼任主控。D 接手主控后按其决定施工和验证。若 D 作为协作施工交回 contribution，则你仍是主控，须核实内容、在授权范围内集成并验证，保留用户原约定。及时公开做法和验证方法。收到监察风险时用 forge_response 记录处理依据和下一步。",
+                agent::instructions(m)
+            );
+        }
         let role = if self.structure == "small" {
             "controller"
         } else {
@@ -212,6 +266,8 @@ impl State {
     fn actor(&self) -> &str {
         if matches!(self.stage.as_str(), "inspecting" | "checking") {
             &self.inspector
+        } else if self.stage == "contributing" {
+            &self.builder
         } else {
             &self.controller
         }
@@ -228,8 +284,8 @@ impl State {
 }
 
 // Called inside the driver's write transaction with the freshly loaded Work.
-// Leave observations frozen until launch: changed() will also catch up when
-// an inspection or a pending risk is resolved.
+// Only launch and the authorized first read may capture observations.
+// changed() catches up after that read or a pending risk.
 pub(crate) fn note_activity(
     c: &Connection,
     source: &Work,
@@ -261,7 +317,7 @@ pub(crate) fn note_activity(
     };
     if m.lead != lead.id
         || m.phase != "working"
-        || !matches!(s.structure.as_str(), "small" | "full")
+        || !matches!(s.structure.as_str(), "micro" | "small" | "full")
         || s.rev != lead.rev
         || !can_build(&s.stage, s.repair_pending)
         || s.first_activity.is_some()
@@ -280,13 +336,24 @@ pub(crate) fn note_activity(
     save(c, &mut m)
 }
 
-pub(super) fn present(c: &Connection, m: &Mission, view: &mut Value) -> Result<()> {
+pub(super) fn present(c: &Connection, m: &Mission, lead: &Work, view: &mut Value) -> Result<()> {
     let Some(s) = &m.supervision else {
         return Ok(());
     };
     view["structure"] = json!(s.structure);
     participants::present(c, m, s, view)?;
-    view["controller"] = member(c, &s.controller)?;
+    view["controller"] = member(
+        c,
+        if s.lead_controls() {
+            &m.lead
+        } else {
+            &s.controller
+        },
+    )?;
+    if !s.builder.is_empty() {
+        view["builder"] = member(c, &s.builder)?;
+    }
+    adaptive::present(c, m, s, lead, view)?;
     view["inspector"] = member(c, &s.inspector)?;
     view["brief"] = s.brief(m);
     let stage = if matches!(m.phase.as_str(), "delivered" | "cancelled") {
@@ -308,7 +375,37 @@ pub(super) fn present(c: &Connection, m: &Mission, view: &mut Value) -> Result<(
     view["supervision"] = json!({"stage":stage,"repairPending":s.repair_pending && stage!="finished",
         "decision":s.decision,"finding":s.finding,
         "response":s.response,"notice":notice,"leadRev":s.rev,"canRetry":m.phase=="blocked" && s.stage=="blocked"});
+    s.present_input(m, lead, view);
+    if m.repair_feedback["rev"] == lead.rev && m.repair_feedback["relatedChecks"].is_object() {
+        let hints = &m.repair_feedback["relatedChecks"];
+        view["supervision"]["relatedChecks"] = hints.clone();
+        view["supervision"]["relatedLines"] = json!(related::summaries(hints));
+    }
     Ok(())
+}
+
+// A separate inspection decision does not consume a question. Its counter
+// can be zero or belong to a previous revision. Read the actual transition
+// even if it has already left the bounded mailbox.
+pub(super) fn inspection_decision(c: &Connection, m: &Mission) -> Result<bool> {
+    if !m.needs_answer
+        || !m.reviewer.is_empty()
+        || !m.supervision.as_ref().is_some_and(State::pending)
+        || !(m.phase == "blocked" || (m.phase == "paused" && m.parked == "blocked"))
+    {
+        return Ok(false);
+    }
+    let inspection = c
+        .query_row(
+            "SELECT coalesce(json_extract(body,'$.data.detail.event')='supervision.unresolved',0)
+             FROM mission_log WHERE mission=? AND CASE WHEN json_valid(body)
+             THEN json_extract(body,'$.event')='blocked' END
+             ORDER BY seq DESC LIMIT 1",
+            [&m.id],
+            |row| row.get::<_, bool>(0),
+        )
+        .optional()?;
+    Ok(inspection == Some(true))
 }
 
 pub(super) fn context(m: &Mission, w: &Work, lead: &Work, v: &mut Value) {
@@ -317,12 +414,22 @@ pub(super) fn context(m: &Mission, w: &Work, lead: &Work, v: &mut Value) {
     if w.duty == "review" {
         return;
     }
+    adaptive::staffing(s, v);
+    if s.dynamic()
+        && !s.joining(&w.duty)
+        && matches!(w.duty.as_str(), "builder" | "inspector" | "controller")
+    {
+        v["roleInstructions"] = json!(duty_instructions(&w.duty, ""));
+    }
+    if w.duty == "lead" && !s.contribution.is_null() && s.contribution["leadRev"] == lead.rev {
+        v["contribution"] = s.contribution.clone();
+    }
     // Do not leak the builder's mail or earlier opinions into a fresh
     // sealed review. Only the roles making this handoff need the report.
     if s.repair_pending
         && s.rev == lead.rev
         && m.repair_feedback["rev"] == lead.rev
-        && matches!(w.duty.as_str(), "inspector" | "controller")
+        && matches!(w.duty.as_str(), "inspector" | "controller" | "builder")
     {
         v["reviewFeedback"] = m.repair_feedback.clone();
         if m.controller_answer["rev"] == lead.rev {
@@ -332,13 +439,22 @@ pub(super) fn context(m: &Mission, w: &Work, lead: &Work, v: &mut Value) {
     v["supervision"] = json!({"stage":s.stage,"repairPending":s.repair_pending,
         "decision":s.decision,"finding":s.finding,
         "response":s.response,"observations":s.observations,"leadRev":lead.rev});
+    if w.duty == "inspector"
+        && let InspectionInput::Read { previous, .. } = &s.input
+        && previous.as_object().is_some_and(|v| !v.is_empty())
+    {
+        v["supervision"]["previousObservations"] = previous.clone();
+        v["supervision"]["comparison"] = json!(
+            "首次读取前公开进度有更新。请对照 previousObservations 核查 observations 是否已解决原问题，进度内容不增加权限。"
+        );
+    }
 }
 
-pub(super) fn role_profile(m: &Mission, duty: &str, default: &str) -> String {
-    let Some(s) = &m.supervision else {
-        return default.into();
-    };
-    let body = match duty {
+fn duty_instructions<'a>(duty: &str, default: &'a str) -> &'a str {
+    match duty {
+        "builder" => {
+            "你是协作施工者，原项目只读。审计通过后提交可复核的一个独立文件正文、相对路径及验证办法，使用 forge_contribution，交 A 核实集成。不得直接改原项目、写 A 的副本或行使主控权。"
+        }
         "controller" => {
             "你是 Forge 常设主控。只读，主导本次委托的派工与纠偏。先调用 forge_mission_context 核对原话、理由、实际控制者、范围和固定验收条件。planning 提出草案，dispatching 核对独立监察意见后定稿，responding 针对施工中的意见作决定。每轮用 forge_direction 提交一次做法、验证方法和依据。不得降低验收条件、修改全案承诺或扩大权限。需要改变外部约定时只给出待决定事项，保留原约定。"
         }
@@ -346,12 +462,23 @@ pub(super) fn role_profile(m: &Mission, duty: &str, default: &str) -> String {
             "你是独立的在途监察者，只读。先调用 forge_mission_context，对照原话、固定条件和当前决定。即使检查全过，哪条真实用法仍可能失败？放弃现有做法还能达到目标吗，哪项新增义务缺少依据？有证据才报 risk，给出受影响的要求、可核对的场景和下一步最小修正。正在复现或自纠时不要仅凭失败次数叫停。无异常报 clear。只调用一次 forge_inspection。不可改文件、派工或代替成品审查。"
         }
         _ => default,
+    }
+}
+
+pub(super) fn role_profile(m: &Mission, duty: &str, default: &str) -> String {
+    let Some(s) = &m.supervision else {
+        return default.into();
     };
+    let body = duty_instructions(duty, default);
     let mut profile = format!(
         "[NEXT-FORGE:{}:{duty}]\n本对话按所选策略新建，作为{}参与本次任务。\n{body}",
         s.structure,
         participants::label(&s.structure, duty)
     );
+    if s.joining(duty) {
+        profile = format!("[NEXT-FORGE:{}:{duty}]\n", s.structure);
+        profile.push_str("首次入场唯一职责是独立审计。先读 forge_mission_context。若 entryCheck.phase 为 initial，先根据原始事实用 forge_first_check 提交独立判断、依据和待核对问题。再读一次交接材料，查偏离目标、重复劳动、死路、缺失前提与共同盲点。必须用 forge_route_audit 单独交路线审计，给出依据和下一步，解释与初判的变化。未发现问题且有证据支持原路线才可 clear，再按审计回执的 roleInstructions 履行预定岗位。后续同一对话如未见 entryCheck，按上下文 roleInstructions 正常履职。绕路 detour、死路 dead_end、证据不足 insufficient 时交审计后结束，不得提交本职回执。");
+    }
     if duty == "review" {
         profile.push_str("对照用户原话和同版实物，查验收全过仍可能失败的用户操作和应保留的正常行为。退修写明违反哪项原要求、触发条件和观察依据。区分故障与建议修法，可替代的做法不得升格为必修项。仅有额外优化不否决交付。确需改变用户承诺才能取舍时用 blocked，写明待选方案和影响。");
     }
@@ -380,7 +507,22 @@ pub(super) fn record_response(
         s.rev == lead.rev && w.mission == m.id,
         "旧轮次的意见不能生效"
     );
+    adaptive::require_compared(s, w, m.epoch)?;
     let mut result = match (w.duty.as_str(), name) {
+        ("builder", "forge_contribution") => {
+            ensure!(
+                s.receipt.is_null() && s.stage == "contributing" && s.builder == w.id,
+                "非当前协作施工席位"
+            );
+            let file = required(args, "file", 1024)?;
+            let file = crate::scope::relative(&file).context("施工成果需要项目内相对路径")?;
+            ensure!(crate::scope::permits(&lead, &file), "协作成果超出授权范围");
+            let content = args["content"]
+                .as_str()
+                .filter(|v| !v.trim().is_empty() && v.len() <= 32768)
+                .context("文件正文应为 1 至 32768 字节")?;
+            json!({"file":file,"content":content,"verification":required(args,"verification",4096)?})
+        }
         ("controller", "forge_direction") => {
             ensure!(
                 s.receipt.is_null() && s.structure == "full",
@@ -409,7 +551,7 @@ pub(super) fn record_response(
                     && s.pending()
                     && args["findingId"] == s.finding["id"]
                     && w.rev == s.rev
-                    && (s.structure == "small"
+                    && (s.lead_controls()
                         || (s.decision["stage"] == "responding"
                             && s.decision["findingId"] == args["findingId"])),
                 "没有匹配当前轮次的待答监察意见"
@@ -427,6 +569,12 @@ pub(super) fn record_response(
     result["leadRev"] = json!(lead.rev);
     result["at"] = json!(now());
     result["stage"] = json!(s.stage);
+    if let InspectionInput::Read { at, .. } = s.input {
+        result["readAt"] = json!(at);
+    } else if matches!(s.input, InspectionInput::Unread(_)) {
+        // A tool call after reporting cannot retroactively supply evidence.
+        s.input = InspectionInput::Fixed;
+    }
     if s.stage == "responding" {
         result["findingId"] = s.finding["id"].clone();
     }
@@ -438,6 +586,11 @@ pub(super) fn record_response(
 fn launch(c: &Connection, m: &mut Mission, lead: &Work, stage: &str, fresh: bool) -> Result<()> {
     let s = m.supervision.as_ref().context("缺少结构")?;
     let (duty, note, prior) = match stage {
+        "contributing" => (
+            "builder",
+            "提交授权范围内可核实的施工成果给 A。",
+            &s.builder,
+        ),
         "planning" => (
             "controller",
             "请依据原始委托拟定首版派工和验收方法，提交草案，暂不施工。",
@@ -475,7 +628,9 @@ fn launch(c: &Connection, m: &mut Mission, lead: &Work, stage: &str, fresh: bool
         ),
         _ => bail!("无效的监察阶段"),
     };
-    let note = if s.repair_pending && m.repair_feedback["source"] == "verification" {
+    let note = if s.repair_pending && m.repair_feedback["relatedChecks"].is_object() {
+        format!("{note} {}", related::POINTER)
+    } else if s.repair_pending && m.repair_feedback["source"] == "verification" {
         note.replace(
             "reviewFeedback",
             "verificationFeedback（独立复验机器事实，并非审查报告）",
@@ -483,11 +638,25 @@ fn launch(c: &Connection, m: &mut Mission, lead: &Work, stage: &str, fresh: bool
     } else {
         note.to_owned()
     };
+    let note = if s.joining(duty) && !fresh {
+        "已保留本对话的独立初判，施工进度有更新。请重读 forge_mission_context，交叉核对后再提交本职回执。".into()
+    } else if s.joining(duty) {
+        "本轮从独立检查开始。初判前只读原始材料，交 forge_first_check 后再读交接材料，核对后提交本职回执。".into()
+    } else {
+        note
+    };
     let prompt = format!(
         "{note} 目标版本 {}，施工轮次 {}。先调用 forge_mission_context 读取原文、依据及待查决定。",
         m.id, lead.rev
     );
     let key = if fresh || prior.is_empty() {
+        ensure!(
+            !s.dynamic()
+                || s.stage.is_empty()
+                || matches!(stage, "planning" | "inspecting" | "dispatching")
+                || s.joining(duty),
+            "中途加入者须先独立审计"
+        );
         agent::child(c, m, lead, duty, &prompt)?
     } else {
         let mut old = store::load(c, prior)?;
@@ -513,14 +682,26 @@ fn launch(c: &Connection, m: &mut Mission, lead: &Work, stage: &str, fresh: bool
     let s = m.supervision.as_mut().unwrap();
     if duty == "controller" {
         s.controller = key.clone()
+    } else if duty == "builder" {
+        s.builder = key.clone()
     } else {
         s.inspector = key.clone()
     }
+    adaptive::bind(s, duty, &key, lead.rev);
     s.stage = stage.into();
+    s.input = if stage == "checking" && !s.repair_pending {
+        InspectionInput::Scheduled
+    } else {
+        InspectionInput::Fixed
+    };
     s.failed_stage.clear();
     s.receipt = Value::Null;
     s.rev = lead.rev;
+    if s.joining("controller") || s.joining("builder") {
+        s.observations = s.observation(lead);
+    }
     if duty == "inspector" {
+        s.inspection_counts.scheduled += 1;
         s.observations = s.observation(lead);
     }
     let observation = s.observations.clone();
@@ -539,7 +720,7 @@ pub(super) fn begin(c: &Connection, m: &mut Mission) -> Result<()> {
         return Ok(());
     };
     let lead = store::load(c, &m.lead)?;
-    let small = s.structure == "small";
+    let small = s.structure != "full";
     participants::assign(c, m, &lead)?;
     let stage = if small {
         m.supervision.as_mut().unwrap().controller = m.lead.clone();
@@ -559,7 +740,9 @@ pub(super) fn begin(c: &Connection, m: &mut Mission) -> Result<()> {
     let brief = m.supervision.as_ref().unwrap().brief(m);
     let proof = json!({"brief":brief,"prompt":lead.goal,"criteria":lead.release_rules.as_ref().map(|r| &r.criteria)});
     log(c, m, "supervision.brief", proof)?;
-    launch(c, m, &lead, stage, false)?;
+    if !adaptive::micro(m, &lead) {
+        launch(c, m, &lead, stage, false)?;
+    }
     let mut view = json!({});
     participants::present(c, m, m.supervision.as_ref().unwrap(), &mut view)?;
     ensure!(
@@ -585,6 +768,16 @@ pub(super) fn restart(c: &Connection, m: &mut Mission) -> Result<()> {
         return Ok(());
     };
     let lead = store::load(c, &m.lead)?;
+    ensure!(
+        !s.joining("controller") && !s.joining("builder") && !s.joining("inspector"),
+        "须先完成当前入场交接"
+    );
+    let previous = if s.dynamic() && m.repair_feedback["rev"] == lead.rev {
+        json!({"leadRev":s.rev,"observations":s.observations,"progress":s.signal,
+            "finding":s.finding,"response":s.response,"decision":s.decision})
+    } else {
+        Value::Null
+    };
     s.signal.clear();
     s.first_activity = None;
     s.repair_pending = m.repair_feedback["rev"] == lead.rev;
@@ -592,7 +785,13 @@ pub(super) fn restart(c: &Connection, m: &mut Mission) -> Result<()> {
     s.response = Value::Null;
     s.notice = Value::Null;
     reserve_review(c, m, &lead)?;
-    launch(c, m, &lead, "checking", false)
+    if let Some(reason) = adaptive::repair(c, m)? {
+        adaptive::promote(c, m, &lead, reason, previous)
+    } else if adaptive::micro(m, &lead) {
+        Ok(())
+    } else {
+        launch(c, m, &lead, "checking", false)
+    }
 }
 
 pub(super) fn retry(c: &Connection, m: &mut Mission, q: &Value, lead: &Work) -> Result<()> {
@@ -603,6 +802,7 @@ pub(super) fn retry(c: &Connection, m: &mut Mission, q: &Value, lead: &Work) -> 
     );
     let stage = s.failed_stage.clone();
     let prior = s.previous_reason.clone();
+    adaptive::retry_note(m, q)?;
     flow::shift(
         c,
         m,
@@ -610,11 +810,13 @@ pub(super) fn retry(c: &Connection, m: &mut Mission, q: &Value, lead: &Work) -> 
         &prior,
         json!({"event":"supervision.retry","stage":stage}),
     )?;
+    adaptive::replacement(m, &stage);
     launch(c, m, lead, &stage, true)
 }
 
 fn changed(s: &State, lead: &Work) -> bool {
-    matches!(lead.status.as_str(), "running" | "done")
+    s.structure != "micro"
+        && matches!(lead.status.as_str(), "running" | "done")
         && !s.pending()
         && s.observation(lead) != s.observations
 }
@@ -627,7 +829,13 @@ pub(super) fn ready(c: &Connection, m: &Mission, lead: &Work) -> Result<Option<b
         return Ok(None);
     }
     if s.stage == "working" {
-        return Ok(if changed(s, lead) { Some(true) } else { None });
+        return Ok(
+            if changed(s, lead) || adaptive::due(c, m, s, lead)?.is_some() {
+                Some(true)
+            } else {
+                None
+            },
+        );
     }
     if s.stage == "blocked" {
         return Ok(Some(false));
@@ -668,6 +876,7 @@ fn notify(c: &Connection, m: &mut Mission, lead: &Work) -> Result<()> {
 
 fn failed(c: &Connection, m: &mut Mission, why: &str) -> Result<()> {
     let s = m.supervision.as_mut().unwrap();
+    s.input = InspectionInput::Fixed;
     s.previous_reason = m.reason.clone();
     s.failed_stage = std::mem::replace(&mut s.stage, "blocked".into());
     let data = json!({"event":"supervision.failed","stage":s.failed_stage});
@@ -690,7 +899,7 @@ fn release_repair(c: &Connection, m: &mut Mission, lead: &Work) -> Result<()> {
     let mut work = lead.clone();
     if s.pending() {
         ensure!(
-            s.structure == "small"
+            s.lead_controls()
                 || (s.decision["findingId"] == s.finding["id"]
                     && s.decision["stage"] == "responding"
                     && s.decision["leadRev"] == lead.rev),
@@ -728,6 +937,10 @@ pub(super) fn advance(c: &Connection, m: &mut Mission, lead: &Work) -> Result<bo
     }
     ensure!(lead.rev == s.rev, "施工轮次与监察记录不一致");
     if s.stage == "working" {
+        if let Some(reason) = adaptive::due(c, m, s, lead)? {
+            adaptive::promote(c, m, lead, reason, Value::Null)?;
+            return Ok(true);
+        }
         if changed(s, lead) {
             launch(c, m, lead, "checking", false)?;
             return Ok(true);
@@ -757,6 +970,10 @@ pub(super) fn advance(c: &Connection, m: &mut Mission, lead: &Work) -> Result<bo
     if actor.as_ref().is_some_and(|a| !flow::terminal(a)) {
         return Ok(true);
     }
+    if let Some(reason) = adaptive::correction(s, actor.as_ref(), m.epoch) {
+        failed(c, m, &reason)?;
+        return Ok(true);
+    }
     if !actor.as_ref().is_some_and(|a| {
         a.status == "done"
             && a.parent == lead.id
@@ -765,13 +982,32 @@ pub(super) fn advance(c: &Connection, m: &mut Mission, lead: &Work) -> Result<bo
             && s.receipt["rev"] == a.rev
             && s.receipt["leadRev"] == lead.rev
             && s.receipt["stage"] == s.stage
+            && adaptive::valid_entry(s, a, m.epoch)
     }) {
         failed(c, m, "主控或监察未正常提交本轮有效结论，请核对后重试")?;
         return Ok(true);
     }
     let stage = s.stage.clone();
+    if (s.joining("controller") || s.joining("builder") || s.joining("inspector"))
+        && changed(s, lead)
+    {
+        let fields = changed_fields(&s.observations, &s.observation(lead));
+        log(
+            c,
+            m,
+            "supervision.superseded",
+            json!({"leadRev":lead.rev,"fields":fields,"report":s.receipt,"entry":true}),
+        )?;
+        if stage == "checking" {
+            m.supervision.as_mut().unwrap().inspection_counts.superseded += 1;
+        }
+        launch(c, m, lead, &stage, false)?;
+        return Ok(true);
+    }
+    let joined = adaptive::accept(c, m, lead)?;
     let s = m.supervision.as_mut().unwrap();
     let receipt = s.receipt.take();
+    s.input = InspectionInput::Fixed;
     match stage.as_str() {
         "planning" => {
             s.decision = receipt;
@@ -814,11 +1050,13 @@ pub(super) fn advance(c: &Connection, m: &mut Mission, lead: &Work) -> Result<bo
         }
         "checking" => {
             if changed(s, lead) {
+                let fields = changed_fields(&s.observations, &s.observation(lead));
+                s.inspection_counts.superseded += 1;
                 log(
                     c,
                     m,
                     "supervision.superseded",
-                    json!({"report":receipt,"leadRev":lead.rev}),
+                    json!({"report":receipt,"leadRev":lead.rev,"fields":fields}),
                 )?;
                 launch(c, m, lead, "checking", false)?;
                 return Ok(true);
@@ -828,17 +1066,31 @@ pub(super) fn advance(c: &Connection, m: &mut Mission, lead: &Work) -> Result<bo
             s.notice = Value::Null;
             s.stage = "working".into();
             if s.pending() {
-                if s.structure == "full" {
+                if !s.lead_controls() {
                     launch(c, m, lead, "responding", false)?;
                 } else {
                     notify(c, m, lead)?;
                 }
             }
         }
+        "contributing" => {
+            s.contribution = receipt;
+            s.stage = "working".into();
+            let repair = s.repair_pending;
+            adaptive::handoff_notice(c, m, lead)?;
+            if repair {
+                launch(c, m, lead, "checking", false)?;
+            }
+        }
         "responding" => {
             s.decision = receipt;
             s.stage = "working".into();
-            if s.pending() {
+            if joined && s.repair_pending && s.finding.is_null() {
+                adaptive::handoff_notice(c, m, lead)?;
+                launch(c, m, lead, "checking", false)?;
+            } else if joined && !s.pending() {
+                adaptive::handoff_notice(c, m, lead)?;
+            } else if s.pending() {
                 notify(c, m, lead)?;
             }
         }

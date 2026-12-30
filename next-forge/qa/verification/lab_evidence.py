@@ -32,7 +32,8 @@ def seed(path):
     source = ROOT.parent
     files = [Path("next-forge") / REQUIRED]
     files.extend(Path("next-forge") / v for v in ("Cargo.lock", "Cargo.toml", "observer/Cargo.toml",
-                 "qa/io_relay.rs", "qa/verification/runner.py"))
+                 "qa/io_relay.rs", "qa/verification/runner.py", "qa/verification/desk.py",
+                 "qa/resume_study/seed/check.py"))
     files.extend(Path(v) for v in (
         "companion-rust/profiles/goal/Goal.txt", "companion-rust/profiles/native-blocks.json",
         "companion-rust/profiles/profiles.json", "companion-rust/crates/runtime/src/prompts.rs",

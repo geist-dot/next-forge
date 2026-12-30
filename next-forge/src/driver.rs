@@ -469,6 +469,7 @@ pub(crate) fn register_dispatch(w: &Work, tid: &str, binding: Value) -> Result<b
         if let Some(why) = mission::verification::gate(c, w, t, checked)? {
             return Ok((false, Some(why)));
         }
+        crate::mission::check_dispatch(c, w, t)?;
         crate::mission::bind_thread(c, t, tid)?;
         t.thread = tid.to_owned();
         record(c, t, "thread.bound", binding)?;

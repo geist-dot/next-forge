@@ -12,6 +12,7 @@ mod agent;
 mod assistance;
 #[cfg(test)]
 mod dependency_tests;
+mod early_answer;
 mod extension;
 #[cfg(test)]
 mod extension_tests;
@@ -19,18 +20,48 @@ mod flow;
 pub(crate) mod interruption;
 mod participants;
 mod peer;
+mod related;
 mod supervision;
+mod team;
+mod timing;
 pub(crate) mod verification;
 pub(crate) use agent::{tool, tools};
 pub(crate) use assistance::{start_digest, unstarted_input};
 pub(crate) use flow::tick;
 pub(crate) use participants::bind_thread;
+pub(crate) use participants::team_window_waiting;
 pub(crate) use supervision::{LeadActivity, note_activity};
+
+/// Validate the guaranteed starting roster before dispatching any work.
+pub fn team_opening(
+    initial: usize,
+    review: bool,
+    fixes: usize,
+    turns: usize,
+    peer: bool,
+) -> Result<()> {
+    team::Team::opening(initial, review, fixes, turns, peer)
+}
+
+pub(crate) fn claim_entry(c: &Connection, w: &Work) -> Result<()> {
+    if team::marked(w) {
+        return team::claim(c, w);
+    }
+    supervision::claim_entry(c, w)
+}
+pub(crate) fn check_dispatch(c: &Connection, claimed: &Work, w: &Work) -> Result<()> {
+    if team::marked(claimed) {
+        return team::dispatch(c, claimed, w);
+    }
+    supervision::check_dispatch(c, claimed, w)
+}
 
 const MAX_FIXES: u64 = 5;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct Mission {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    team: Option<team::Team>,
     #[serde(default, skip_serializing_if = "Value::is_null")]
     verification: Value,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -60,6 +91,8 @@ struct Mission {
     repair_feedback: Value,
     #[serde(default, skip_serializing_if = "Value::is_null")]
     controller_answer: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    early_answer: Option<early_answer::Record>,
     submission: Value,
     incorporated: String,
     integrating: String,
@@ -100,6 +133,15 @@ fn load(c: &Connection, key: &str) -> Result<Mission> {
     Ok(serde_json::from_str(&body)?)
 }
 fn save(c: &Connection, m: &mut Mission) -> Result<()> {
+    if let Some(t) = m.team.as_mut() {
+        t.fence(m.epoch);
+    }
+    team::Team::reconcile(c, m)?;
+    early_answer::invalidate_if_changed(c, m)?;
+    // A follow schedules inspection before committing its new decision epoch.
+    if let Some(s) = &mut m.supervision {
+        s.bind_input(&m.phase, m.epoch);
+    }
     m.serial += 1;
     c.execute("INSERT INTO missions(id,phase,body,updated) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET phase=excluded.phase,body=excluded.body,updated=excluded.updated",
         params![m.id,m.phase,serde_json::to_string(m)?,now()])?;
@@ -149,6 +191,7 @@ fn scheduling_mission(c: &Connection, key: &str) -> Result<Option<Mission>> {
 
 // Keep just the role assignments in a queue snapshot, not review reports.
 pub(crate) struct Roster {
+    team: Option<team::Queue>,
     phase: String,
     lead: String,
     reviewer: String,
@@ -159,6 +202,7 @@ pub(crate) struct Roster {
 impl Roster {
     fn from_mission(m: Mission) -> Self {
         Self {
+            team: m.team.as_ref().map(team::Queue::from_team),
             phase: m.phase,
             lead: m.lead,
             reviewer: m.reviewer,
@@ -168,14 +212,24 @@ impl Roster {
     }
 
     pub(crate) fn read(c: &Connection, key: &str) -> Result<Option<Self>> {
-        Ok(scheduling_mission(c, key)?.map(Self::from_mission))
+        let Some(m) = scheduling_mission(c, key)? else {
+            return Ok(None);
+        };
+        let mut roster = Self::from_mission(m);
+        if let Some(t) = &mut roster.team {
+            t.capacity(c, &roster.reviewer)?;
+        }
+        Ok(Some(roster))
     }
 
     pub(crate) fn active(&self, w: &Work) -> bool {
+        if let Some(t) = &self.team {
+            return t.active(w, &self.phase, &self.lead, &self.reviewer);
+        }
         if let Some(s) = &self.supervision {
             match w.duty.as_str() {
                 "lead" if !s.can_build() => return false,
-                "inspector" | "controller" => {
+                "inspector" | "controller" | "builder" => {
                     return self.phase == "working" && s.assigned(w);
                 }
                 _ => {}
@@ -296,7 +350,7 @@ fn member(c: &Connection, key: &str) -> Result<Value> {
 fn public(c: &Connection, m: &Mission) -> Result<Value> {
     let lead = store::load(c, &m.lead)?;
     let rework_blocker = if !m.needs_answer && m.phase == "blocked" {
-        flow::lead_blocker(c, m, &lead)?
+        flow::rework_gate(m, &lead).map_or_else(|| flow::lead_blocker(c, m, &lead), Ok)?
     } else {
         Value::Null
     };
@@ -318,10 +372,20 @@ fn public(c: &Connection, m: &Mission) -> Result<Value> {
         "questionStop":m.question_stop,"reworkBlocker":rework_blocker,
         "questions":m.questions,"maxQuestions":assistance::MAX_QUESTIONS,
         "history":history(c,m,100)?,"allowConsult":m.allow_consult,"needsAnswer":m.needs_answer});
+    if let Some(answer) = &m.early_answer {
+        view["earlyAnswer"] = answer.receipt();
+    }
+    if view["help"].is_object() {
+        view["help"]["canQueueAnswer"] = json!(early_answer::offered(c, m, &lead)?);
+    }
     if !m.verification.is_null() {
         view["reviewChecks"] = m.verdict.clone();
     }
-    supervision::present(c, m, &mut view)?;
+    supervision::present(c, m, &lead, &mut view)?;
+    if m.team.is_some() {
+        view["structure"] = json!("team");
+        view["team"] = team::status(c, m, &lead)?;
+    }
     verification::present(c, m, &lead, &mut view);
     Ok(view)
 }
@@ -375,7 +439,21 @@ fn create(c: &Connection, q: &Value, version: Option<&driver::goal::Version>) ->
     if !m.verification.is_null() && mode == "lab" {
         req["labSeed"] = q["labSeed"].clone();
     }
-    m.supervision = supervision::configure(&m, q, &prompt, version)?;
+    if q["structure"] == "team" {
+        let t = team::configure(&m, q, &prompt, version.context("缺少 Goal 版本")?)?;
+        req["profile"] = json!(team::lead_profile(&m));
+        m.team = Some(t);
+    } else {
+        ensure!(
+            q.get("teamTurns").is_none()
+                && q.get("windowTurns").is_none()
+                && q.get("teamDeadlineAt").is_none()
+                && q.get("teamEstimatesMs").is_none()
+                && q.get("initialDuties").is_none(),
+            "开工岗位、回合上限、整单期限与分项估时只用于 team"
+        );
+        m.supervision = supervision::configure(&m, q, &prompt, version)?;
+    }
     if let Some(version) = version {
         version.save(c)?;
     }
@@ -397,6 +475,9 @@ fn create(c: &Connection, q: &Value, version: Option<&driver::goal::Version>) ->
                "verification":m.verification}),
     )?;
     supervision::begin(c, &mut m)?;
+    if m.team.is_some() {
+        team::begin(c, &mut m, q)?;
+    }
     Ok(m)
 }
 // Authentication is scoped to this daemon's trusted local operator, or to one
@@ -431,7 +512,11 @@ fn prior(c: &Connection, op: &str, sig: &str) -> Result<Option<Value>> {
     Ok(None)
 }
 pub(crate) fn call(q: &Value) -> Result<Value> {
-    wake(execute(q)?)
+    let view = execute(q)?;
+    if q["cmd"] == "mission" && q["action"] == "timing" {
+        return Ok(view);
+    }
+    wake(view)
 }
 
 // Commit the decision independently of the host wakeup. A failed wake can
@@ -460,7 +545,9 @@ fn execute(q: &Value) -> Result<Value> {
             out.push(
                 json!({"id":m.id,"epoch":m.epoch,"phase":m.phase,"owner":m.owner,"goal":w.title,
                 "lead":w.id,"mode":w.mode,"needsAnswer":m.needs_answer,
-                "structure":m.supervision.as_ref().map(|s| &s.structure),"updated":r.get::<_,i64>(3)?}),
+                "answerQueued":early_answer::queued(&m),
+                "structure":if m.team.is_some(){Some("team")}else{m.supervision.as_ref().map(|s|s.structure.as_str())},
+                "adaptive":m.supervision.as_ref().and_then(|s|s.adaptive_summary()),"updated":r.get::<_,i64>(3)?}),
             );
         }
         return Ok(json!(out));
@@ -470,6 +557,15 @@ fn execute(q: &Value) -> Result<Value> {
         let tx = read.unchecked_transaction()?;
         let m = load(&tx, key)?;
         authorize(&m, q, action)?;
+        if action == "timing" {
+            ensure!(
+                q.as_object().is_some_and(|args| args
+                    .keys()
+                    .all(|k| matches!(k.as_str(), "cmd" | "action" | "id" | "token"))),
+                "耗时查询只接受委托编号"
+            );
+            return timing::snapshot(&tx, &m);
+        }
         if action == "check-copy" {
             return assistance::check_copy(&tx, &m);
         }
@@ -479,6 +575,7 @@ fn execute(q: &Value) -> Result<Value> {
                 view["extension"] = Value::Null;
                 if view["help"].is_object() {
                     view["help"]["canAnswer"] = json!(false);
+                    view["help"]["canQueueAnswer"] = json!(false);
                 }
             }
             if action == "pickup" {
@@ -593,12 +690,26 @@ fn execute(q: &Value) -> Result<Value> {
         }
         save(c, &mut m)?;
         let mut result = json!({"id":m.id,"lead":m.lead,"epoch":m.epoch,"phase":m.phase,"op":op});
+        if m.team.is_some() {
+            result["structure"] = json!("team");
+            result["team"] = team::status(c, &m, &store::load(c, &m.lead)?)?;
+        }
+        if action == "queue-answer" {
+            result["earlyAnswer"] = m
+                .early_answer
+                .as_ref()
+                .context("缺少提前答复回执")?
+                .receipt();
+        }
         if !m.verification.is_null() {
             result["verification"] = m.verification.clone();
             result["attempt"] = json!(m.attempt);
         }
         if let Some(s) = &m.supervision {
             result["structure"] = json!(s.structure);
+            if let Some(summary) = s.adaptive_summary() {
+                result["adaptive"] = summary;
+            }
         }
         if matches!(action, "extend" | "advise" | "answer" | "rework") {
             if action == "extend" {
@@ -613,6 +724,9 @@ fn execute(q: &Value) -> Result<Value> {
         }
         if matches!(action, "advise" | "answer") {
             result["request"] = json!(m.questions);
+            if action == "answer" && m.controller_answer["source"] == "supervision" {
+                result["source"] = json!("supervision");
+            }
         }
         c.execute(
             "INSERT INTO mission_ops VALUES(?,?,?)",

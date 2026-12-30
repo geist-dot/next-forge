@@ -241,6 +241,9 @@ fn delivery(c: &Connection, m: &Mission, w: &Work, key: &Value) -> Result<()> {
                 "phase":"delivered","op":op,"verification":m.verification,"attempt":m.attempt});
             if let Some(s) = &m.supervision {
                 expected["structure"] = json!(s.structure);
+                if let Some(summary) = s.adaptive_summary() {
+                    expected["adaptive"] = summary;
+                }
             }
             ensure!(
                 prior(c, op, text(decision, "signature"))? == Some(expected),

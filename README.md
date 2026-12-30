@@ -8,11 +8,11 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-## NEXT Forge 0.9.0-preview.6
+## NEXT Forge 0.9.0-preview.7
 
-[Preview guide](next-forge/PREVIEW.md) · [Verification summary](next-forge/preview/verification-summary.json) · [Source release](https://github.com/geist-dot/next-forge/releases/tag/v0.9.0-preview.6)
+[Light start guide (中文)](next-forge/轻量起步.md) · [Build instructions](next-forge/PREVIEW.md) · [Verification summary](next-forge/preview/verification-summary.json)
 
-On Windows x64, trusted Forge projects can opt into an offline test for every sealed revision. The reviewer receives evidence for that revision. A failed assertion goes through inspection and repair before a fresh check. External owners retain final approval. The CI badge above covers the default branch. The preview results below come from local managed runs.
+For a bounded task with uncertain effort, run `forge mission light` on Windows x64. One worker starts and a fresh reviewer checks the result. If the first worker reaches ten active minutes before sealing, Forge schedules an independent audit within the authorized budget. Any correction comes before a new assignment. For larger jobs use `mission new --structure team`. This branch is a source preview. The CI badge covers the default branch.
 
 This repository publishes the next-generation native Rust research source code and empirical benchmarks behind [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion), focused on **live execution monitoring, an in-flight Review Advisor for real-time drift interception, and a low-latency partitioned storage engine**.
 
@@ -31,7 +31,7 @@ To ensure platform observation and state persistence never bottleneck parallel e
 
 | Directory | Version | Core Responsibility | Key Empirical Results |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.9.0-preview.6` | [Delegation, inspection, independent verification and review](next-forge/PREVIEW.md) | 301 passed, one GPU test skipped. Both the first-pass and repair scenarios reached delivery with zero requests for help. |
+| [next-forge/](next-forge/README.md) | `0.9.0-preview.7` | [Light start and adaptive staffing](next-forge/PREVIEW.md) | 465 local tests passed. One GPU test skipped. The installed shortcut was checked without model calls. |
 | [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **Zero-dependency core crate + partitioned immutable-page storage (`NEXTDB03`)** to stop historical project bloat from slowing down concurrent observation | At **100x background project scale** (5,616 artifacts, 145,696 dependencies): logical state reads cut by **99.40%** (56.4 MB → 340 KB); single-turn prepare P50 dropped **997.9 ms → 8.6 ms** (-99.14%); 4-way concurrent batch P50 dropped **5,007.8 ms → 87.8 ms** (-98.25%). |
 
 ---

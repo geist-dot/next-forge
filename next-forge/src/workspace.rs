@@ -22,7 +22,7 @@ pub fn source(p: &str) -> Result<String> {
     ensure!(s.as_bytes().get(1) == Some(&b':'), "只支持本机磁盘目录");
     Ok(s.to_string())
 }
-fn safe_file(p: &Path) -> Result<fs::Metadata> {
+pub(crate) fn safe_file(p: &Path) -> Result<fs::Metadata> {
     let m = p.symlink_metadata()?;
     ensure!(
         m.file_attributes() & 0x400 == 0,
@@ -112,7 +112,43 @@ fn scan(path: &Path, to: Option<&Path>) -> Result<Snapshot> {
 pub fn prepare(w: &Work) -> Result<()> {
     let target = Path::new(&w.path);
     fs::create_dir_all(w.dir())?;
-    if matches!(w.duty.as_str(), "consult" | "inspector" | "controller") && w.mode == "lab" {
+    if w.duty == "builder"
+        && w.mode == "read"
+        && w.profile.starts_with("[NEXT-FORGE:team:")
+        && target == w.dir().join(format!("snapshot-{}", w.rev))
+    {
+        let db = store::db()?;
+        let lead = store::load(&db, &w.parent)?;
+        ensure!(
+            lead.mission == w.mission
+                && lead.duty == "lead"
+                && lead.mode == "copy"
+                && Path::new(&lead.path) == lead.dir().join("project"),
+            "当前施工副本不可用"
+        );
+        // New directory per turn. Re-check the original auditor's *new* view,
+        // never reuse the source tree or the pre-correction view.
+        let files = scan(Path::new(&lead.path), Some(target))?;
+        let d = digest(&files);
+        ensure!(scan(target, None)? == files, "审计快照不完整");
+        store::record(
+            &db,
+            w,
+            "team.snapshot",
+            json!({"digest":d,"leadRev":lead.rev,
+            "instance":w.instance,"files":files.len()}),
+        )?;
+        if w.rev > 1 {
+            mission::verification::prepare_entry(&db, w, &lead, &d, &files)?;
+            ensure!(scan(target, None)? == files, "复查期间审计快照发生变化");
+        }
+        return Ok(());
+    }
+    if matches!(
+        w.duty.as_str(),
+        "consult" | "inspector" | "controller" | "builder"
+    ) && w.mode == "lab"
+    {
         fs::create_dir_all(target)?;
         fs::write(target.join("BRIEF.md"), "目标：从桌面随时演示精彩对局。\n")?;
         return Ok(());

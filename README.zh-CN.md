@@ -8,11 +8,11 @@
 
 [English](README.md) | **简体中文**
 
-## NEXT Forge 0.9.0-preview.6
+## NEXT Forge 0.9.0-preview.7
 
-[预览指南](next-forge/PREVIEW.md) · [验收摘要](next-forge/preview/verification-summary.json) · [源码预发布](https://github.com/geist-dot/next-forge/releases/tag/v0.9.0-preview.6)
+[轻量起步](next-forge/轻量起步.md) · [重建指南](next-forge/PREVIEW.md) · [验收摘要](next-forge/preview/verification-summary.json)
 
-可信的 Windows x64 Forge 工程可以在创建委托时选定独立复验。每个版本封存后单独验证，审查者直接收到对应凭据。明确的测试失败经监察、退修和新版复验后再送审。外部主控保留最终批准权。页首 CI 徽章对应默认分支，本版结果来自本机受管验收。
+工作范围清楚、工作量不确定时，选择「轻量起步 · 1 人」或运行 `forge mission light`。先由一个对话施工，交付另做独立终审。有效施工满 10 分钟仍未封存时，平台按授权安排新人先审计、纠偏，再根据余量分工。已知需要多人时选择「动态组队」。仅发布 Windows x64 预览源码。页首 CI 徽章对应默认分支。
 
 本仓库公开 [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion) 背后的下一代原生 Rust 实验源码与一手实证数据，面向对**实时施工监听、在途审查顾问并发纠偏、以及低延迟多路存储底座**感兴趣的开发者。
 
@@ -30,7 +30,7 @@
 
 | 目录 | 版本 | 核心职责 | 关键实证结果 |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.9.0-preview.6` | [委托、监察、独立复验与成品审查](next-forge/PREVIEW.md) | 301 项通过，1 项 GPU 测试跳过。首次通过与失败退修两条流程均零求助交付。 |
+| [next-forge/](next-forge/README.md) | `0.9.0-preview.7` | [轻量起步与动态组队](next-forge/PREVIEW.md) | 本地受管回归 465 项通过，1 项 GPU 测试跳过。安装入口验证未发起模型请求。 |
 | [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **零第三方依赖核心库 + 分区不可变页存储引擎（`NEXTDB03`）**，切断历史工程膨胀对多路并发监视的拖累 | 100 倍背景工程（5,616 份成果）下逻辑状态读取减少 **99.40%**（56.4 MB → 340 KB）；单路准备 P50 从 997.9 ms 降至 **8.6 ms**；四路并发整批 P50 从 5,007.8 ms 降至 **87.8 ms** |
 
 ---

@@ -1,8 +1,8 @@
-# NEXT Forge 0.9.0-preview.6
+# NEXT Forge 0.9.0-preview.7
 
-[预览版重建与验收](PREVIEW.md) · [自主工作使用说明](自主工作使用说明.md) · [验收摘要](preview/verification-summary.json)
+[轻量起步](轻量起步.md) · [重建与验收](PREVIEW.md) · [自主工作使用说明](自主工作使用说明.md)
 
-本版新增两种角色结构、原版 Goal 保底、施工中与退修前的监察、封存后的受管独立复验。请保留同级的 companion-rust 和 next-native-isolated 文件夹。下文为历次技术记录，当前测试入口以预览指南为准。
+范围明确、体量难估时用 `forge mission light`。先独立施工，平台负责到点审计。需要多人起步或自定义回合时用 `forge mission new --structure team`。保留同级 companion-rust 和 next-native-isolated 目录。以下是历史记录，当前安装与受管验证以预览指南为准。
 
 ## 0.8.0 历史说明
 

@@ -32,8 +32,48 @@ pub(crate) fn tools(w: &Work, t: &mut Vec<Value>) {
         json!({}),
         &[],
     ));
+    let team = w.profile.starts_with("[NEXT-FORGE:team:");
+    let member = team && w.duty == "builder";
+    if member {
+        // All team members get the same catalog. The transactional handler
+        // authorizes a single duty after reading its current assignment.
+        t.push(schema("forge_first_check","First independent assessment for entryCheck.phase initial. Re-read the context before the route audit.",
+            json!({"status":{"type":"string","enum":["clear","risk"]},"evidence":{"type":"string"},"check":{"type":"string"}}),
+            &["status","evidence","check"]));
+        let mut audit = schema(
+            "forge_route_audit",
+            "After comparing the independent assessment to the handoff, submit the audit and end this turn. No role is assigned by this action.",
+            json!({"outcome":{"type":"string","enum":["clear","local","route","power","insufficient"]},
+               "evidence":{"type":"string"},"action":{"type":"string"},"need":{"type":"string","enum":["build","inspect","coordinate","merge","wait"]}}),
+            &["outcome", "evidence", "action", "need"],
+        );
+        if w.profile.contains("[team-load-v2]") {
+            audit["inputSchema"]["properties"]["remaining"] = json!({
+                "type":"object","description":"Optional evidence after comparison only. Independent deliverable path, verification, uncovered checks. Omit time estimates unless evidenced.",
+                "properties":{"file":{"type":"string"},"verification":{"type":"string"},
+                    "checks":{"type":"integer","minimum":0},"covered":{"type":"integer","minimum":0},
+                    "soloMs":{"type":"integer","minimum":1},"splitMs":{"type":"integer","minimum":1}},
+                "required":["verification","checks","covered"],"additionalProperties":false
+            });
+        }
+        t.push(audit);
+    } else if matches!(w.duty.as_str(), "inspector" | "controller" | "builder")
+        && w.profile.contains("forge_first_check")
+    {
+        t.push(schema("forge_route_audit","After the independent check and second read, audit the route before starting your assigned duty. Only clear allows joining. Otherwise record the problem, evidence and remedy and end the turn.",
+            json!({"outcome":{"type":"string","enum":["clear","detour","dead_end","insufficient"]},"evidence":{"type":"string"},"action":{"type":"string"}}),
+            &["outcome","evidence","action"]));
+        t.push(schema("forge_first_check","Only on entryCheck.phase initial. Record the independent assessment and evidence before reading the handoff. Read forge_mission_context again for comparison.",
+            json!({"status":{"type":"string","enum":["clear","risk"]},"evidence":{"type":"string"},"check":{"type":"string"}}),
+            &["status","evidence","check"]));
+    }
     if w.duty == "lead" {
-        if w.profile.starts_with("[NEXT-FORGE:") {
+        if team {
+            t.push(schema("forge_team_request","Record a factual lead for Forge. In team policy v2 this cannot hire, veto, defer or assign anyone. No staffing request is required.",
+                json!({"reason":{"type":"string"},"evidence":{"type":"string"}}),&["reason","evidence"]));
+            t.push(schema("forge_team_accept","Only if team.mustAccept is true. After reviewing the proposed transfer, record the basis and first action, then re-read the effective assignments.",
+                json!({"reason":{"type":"string"},"nextAction":{"type":"string"}}),&["reason","nextAction"]));
+        } else if w.profile.starts_with("[NEXT-FORGE:") {
             t.push(schema("forge_response","Record the disposition of the current in-flight inspection. Use finding.id from forge_mission_context, explain your decision and the intended next action.",
                 json!({"findingId":{"type":"string"},"decision":{"type":"string"},"nextAction":{"type":"string"}}),
                 &["findingId","decision","nextAction"]));
@@ -44,7 +84,7 @@ pub(crate) fn tools(w: &Work, t: &mut Vec<Value>) {
             json!({"text":{"type":"string"},"needsAnswer":{"type":"boolean"}}),
             &["text", "needsAnswer"],
         ));
-        if w.profile.contains("forge_delegate") {
+        if !team && w.profile.contains("forge_delegate") {
             t.push(schema(
                 "forge_delegate",
                 "Launch one read-only investigation of the original project. Do not wait.",
@@ -52,11 +92,16 @@ pub(crate) fn tools(w: &Work, t: &mut Vec<Value>) {
                 &["task"],
             ));
         }
-    } else if w.duty == "controller" {
+    } else if w.duty == "builder" {
+        t.push(schema("forge_contribution","Submit one complete, scoped file body for the lead to verify and integrate. File must be a relative path in the authorized scope.",
+            json!({"file":{"type":"string"},"content":{"type":"string"},"verification":{"type":"string"}}),&["file","content","verification"]));
+    }
+    if member || w.duty == "controller" {
         t.push(schema("forge_direction","Submit one draft or final work direction for this stage. Preserve the original goal, constraints and criteria.",
             json!({"plan":{"type":"string"},"verification":{"type":"string"},"reason":{"type":"string"}}),
             &["plan","verification","reason"]));
-    } else if w.duty == "inspector" {
+    }
+    if member || w.duty == "inspector" {
         t.push(schema("forge_inspection","Report an independent assessment of the current decision. Include the evidence and a practical correction for any risk.",
             json!({"status":{"type":"string","enum":["clear","risk"]},"evidence":{"type":"string"},"advice":{"type":"string"}}),
             &["status","evidence","advice"]));
@@ -82,12 +127,45 @@ pub(super) fn child(
     } else {
         "你只负责对原始工程进行只读核查，不能修改、授权或转派。简明交回结论、文件位置及限制。"
     };
+    // Builder is a read-only transport for every non-A team member. The
+    // immutable profile and first prompt must not imply a particular post.
+    let (profile, prompt, goal) = if let Some(t) = &m.team {
+        match duty {
+            "review" => (
+                format!(
+                    "[NEXT-FORGE:team:review]\n{profile}{}",
+                    if m.verification["id"] == "desk-check-v1" {
+                        "本次检查由平台在与封存摘要一致的隔离副本完成。读取 forge_mission_context 中 verification 的复验回执、退出码、清理与验证结果，对照当前源码和原始目标独立复核。当前目录只读，禁止在这里重复运行 check.py。"
+                    } else {
+                        ""
+                    }
+                ),
+                prompt,
+                Some(t.goal.as_str()),
+            ),
+            "builder" => (
+                format!(
+                    "[NEXT-FORGE:team:builder]\n{}你是动态团队的只读成员。每轮先读 forge_mission_context。只按当前返回的步骤工作，旧轮岗位和意见不增加权限。入场轮独立提交首查，重读交接并提交审计后结束本轮，等待另行安排。普通履职轮用当前岗位对应的工具交回一份成果，不得改动原项目、签发批准或转派。",
+                    if t.v2 { "[team-load-v2]\n" } else { "" }
+                ),
+                "请先调用 forge_mission_context 读取本轮材料及允许的操作。",
+                Some(t.goal.as_str()),
+            ),
+            _ => bail!("动态团队不允许额外对话类型"),
+        }
+    } else {
+        (
+            supervision::role_profile(m, duty, profile),
+            prompt,
+            m.supervision.as_ref().map(|s| s.goal.as_str()),
+        )
+    };
     let req = json!({"cmd":"new","op":id(),"parent":lead.id,"project":lead.project,
         "model":lead.model,"confirm":true,"mode":if lab{"lab"}else{"read"},
-        "profile":supervision::role_profile(m,duty,profile),"prompt":prompt,"timeLimitMs":lead.schedule.time_limit_ms,
-        "priority":if matches!(duty,"controller"|"inspector"){1}else{0},
+        "profile":profile,"prompt":prompt,"timeLimitMs":lead.schedule.time_limit_ms,
+        "priority":if duty=="builder" && m.team.as_ref().is_some_and(|t|t.v2 && t.obligation["stage"]=="pending"){2}
+            else if matches!(duty,"controller"|"inspector"|"builder"){1}else{0},
         "memoryMiB":lead.schedule.memory_mib,"guard":lead.guard});
-    let goal = m.supervision.as_ref().map(|s| s.goal.as_str());
     let r = store::new_member(c, &req, &m.id, duty, goal)?;
     let mut work = store::load(c, text(&r, "id"))?;
     if duty == "review" {
@@ -137,30 +215,78 @@ pub(crate) fn tool(w: &Work, name: &str, call: &str, args: &Value) -> Result<Val
         let current = store::load(c, &w.id)?;
         ensure!(
             current.status == "running"
+                && current.mission == w.mission
+                && current.duty == w.duty
+                && current.parent == w.parent
                 && current.turn == w.turn
                 && current.rev == w.rev
                 && current.instance == w.instance
                 && active(c, &current)?,
             "当前实例已停止或不再获授权"
         );
+        let mut m = load(c, &w.mission)?;
+        if m.team.is_some() {
+            ensure!(
+                current.thread == w.thread
+                    && !w.thread.is_empty()
+                    && !w.turn.is_empty()
+                    && !w.instance.is_empty(),
+                "团队对话或回合已变更"
+            );
+            if current.duty != "lead" {
+                team::check_claim(&m, &current)?;
+            }
+        }
         if name != "forge_mission_context"
             && let Some(v) = prior(c, &op, &signature)?
         {
             return Ok(v);
         }
-        let mut m = load(c, &w.mission)?;
         let lead = store::load(c, &m.lead)?;
         verification::check_tool(c, &m, &lead, &current, name)?;
         let result = match (w.duty.as_str(), name) {
-            ("controller" | "inspector", "forge_mission_context") => {
+            ("builder", _) if m.team.is_some() => {
+                team::tools::tool(c, &mut m, &current, &lead, name, args)?
+            }
+            ("lead", "forge_team_request") if m.team.is_some() => {
+                ensure!(
+                    args.as_object().is_some_and(|o| o.len() == 2),
+                    "仅填写超支或异常原因和证据，不能预设岗位"
+                );
+                required(args, "reason", 2048)?;
+                required(args, "evidence", 4096)?;
+                team::request(c, &mut m, &lead, args)?
+            }
+            ("lead", "forge_team_accept") if m.team.is_some() => {
+                ensure!(
+                    args.as_object().is_some_and(|o| o.len() == 2),
+                    "只填写接权依据和下一步"
+                );
+                required(args, "reason", 4096)?;
+                required(args, "nextAction", 4096)?;
+                team::ack(c, &mut m, &lead, args)?
+            }
+            ("controller" | "inspector" | "builder", "forge_mission_context") => {
                 let mut v = json!({"missionContext":true,"mission":m.id,"owner":m.owner,"goal":lead.goal,
                     "criteria":lead.release_rules.as_ref().context("验收条件缺失")?.criteria,
                     "changeScope":lead.change_scope,"expectedPeer":m.peer,"epoch":m.epoch});
-                supervision::context(&m, w, &lead, &mut v);
-                verification::feedback(c, &m, w, &mut v)?;
+                if !supervision::entry_context(c, &mut m, &current, &lead, &mut v)? {
+                    if current.duty == "inspector" {
+                        supervision::first_read(c, &mut m, &current, &lead)?;
+                    }
+                    supervision::context(&m, w, &lead, &mut v);
+                    verification::feedback(c, &m, w, &mut v)?;
+                }
                 v
             }
-            ("controller", "forge_direction")
+            ("controller" | "inspector" | "builder", "forge_first_check") => {
+                supervision::first_check(c, &mut m, &current, &lead, args)?
+            }
+            ("controller" | "inspector" | "builder", "forge_route_audit") => {
+                supervision::route_audit(c, &mut m, &current, &lead, args)?
+            }
+            ("builder", "forge_contribution")
+            | ("controller", "forge_direction")
             | ("inspector", "forge_inspection")
             | ("lead", "forge_response") => supervision::record_response(c, &mut m, w, name, args)?,
             ("lead" | "review", "forge_mission_context") => {
@@ -213,9 +339,29 @@ pub(crate) fn tool(w: &Work, name: &str, call: &str, args: &Value) -> Result<Val
                     context["pendingQuestion"] = assistance::pending(c, &m, &lead)?;
                     context["questionStop"] = m.question_stop.clone();
                 }
+                if w.duty == "lead" {
+                    supervision::read_handoff(c, &mut m, &current)?;
+                    if m.team.is_some() {
+                        team::tools::lead_context(c, &mut m, &lead, &mut context)?;
+                    }
+                }
                 supervision::context(&m, w, &lead, &mut context);
                 if w.duty == "review" {
                     verification::review_context(c, &m, &lead, &current, &mut context)?;
+                    if let Some(t) = m.team.as_ref().filter(|t| t.v2) {
+                        context["originalRequest"] = json!(t.original);
+                        context["userReason"] = json!(t.reason);
+                        context["sealed"] = json!({"digest":lead.digest,"seq":lead.candidate_seq});
+                        store::record(
+                            c,
+                            &current,
+                            "team.review_read",
+                            json!({
+                                "digest":lead.digest,"candidate":lead.candidate_seq,"thread":current.thread,
+                                "turn":current.turn,"instance":current.instance,"epoch":m.epoch
+                            }),
+                        )?;
+                    }
                 } else {
                     verification::feedback(c, &m, w, &mut context)?;
                 }
@@ -275,6 +421,27 @@ pub(crate) fn tool(w: &Work, name: &str, call: &str, args: &Value) -> Result<Val
                     "复核已提交或原版本已失效"
                 );
                 validate_checks(&lead, &args["checks"])?;
+                if m.team.as_ref().is_some_and(|t| t.v2) {
+                    let read: bool = c.query_row(
+                        "SELECT EXISTS(SELECT 1 FROM events WHERE work=? AND rev=?
+                        AND kind='team.review_read' AND json_extract(body,'$.digest')=?
+                        AND json_extract(body,'$.candidate')=? AND json_extract(body,'$.thread')=?
+                        AND json_extract(body,'$.turn')=? AND json_extract(body,'$.instance')=?
+                        AND json_extract(body,'$.epoch')=?)",
+                        params![
+                            current.id,
+                            current.rev,
+                            lead.digest,
+                            lead.candidate_seq,
+                            current.thread,
+                            current.turn,
+                            current.instance,
+                            m.epoch
+                        ],
+                        |r| r.get(0),
+                    )?;
+                    ensure!(read, "请先独立读取本轮封存依据");
+                }
                 m.verdict = args["checks"].clone();
                 let mut report = json!({"work":w.id,"seq":lead.candidate_seq,
                     "checks":m.verdict,"attempt":m.attempt});

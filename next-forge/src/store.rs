@@ -69,7 +69,7 @@ impl Work {
         self.mode != "read"
             && !matches!(
                 self.duty.as_str(),
-                "review" | "consult" | "controller" | "inspector"
+                "review" | "consult" | "controller" | "inspector" | "builder"
             )
     }
     pub fn brief(&self) -> Value {

@@ -1,10 +1,10 @@
-# NEXT Forge 0.9.0-preview.6
+# NEXT Forge 0.9.0-preview.7
 
-[简体中文操作说明](自主工作使用说明.md) · [Test summary](preview/verification-summary.json) · [Core build notes](README.md#重建和验证)
+[轻量起步](轻量起步.md) · [简体中文操作说明](自主工作使用说明.md) · [Test summary](preview/verification-summary.json) · [Core build notes](README.md#重建和验证)
 
 **Windows x64 source preview.** This repository includes the Forge application, the observer, the patch for the pinned upstream Codex build, the shared prompt inputs and the managed verification tools. Build the engine separately. No prebuilt engine, user account, local tool registry or conversation data is needed to run the Rust tests.
 
-For a trusted Forge source project, specify `--verification forge-offline-v1 --confirm` when creating a reviewed copy mission. Each sealed revision gets its own test run. The reviewer gets the corresponding evidence. A failing order test in the demonstration goes through inspection and repair before the second revision is checked. A successful test leaves external approval with the designated owner.
+Run `forge mission light` for a guided copy task. The shortcut keeps independent review, a ten-turn cap, and up to two corrections. A turn can contain many model requests. The three-minute observation is free of model calls. The ten-minute threshold uses active work, excluding queueing and reconnect waits. A new member must audit before being assigned a regular job. The scheduler uses the authorized budget and can pause for the owner when it cannot assign an independent auditor.
 
 ## Windows 快速验证
 
@@ -27,7 +27,7 @@ python -B .\next-native-isolated\qa\run_tests.py recover
 ~~~powershell
 cargo build --locked --release --manifest-path .\next-forge\Cargo.toml --bin forge --bin next-forge
 $bin = (Resolve-Path .\next-forge\dist).Path
-Copy-Item -LiteralPath '.\next-forge\target\release\forge.exe','.\next-forge\target\release\next-forge.exe','.\next-forge\preview\forge-structure-preview.flag' -Destination $bin
+Copy-Item -LiteralPath '.\next-forge\target\release\forge.exe','.\next-forge\target\release\next-forge.exe','.\next-forge\preview\forge-light-preview.flag' -Destination $bin
 Copy-Item -LiteralPath '.\next-forge\preview\engine\MODIFICATIONS.md' -Destination "$bin\engine"
 New-Item -ItemType Directory -Path "$bin\verification" -Force | Out-Null
 Copy-Item -LiteralPath '.\next-forge\qa\verification\install.py' -Destination "$bin\verification"
@@ -38,23 +38,17 @@ $env:PROMPT_HELPER_DATA_ROOT = (Resolve-Path .\companion-rust\profiles).Path
 
 若设置了 `CARGO_TARGET_DIR`，请从对应 release 目录复制程序。提示词库目录也可以指向本机 PromptHelper 的 data 目录。原版 Goal 作为内置后备保留。
 
-## 验收与边界
+## 轻量起步与验收
 
-准备好同版双程序和配套内核后，从仓库根目录运行以下受管演练。复验专项的 `NEXT_QA_RESULTS` 可选用有写权限的短路径。保留主机原始记录和凭据。
+配套核心和两个程序准备好后，在安装目录运行 `.\forge.exe mission light`，也可在工作台的项目副本表单中选「自主委托 → 轻量起步 · 1 人」。使用新目录并保留 `forge-light-preview.flag`，默认数据位置是 `%LOCALAPPDATA%\NextForge-Light-preview7`。显式设置的 `NEXT_FORGE_HOME` 优先，切换前核对，避免与旧版共用。
+
+只核对安装入口时，从仓库根目录运行下面的受管检查。该命令使用隔离目录，创建暂缓委托，不启动模型。保留构建指引中的 `next-forge/dist/engine`。
 
 ~~~powershell
-$bin = (Resolve-Path .\next-forge\dist).Path
-python -B .\next-forge\qa\structure_lab.py $bin
-python -B .\next-forge\qa\structure_lab.py $bin --silent-first
-python -B .\next-forge\qa\verification_lab.py $bin
+python -B .\next-forge\qa\light_entry.py $bin
 python -B .\next-native-isolated\qa\run_tests.py recover
 ~~~
 
-| 场景 | 实际结果 |
-| --- | --- |
-| 发布副本受管 Rust 测试 | 301 项通过，0 失败，保留 1 项需显示适配器的忽略测试 |
-| 完整任务、外部主控 | 施工 1 轮，零求助，逐项批准后仅交付一次 |
-| 小任务、自动退修 | 订单金额 4 与 7 被错误算成 2，首次断言失败。监察后退修 1 次，新版算出 11，施工共 2 轮，零求助 |
-| 未启用复验 | 正常开工与直接改文件两种路线均覆盖 small 和 full |
+本机受管回归通过 465 项，跳过 1 项需显示适配器的测试。安装入口验证了取消、拒绝缺少授权的请求、读取独立数据目录及新委托参数，实际使用 0 个模型回合。工作台以表单和请求构造测试覆盖，未进行真实桌面点击验收。
 
-上述两条独立复验流程来自本地 Windows 验收。模型回复由离线脚本提供，文件编辑、封存、测试、审查工具和批准流程实际运行。未通过真实外部主控会话或图形界面手动验收。实际在线任务的平均耗时、成本与纠偏率仍需更多数据。
+[实测与限制](轻量起步.md)来自此前同一调度机制的真实模型试验，包含未交付记录。快捷入口选取了新的预算组合，未重跑付费试验。大题只观察到一次从单人开工到审计、纠偏、重排和正式交付的完整路径。常规项目不会自动运行合成试验脚本。保留用户原始工作区、模型记录和凭据在发布包之外。

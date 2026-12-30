@@ -404,7 +404,7 @@ const PARENTS: &str = "SELECT id,status,body,
     WHEN NOT json_valid(body) THEN 0
     WHEN json_extract(body,'$.duty')='lead' THEN 0
     WHEN json_extract(body,'$.mission')<>''
-      AND coalesce(json_extract(body,'$.duty'),'') NOT IN ('review','consult','controller','inspector') THEN 1
+      AND coalesce(json_extract(body,'$.duty'),'') NOT IN ('review','consult','controller','inspector','builder') THEN 1
     ELSE EXISTS(
         SELECT 1 FROM missions m WHERE json_valid(m.body)
           AND CAST(json_extract(m.body,'$.lead') AS TEXT)=works.id

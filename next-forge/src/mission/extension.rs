@@ -123,7 +123,20 @@ fn validate_stop(c: &Connection, m: &Mission, w: &Work, kind: Stop) -> Result<()
 
 pub(super) fn offer(c: &Connection, m: &Mission, w: &Work) -> Value {
     match eligible(c, m, w) {
-        Ok(n) => json!({"maxAdd":n,"seq":w.candidate_seq,"reviewer":m.reviewer}),
+        Ok(mut n) => {
+            let mut offer = json!({"seq":w.candidate_seq,"reviewer":m.reviewer});
+            if let Some(t) = &m.team {
+                while n > 0 {
+                    let Err(reason) = t.ensure_extension(m, n) else {
+                        break;
+                    };
+                    offer["reason"] = json!(format!("追加 {n} 次时，{reason}"));
+                    n -= 1;
+                }
+            }
+            offer["maxAdd"] = json!(n);
+            offer
+        }
         Err(_) => Value::Null,
     }
 }
@@ -167,11 +180,14 @@ fn validate(c: &Connection, m: &Mission, w: &Work, q: &Value) -> Result<Decision
     ensure!(q["confirm"] == true, "请明确确认追加并立即返工一次");
     let max = eligible(c, m, w)?;
     ensure!(max > 0, "已达返工总上限 {MAX_FIXES} 次");
-    q["add"]
+    let add = q["add"]
         .as_u64()
         .filter(|n| (1..=max).contains(n))
-        .map(Decision::Extend)
-        .with_context(|| format!("追加次数必须是 1 至 {max} 的整数"))
+        .with_context(|| format!("追加次数必须是 1 至 {max} 的整数"))?;
+    if let Some(t) = &m.team {
+        t.ensure_extension(m, add)?;
+    }
+    Ok(Decision::Extend(add))
 }
 
 pub(super) fn prepare(c: &Connection, m: &Mission, q: &Value) -> Result<Value> {

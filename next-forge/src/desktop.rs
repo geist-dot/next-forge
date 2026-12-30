@@ -494,17 +494,28 @@ impl App {
     fn load_profiles(&mut self, refresh: bool) {
         // Keep the chosen revision on refresh. A changed or removed entry
         // must be explicitly reselected, never replaced by a manual draft.
-        let result = if refresh { profiles::refresh() } else { profiles::list() };
+        let result = if refresh {
+            profiles::refresh()
+        } else {
+            profiles::list()
+        };
         match result {
             Ok(entries) => {
                 self.profiles = entries;
                 self.profile_error = None;
                 if refresh {
-                    self.notice = format!("方案库已刷新，{} 个普通方案。已创建的工作沿用原版。", self.profiles.len());
+                    self.notice = format!(
+                        "方案库已刷新，{} 个普通方案。已创建的工作沿用原版。",
+                        self.profiles.len()
+                    );
                 }
             }
             Err(e) => {
-                let state = if self.profiles.is_empty() { "方案库不可用" } else { "更新失败，保留上次加载的方案" };
+                let state = if self.profiles.is_empty() {
+                    "方案库不可用"
+                } else {
+                    "更新失败，保留上次加载的方案"
+                };
                 self.profile_error = Some(format!("{state} · {e:#}"));
             }
         }
@@ -867,7 +878,7 @@ impl App {
                 !self.has_profile() && !self.ops.archive,
                 "自主委托使用受管指令。请取消所选方案、清空开发者指令并关闭原始命令归档，或启动普通工作。"
             );
-            self.ops.structure.configure(&mut q);
+            self.ops.structure.configure(&mut q)?;
         }
         if matches!(m, "accept" | "combine") && self.ops.strict {
             let proof = &self.ops.proof;
@@ -987,7 +998,7 @@ impl App {
                         "内置演练仅适用于默认设置。已指定限制时，请用下方普通演练。"
                     );
                     let mut request = json!({"cmd":"mission_new","mode":"lab"});
-                    self.ops.structure.configure(&mut request);
+                    self.ops.structure.configure(&mut request)?;
                     let res = self.operator_call(request)?;
                     self.ops.reset();
                     self.select(field(&res, "lead").to_owned())?;
@@ -1494,7 +1505,10 @@ impl App {
                             "prompt":if self.mode=="lab"&&prompt.trim().is_empty(){"从桌面随时演示精彩对局"}else{&prompt}});
                         if m == "new" {
                             if let Some(entry) = &self.picked_profile {
-                                anyhow::ensure!(self.profiles.contains(entry), "所选方案已变更或不可用，请刷新后重新选择。");
+                                anyhow::ensure!(
+                                    self.profiles.contains(entry),
+                                    "所选方案已变更或不可用，请刷新后重新选择。"
+                                );
                                 request["profileId"] = json!(entry.id);
                                 request["profileDigest"] = json!(entry.digest);
                             } else {
@@ -1715,7 +1729,9 @@ impl App {
             .width(Fill)
             .padding(8),
             secondary("刷新方案库", Msg::RefreshProfiles)
-        ].spacing(8).align_y(Center);
+        ]
+        .spacing(8)
+        .align_y(Center);
         if self.picked_profile.is_some() {
             choices = choices.push(secondary("改为手填", Msg::PickProfile(None)));
         }
@@ -1727,9 +1743,13 @@ impl App {
         }
         if let Some(entry) = &self.picked_profile {
             form = form.push(if self.profiles.contains(entry) {
-                label("只使用所选方案，不附加手填内容。自主委托使用独立的受管指令。",13,MUTED)
+                label(
+                    "只使用所选方案，不附加手填内容。自主委托使用独立的受管指令。",
+                    13,
+                    MUTED,
+                )
             } else {
-                label("所选方案已变更或不可用，请重新选择。",13,RED)
+                label("所选方案已变更或不可用，请重新选择。", 13, RED)
             });
         } else {
             form = form.push(
@@ -2429,6 +2449,11 @@ impl App {
                         } else if self.can_answer_lead() && !self.ops.waiting {
                             controls = controls
                                 .push(action("答复并继续", self.mission_button(w, "answer")));
+                        } else if self.can_queue_answer() && !self.ops.waiting {
+                            controls = controls.push(action(
+                                "提前答复，检查通过后继续",
+                                self.mission_button(w, "queue-answer"),
+                            ));
                         }
                     } else if matches!(state, "blocked" | "ready")
                         && self.mission["supervision"]["stage"] != "blocked"

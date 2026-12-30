@@ -29,6 +29,7 @@ fn rejected(structure: &str, budget: u64, outcome: &str) -> Result<(String, Work
 fn pending(mid: &str, checks: &Value) -> Result<(Work, Value)> {
     let view = status(mid)?;
     assert_eq!(view["supervision"]["repairPending"], true);
+    assert!(view["supervision"].get("inspectionProgress").is_none());
     assert_eq!(view["fixes"], 1);
     let inspector = claim("inspector")?;
     assert!(inspector.prompt.contains("返工尚未开工"));

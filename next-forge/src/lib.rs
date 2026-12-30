@@ -11,6 +11,7 @@ mod faults;
 mod guard;
 mod lab;
 mod mission;
+pub use mission::team_opening;
 mod monitor;
 mod observation;
 mod pressure;
@@ -61,15 +62,20 @@ pub fn root() -> PathBuf {
     env::var_os("NEXT_FORGE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            // Only the separately packaged trial carries this marker. Never
-            // attach it to an existing preview host via the default engine.lock.
-            let isolated = env::current_exe()
-                .is_ok_and(|p| p.with_file_name("forge-structure-preview.flag").is_file());
-            PathBuf::from(env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join(if isolated {
+            // Keep independently installed previews away from older engine locks.
+            let exe = env::current_exe().ok();
+            let marked = |name: &str| {
+                exe.as_ref()
+                    .is_some_and(|p| p.with_file_name(name).is_file())
+            };
+            let name = if marked("forge-light-preview.flag") {
+                "NextForge-Light-preview7"
+            } else if marked("forge-structure-preview.flag") {
                 "NextForge-Structure-20261227"
             } else {
                 "NextForge-0.9-preview"
-            })
+            };
+            PathBuf::from(env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join(name)
         })
 }
 pub fn codex() -> Result<PathBuf> {

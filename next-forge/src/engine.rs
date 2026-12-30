@@ -144,6 +144,7 @@ pub(crate) fn claim(
         if w.status == "starting" && !w.approved_inputs.is_empty() {
             event["approvedInputs"] = json!(w.approved_inputs);
         }
+        crate::mission::claim_entry(c, &w)?;
         record(c, &w, "instance.claimed", event)?;
         save(c, &mut w)?;
         Ok(Some(w))
@@ -321,12 +322,24 @@ pub fn serve() -> Result<()> {
             idle = 0;
         }
         if idle >= 120 {
-            lock.unlock()?;
             let c = db()?;
-            if dispatch::next(&c)?.is_some() || mission::verification::waiting(&c)? {
-                ensure_running()?;
+            // A team can be idle for nearly ten minutes with a valid next
+            // turn. Keep polling normally, without reserving a runner or
+            // delaying other work. A hard turn cap cannot expire by waiting.
+            if mission::team_window_waiting(&c)? {
+                idle = 0;
+            } else {
+                lock.unlock()?;
+                // Include a window wait created just before releasing the
+                // lock. The submitting process may have observed us alive.
+                if dispatch::next(&c)?.is_some()
+                    || mission::verification::waiting(&c)?
+                    || mission::team_window_waiting(&c)?
+                {
+                    ensure_running()?;
+                }
+                return Ok(());
             }
-            return Ok(());
         }
         thread::sleep(Duration::from_millis(180));
     }

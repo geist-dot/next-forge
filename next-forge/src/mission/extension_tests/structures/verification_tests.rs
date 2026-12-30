@@ -8,7 +8,7 @@ mod handover;
 mod integrity;
 mod recovery;
 
-fn request() -> Result<Value> {
+pub(super) fn request() -> Result<Value> {
     let dir = env::temp_dir().join(id());
     fs::create_dir(&dir)?;
     TEST_ROOT.set(Some(dir));
@@ -28,7 +28,7 @@ fn request() -> Result<Value> {
     )
 }
 
-fn staged(q: Value) -> Result<String> {
+pub(super) fn staged(q: Value) -> Result<String> {
     let mid = required(&execute(&q)?, "id", 100)?;
     if q["structure"] == "full" {
         plan("planning", "检查")?;
@@ -83,7 +83,7 @@ fn suite_log() -> String {
     log
 }
 
-fn sample(mid: &str, fail: bool) -> Result<PathBuf> {
+pub(super) fn sample(mid: &str, fail: bool) -> Result<PathBuf> {
     let mut log = suite_log();
     if fail {
         log.push_str("Running tests/order.rs\ntest order ... FAILED\ntest result: FAILED. 0 passed; 1 failed;\nerror: test failed\n")

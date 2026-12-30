@@ -1,9 +1,16 @@
 //! Drive the actual queue, role tools and sealed candidate. No real accounts.
 use super::*;
 
+mod adaptive;
+mod early_answer;
 mod edge_cases;
 mod first_change;
+mod inspection_input;
+mod related;
 mod repair;
+mod team_questions;
+mod team_roster;
+mod team_tools;
 mod verification_tests;
 
 fn assert_assignment(state: &Value, expected: &[&str]) {

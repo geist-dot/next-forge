@@ -6,6 +6,7 @@ mod assistance_tests;
 mod continuation;
 mod queue;
 mod structures;
+mod timing;
 
 fn setup(mut options: Value) -> Result<String> {
     options["changeScope"] = json!({"files":["result.txt"]});

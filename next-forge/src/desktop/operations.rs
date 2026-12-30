@@ -203,20 +203,88 @@ fn show_tool_decision(m: &Value, w: &Work) -> bool {
     if m["id"] != w.mission {
         return false;
     }
+    if m["structure"] == "team" {
+        if w.duty == "review" {
+            return m["phase"] == "reviewing"
+                && m["reviewer"]["id"] == w.id
+                && m["lead"]["id"] == w.parent;
+        }
+        let stage = field(&m["team"], "stage");
+        return m["phase"] == "working"
+            && w.status == "running"
+            && list(&m["team"]["members"]).iter().any(|p| {
+                if p["work"] != w.id
+                    || p["role"] == "retired"
+                    || p["rev"] != w.rev
+                    || p["status"] != "running"
+                {
+                    return false;
+                }
+                // A keeps the writable integration Work. Each other member uses
+                // a read-only builder Work even while auditing or changing roles.
+                match w.duty.as_str() {
+                    "lead" => {
+                        p["seat"] == "A"
+                            && m["lead"]["id"] == w.id
+                            && (matches!(stage, "working" | "audit" | "correcting")
+                                || (stage == "handoff" && m["team"]["mustAccept"] == true))
+                    }
+                    "builder" if p["seat"] != "A" && m["lead"]["id"] == w.parent => match stage {
+                        "audit" => p["role"] == "auditor",
+                        "internal" => {
+                            p["role"] == "inspector"
+                                && m["team"]["obligation"]["work"] == w.id
+                                && m["team"]["obligation"]["stage"] == "internal"
+                        }
+                        "handoff" => true,
+                        "working" => matches!(
+                            field(p, "role"),
+                            "builder" | "inspector" | "controller" | "lead"
+                        ),
+                        _ => false,
+                    },
+                    _ => false,
+                }
+            });
+    }
     let stage = field(&m["supervision"], "stage");
     match (w.duty.as_str(), field(m, "phase")) {
         ("controller", "working") => {
-            m["controller"]["id"] == w.id
-                && matches!(stage, "planning" | "dispatching" | "responding")
+            // A retains control while D checks the handoff. D's tool requests
+            // belong to the current controller Work in the roster.
+            let assigned = if m["adaptive"]["joining"] == "controller" {
+                list(&m["participants"]).iter().any(|p| {
+                    p["role"] == "controller"
+                        && p["current"] == true
+                        && p["valid"] == true
+                        && p["work"] == w.id
+                })
+            } else {
+                m["controller"]["id"] == w.id
+            };
+            assigned && matches!(stage, "planning" | "dispatching" | "responding")
         }
         ("inspector", "working") => {
             m["inspector"]["id"] == w.id && matches!(stage, "checking" | "inspecting")
+        }
+        ("builder", "working") => {
+            stage == "contributing"
+                && m["builder"]["id"] == w.id
+                && list(&m["participants"]).iter().any(|p| {
+                    p["role"] == "builder"
+                        && p["current"] == true
+                        && p["valid"] == true
+                        && p["work"] == w.id
+                })
         }
         ("lead", "working") => {
             m["lead"]["id"] == w.id
                 && m["supervision"]["repairPending"] != true
                 && (!m["supervision"].is_object()
-                    || matches!(stage, "working" | "checking" | "responding"))
+                    || matches!(
+                        stage,
+                        "working" | "checking" | "responding" | "contributing"
+                    ))
         }
         ("consult", "working") => m["consult"]["id"] == w.id,
         ("review", "reviewing") => m["reviewer"]["id"] == w.id,
@@ -227,6 +295,64 @@ fn show_tool_decision(m: &Value, w: &Work) -> bool {
 #[cfg(test)]
 mod clearance_tests {
     use super::*;
+
+    #[test]
+    fn team_controls_track_the_running_work_across_audit_and_handoff() {
+        let mut m = json!({
+            "id":"job","phase":"working","structure":"team","lead":{"id":"a"},
+            "team":{"stage":"audit","members":[
+                {"seat":"A","work":"a","role":"lead","rev":2,"status":"running"},
+                {"seat":"D","work":"d","role":"auditor","rev":1,"status":"running"}
+            ]}
+        });
+        let mut d = Work {
+            mission: "job".into(),
+            id: "d".into(),
+            parent: "a".into(),
+            duty: "builder".into(),
+            status: "running".into(),
+            rev: 1,
+            ..Work::default()
+        };
+        let a = Work {
+            id: "a".into(),
+            parent: String::new(),
+            duty: "lead".into(),
+            rev: 2,
+            ..d.clone()
+        };
+        assert!(show_tool_decision(&m, &d));
+        assert!(show_tool_decision(&m, &a));
+        for stage in ["blocked", "correction", "decision", "internal", "escalated"] {
+            m["team"]["stage"] = json!(stage);
+            assert!(!show_tool_decision(&m, &d));
+        }
+        m["team"]["stage"] = json!("handoff");
+        assert!(show_tool_decision(&m, &d));
+        assert!(!show_tool_decision(&m, &a));
+        m["team"]["mustAccept"] = json!(true);
+        assert!(show_tool_decision(&m, &a));
+        m["team"]["members"][1]["rev"] = json!(2);
+        assert!(!show_tool_decision(&m, &d));
+        d.rev = 2;
+        m["team"]["stage"] = json!("internal");
+        m["team"]["members"][1]["role"] = json!("inspector");
+        m["team"]["obligation"] = json!({"stage":"internal","work":"d"});
+        assert!(show_tool_decision(&m, &d));
+        assert!(!show_tool_decision(&m, &a));
+        m["team"]["obligation"]["work"] = json!("e");
+        assert!(!show_tool_decision(&m, &d));
+        m["team"]["obligation"]["work"] = json!("d");
+        m["team"]["members"][1]["role"] = json!("controller");
+        assert!(!show_tool_decision(&m, &d));
+        m["team"]["stage"] = json!("working");
+        assert!(show_tool_decision(&m, &d));
+        m["phase"] = json!("paused");
+        assert!(!show_tool_decision(&m, &d));
+        m["phase"] = json!("working");
+        m["team"]["members"][1]["role"] = json!("retired");
+        assert!(!show_tool_decision(&m, &d));
+    }
 
     #[test]
     fn tool_controls_follow_the_current_assignment_and_stage() {
@@ -259,6 +385,80 @@ mod clearance_tests {
         assert!(show_tool_decision(&m, &Work::default()));
         let legacy = json!({"id":"m", "phase":"working", "lead":{"id":"builder"}});
         assert!(show_tool_decision(&legacy, &lead));
+    }
+
+    #[test]
+    fn controller_tools_follow_the_incoming_dialogue_before_handoff() {
+        let mut m = json!({
+            "id":"m","phase":"working","supervision":{"stage":"responding"},
+            "lead":{"id":"a"},"controller":{"id":"a"},
+            "adaptive":{"controller":"A","joining":"controller"},
+            "participants":[
+                {"role":"controller","work":"d","current":true,"valid":true},
+                {"role":"controller","work":"old","current":false,"valid":true},
+                {"role":"controller","work":"invalid","current":true,"valid":false},
+                {"role":"lead","work":"a","current":true,"valid":true}
+            ]
+        });
+        let controller = |id: &str| Work {
+            mission: "m".into(),
+            duty: "controller".into(),
+            id: id.into(),
+            ..Work::default()
+        };
+        let incoming = controller("d");
+        assert!(show_tool_decision(&m, &incoming));
+        for id in ["old", "invalid", "a", "unassigned"] {
+            assert!(!show_tool_decision(&m, &controller(id)));
+        }
+        for phase in ["paused", "cancelled", "blocked"] {
+            m["phase"] = json!(phase);
+            assert!(!show_tool_decision(&m, &incoming));
+        }
+        m["phase"] = json!("working");
+        m["supervision"]["stage"] = json!("checking");
+        assert!(!show_tool_decision(&m, &incoming));
+        m["supervision"]["stage"] = json!("responding");
+        m["adaptive"]["joining"] = json!("inspector");
+        assert!(!show_tool_decision(&m, &incoming));
+        m["adaptive"]["joining"] = Value::Null;
+        assert!(!show_tool_decision(&m, &incoming));
+        m["controller"]["id"] = json!("d");
+        assert!(show_tool_decision(&m, &incoming));
+    }
+
+    #[test]
+    fn builder_controls_do_not_transfer_internal_control() {
+        let mut m = json!({
+            "id":"m","phase":"working","supervision":{"stage":"contributing"},
+            "lead":{"id":"a"},"controller":{"id":"a"},"builder":{"id":"d"},
+            "adaptive":{"controller":"A","joining":"builder"},
+            "participants":[{"role":"builder","work":"d","current":true,"valid":true}]
+        });
+        let w = Work {
+            mission: "m".into(),
+            duty: "builder".into(),
+            id: "d".into(),
+            ..Work::default()
+        };
+        assert!(show_tool_decision(&m, &w));
+        assert!(!show_tool_decision(
+            &m,
+            &Work {
+                duty: "controller".into(),
+                ..w.clone()
+            }
+        ));
+        m["adaptive"]["joining"] = Value::Null;
+        assert!(show_tool_decision(&m, &w));
+        m["participants"][0]["current"] = json!(false);
+        assert!(!show_tool_decision(&m, &w));
+        m["participants"][0]["current"] = json!(true);
+        m["phase"] = json!("paused");
+        assert!(!show_tool_decision(&m, &w));
+        m["phase"] = json!("working");
+        m["supervision"]["stage"] = json!("responding");
+        assert!(!show_tool_decision(&m, &w));
     }
 
     #[test]
@@ -386,7 +586,7 @@ impl App {
         } else if q["cmd"] == "mission"
             && matches!(
                 field(q, "action"),
-                "extend" | "advise" | "answer" | "rework"
+                "extend" | "advise" | "answer" | "queue-answer" | "rework"
             )
         {
             self.ops.extending = Some(missions::PendingExtension {
@@ -397,6 +597,7 @@ impl App {
                 draft: (q["action"] != "extend").then(|| self.submitted_draft(field(q, "text"))),
             });
             match field(q, "action") {
+                "queue-answer" => "正在记录提前答复，检查完成前不会接续施工",
                 "answer" => "正在核验施工副本和附件，通过后答复并继续",
                 "rework" => "正在核验退修依据和施工副本，通过后退修一次",
                 "advise" => "正在核验原候选、施工副本和附件，通过后答复并返工一次",

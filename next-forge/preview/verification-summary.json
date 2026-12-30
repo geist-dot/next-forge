@@ -1,62 +1,69 @@
 {
-  "version": "0.9.0-preview.6",
+  "version": "0.9.0-preview.7",
   "platform": "windows-x86_64-msvc",
   "sourceOnly": true,
-  "scope": "Local verification. Scripted model replies and real file edits, tool calls and Rust tests.",
   "sourceTest": {
-    "passed": 301,
+    "method": "Local managed Forge regression, including CLI and desktop request construction",
+    "passed": 465,
     "failed": 0,
     "ignored": 1,
-    "cleanup": "done",
-    "logSha256": "bc7addd359ea71de13fe25342fad1e73864445891902e90856f956fcf7ef126f"
+    "ignoredReason": "Offscreen renderer needs a display adapter"
   },
-  "referenceBuildSha256": {
-    "forge.exe": "f228d9416f80fa1aa062b662e7b82521b7e7bf574ef1015368f4e518363c4e58",
-    "next-forge.exe": "c392c60ef3cc0aa9536932b55f866d5b94e2fc5f9485015af646530f65939961",
-    "codex": "9e8087678adade71139a91b13a97a7e7ba7dad5f69fdcf6fc6387f52d50936ae"
+  "installedEntry": {
+    "mode": "copy",
+    "phase": "held",
+    "modelTurns": 0,
+    "independentReview": true,
+    "initialRoles": 1,
+    "maxRoles": 6,
+    "teamTurns": 10,
+    "windowTurns": 10,
+    "maxFixes": 2,
+    "confirmationRequired": true,
+    "cancelChecked": true
   },
-  "qaSha256": {
-    "verification_lab.py": "36bc74142e3b31ac57f29a15f7c8636759423bd22b6ab92efc3509373f3caf0f",
-    "verification/lab_evidence.py": "4753fd1d883907a8dcdcc6b088926c479dbb1269d4d604f136a2ec6f058d1f2f",
-    "verification/install.py": "007cdc0b604368e736a3d77fe48dfbacdebc152b56b89993d21fc19e8aa36df3"
-  },
-  "goalSha256": "76918d95094196e380e6ce36b143f200d8ca814a245082a34544c1f86d416f84",
-  "scenarios": {
-    "external": {
-      "structure": "full",
-      "leadTurns": 1,
-      "repairs": 0,
-      "questions": 0,
-      "phase": "delivered",
-      "attempts": [
-        {
-          "digest": "63004444964a06854b3b2b45b7ecd91ad1d8a82a999a228cf7d357b043dbe5b0",
-          "exitCode": 0,
-          "logSha256": "0f4e797440d83a33a3fdcc3fb0690668cafc466bd1f21c8fb302804a969688e6",
-          "cleanup": "done"
-        }
-      ]
+  "observations": {
+    "scope": "Previous model-backed trials with synthetic projects and the same scheduling policy. Different budgets. No paid model rerun of the new shortcut.",
+    "small": {
+      "distinctTasks": 3,
+      "passesPerTask": 3,
+      "delivered": 9,
+      "midTaskHires": 0,
+      "externalChecksPassed": 45,
+      "earlierAbortedTimingTrials": 1,
+      "teamTurns": 10,
+      "maxFixes": 0,
+      "medianStartSeconds": 0.821,
+      "medianFirstEditSeconds": 55.663,
+      "uncachedInput": 386872,
+      "totalTokensIncludingCachedInput": 2935835
     },
-    "repair": {
-      "structure": "small",
-      "leadTurns": 2,
-      "repairs": 1,
-      "questions": 0,
-      "phase": "delivered",
-      "attempts": [
-        {
-          "digest": "0180306a73d93fb6e7509a1a90c949ff253060199a315ec0f841cb1e8a8fe4f6",
-          "exitCode": 101,
-          "logSha256": "3616780e7e6db05bf9ce093f24dc623e9ae2f7ae321ecde2d042d05f1c463192",
-          "cleanup": "done"
-        },
-        {
-          "digest": "63004444964a06854b3b2b45b7ecd91ad1d8a82a999a228cf7d357b043dbe5b0",
-          "exitCode": 0,
-          "logSha256": "b05375b9856fc08df7d433df966523d11ae119ccd0b10791371b5a69427cdab9",
-          "cleanup": "done"
-        }
-      ]
+    "historicalTeam": {
+      "tasks": 3,
+      "delivered": 1,
+      "medianStartSeconds": 2.602,
+      "medianFirstEditSeconds": 73.331,
+      "uncachedInput": 214053,
+      "totalTokensIncludingCachedInput": 2225265
+    },
+    "underestimated": {
+      "attempts": 5,
+      "teamTurns": 24,
+      "maxFixes": 2,
+      "naturalTimerCrossings": 2,
+      "pendingFurtherEvidence": 1,
+      "deliveredAfterAdmissionAuditAndCorrection": 1,
+      "deliveredBeforeTimerWithReviewRepair": 1,
+      "otherUndelivered": 2,
+      "fullExample": {
+        "conversations": 4,
+        "turns": 9,
+        "requests": 175,
+        "staffingRequestsByWorker": 0,
+        "elapsedSecondsAtTimer": 727.29,
+        "elapsedSecondsAtHandoff": 950.867,
+        "elapsedSecondsAtPickup": 1852.844
+      }
     }
   }
 }

@@ -33,19 +33,24 @@ pub(super) fn pending(c: &Connection, m: &Mission, w: &Work) -> Result<Value> {
     };
     let ready = m.phase == "blocked"
         && blocker.is_null()
+        && !m.supervision.as_ref().is_some_and(|s| s.decision_blocked())
         && if review {
             w.status == "review" && m.fixes < m.limit
         } else {
             matches!(w.status.as_str(), "done" | "stopped" | "failed")
         };
-    Ok(json!({
+    let mut help = json!({
         "id":m.questions, "owner":m.owner, "kind":if review {"review"} else {"lead"},
         "action":if review {"advise"} else {"answer"}, "canAnswer":ready,
         "request":m.reason,"lead":w.id,"rev":w.rev,"seq":w.candidate_seq,
         "remaining":m.limit.saturating_sub(m.fixes),"cost":u64::from(review),
         "questionsRemaining":MAX_QUESTIONS.saturating_sub(m.questions),"blocker":blocker,
         "attempt":clip(if w.reply.is_empty() {&w.plan} else {&w.reply}, 2048)
-    }))
+    });
+    if supervision::inspection_decision(c, m)? {
+        help["source"] = json!("supervision");
+    }
+    Ok(help)
 }
 
 // Only the local operator can attest to the files after a failed scan.
@@ -115,6 +120,11 @@ pub(super) fn confirm_copy(
 // A lead can ask before any candidate exists, or before the first peer file.
 pub(super) fn prepare(c: &Connection, m: &Mission, q: &Value) -> Result<Value> {
     let w = store::load(c, &m.lead)?;
+    validate(c, m, &w, q)?;
+    scan(c, m, &w, q["action"] == "rework")
+}
+
+pub(super) fn validate(c: &Connection, m: &Mission, w: &Work, q: &Value) -> Result<()> {
     ensure!(
         q["epoch"] == m.epoch
             && q["id"] == m.id
@@ -129,6 +139,7 @@ pub(super) fn prepare(c: &Connection, m: &Mission, q: &Value) -> Result<Value> {
             m.needs_answer
                 && m.phase == "blocked"
                 && m.reviewer.is_empty()
+                && !m.supervision.as_ref().is_some_and(|s| s.decision_blocked())
                 && matches!(w.status.as_str(), "done" | "stopped" | "failed")
                 && q.as_object().is_some_and(|o| o.keys().all(|k| matches!(
                     k.as_str(),
@@ -145,38 +156,42 @@ pub(super) fn prepare(c: &Connection, m: &Mission, q: &Value) -> Result<Value> {
         );
         ensure!(m.fixes < m.limit, "{}", extension::EXHAUSTED);
     }
-    let blocker = flow::retry_blocker(c, m, &w)?;
+    let blocker = flow::retry_blocker(c, m, w)?;
     ensure!(blocker.is_null(), "{}", text(&blocker, "reason"));
     if !m.question_stop.is_null() {
         ensure!(m.question_stop["rev"] == w.rev, "超限记录与工作轮次不符");
         if m.question_stop["seq"].is_i64() {
-            extension::verify_limit(c, m, &w)?;
-            ensure!(flow::packet(c, m, &w)?["ready"] == true, "原候选已失效");
+            extension::verify_limit(c, m, w)?;
+            ensure!(flow::packet(c, m, w)?["ready"] == true, "原候选已失效");
         } else {
             ensure!(m.question_stop["work"] == w.id, "超限记录与负责人不符");
         }
     }
+    Ok(())
+}
+
+pub(super) fn scan(c: &Connection, m: &Mission, w: &Work, repair: bool) -> Result<Value> {
     // An ordinary rework may have to recover a failure before the first
     // workspace was even created. No decision about saved work exists then.
-    let mut proof = if q["action"] == "rework"
+    let mut proof = if repair
         && m.question_stop.is_null()
         && w.status == "failed"
         && !w.sent
         && w.digest.is_empty()
-        && input_digest(c, m, &w)?.is_none()
+        && input_digest(c, m, w)?.is_none()
         && !w.dir().join("base.json").exists()
         && !PathBuf::from(&w.path).exists()
     {
-        workspace::ensure_unbound(c, &w)?;
+        workspace::ensure_unbound(c, w)?;
         json!({"digest":""})
     } else {
-        workspace::resume_proof(c, &w)?
+        workspace::resume_proof(c, w)?
     };
     if !m.verification.is_null() && (!m.verdict.is_null() || m.phase == "ready") {
-        proof["reviewPacket"] = flow::packet(c, m, &w)?;
+        proof["reviewPacket"] = flow::packet(c, m, w)?;
     }
     proof["serial"] = json!(m.serial);
-    proof["work"] = json!(hash(serde_json::to_vec(&w)?));
+    proof["work"] = json!(hash(serde_json::to_vec(w)?));
     Ok(proof)
 }
 
@@ -249,6 +264,9 @@ pub(super) fn decision(
         log(c, m, "rework_decision", data.clone())?;
     } else {
         data["request"] = json!(m.questions);
+        if supervision::inspection_decision(c, m)? {
+            data["source"] = json!("supervision");
+        }
         log(c, m, "answer", data.clone())?;
     }
     Ok(data)

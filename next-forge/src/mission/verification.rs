@@ -1,5 +1,9 @@
 //! A mission points to one attempt, never to "the last successful test".
 use super::*;
+mod desk;
+mod entry;
+pub(super) use entry::entry_record;
+pub(crate) use entry::prepare_entry;
 mod evidence;
 mod host;
 mod preparation;
@@ -41,6 +45,9 @@ pub(super) fn select(q: &Value) -> Result<Value> {
         ensure!(q.get("labSeed").is_none(), "只有隔离复验演练可导入种子");
         return Ok(Value::Null);
     };
+    if *plan == desk::PLAN {
+        return desk::select(q);
+    }
     ensure!(
         *plan == host::PLAN
             && flag(q, "review", true)?
@@ -85,7 +92,10 @@ pub(super) fn selected(c: &Connection, m: &Mission) -> Result<bool> {
         return Ok(false);
     }
     ensure!(
-        m.review && m.verification["id"] == host::PLAN && event["data"]["lead"] == m.lead,
+        m.review
+            && (m.verification["id"] == host::PLAN
+                || m.verification["id"] == desk::PLAN && m.team.is_some())
+            && event["data"]["lead"] == m.lead,
         "复验授权已失效"
     );
     Ok(true)
@@ -166,7 +176,7 @@ fn committed(c: &Connection, m: &Mission, w: &Work, state: &str) -> Result<Value
 }
 fn check_record(c: &Connection, m: &Mission, w: &Work, state: &str) -> Result<Value> {
     ensure!(
-        host::installation()?.0 == m.verification,
+        host::for_work(m, w)?.0 == m.verification,
         "复验方案已更换或过期"
     );
     let proof = committed(c, m, w, state)?;
@@ -314,8 +324,10 @@ pub(super) fn check_tool(
     if m.repair_feedback["source"] == "verification"
         && m.repair_feedback["rev"] == lead.rev
         && (name == "forge_response"
-            || (matches!(name, "forge_inspection" | "forge_direction")
-                && m.supervision.as_ref().is_some_and(|s| s.machine_pending())))
+            || (matches!(
+                name,
+                "forge_inspection" | "forge_direction" | "forge_contribution" | "forge_route_audit"
+            ) && m.supervision.as_ref().is_some_and(|s| s.machine_pending())))
     {
         received(c, m, w, &m.repair_feedback)?;
     }

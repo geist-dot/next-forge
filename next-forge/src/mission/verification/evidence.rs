@@ -3,7 +3,7 @@
 use super::*;
 use std::path::Path;
 
-fn document(path: &Path) -> Result<(Value, String)> {
+pub(super) fn document(path: &Path) -> Result<(Value, String)> {
     let bytes = host::read(path, 64 << 20).context("复验记录缺失")?;
     Ok((
         serde_json::from_slice(&bytes).context("损坏的复验记录")?,
@@ -11,7 +11,13 @@ fn document(path: &Path) -> Result<(Value, String)> {
     ))
 }
 
-fn receipts(base: &Path, run: &str, kind: &str, outcome: &str, attempt: &str) -> Result<Value> {
+pub(super) fn receipts(
+    base: &Path,
+    run: &str,
+    kind: &str,
+    outcome: &str,
+    attempt: &str,
+) -> Result<Value> {
     ensure!(valid_id(run), "受管运行号无效");
     let outer = kind == "copy";
     let out = base.join(kind);
@@ -427,6 +433,7 @@ fn summarize(log: &str, exit: i32, files: &Value, seal: &Path) -> Result<(String
 }
 
 pub(in crate::mission) fn audit(ticket: &Value, exit: i32, seal: &Path) -> Result<Value> {
+    ensure!(ticket.get("purpose").is_none(), "入场材料不能充当封存验收");
     ensure!(
         seal.parent()
             == Some(
@@ -437,6 +444,27 @@ pub(in crate::mission) fn audit(ticket: &Value, exit: i32, seal: &Path) -> Resul
             ),
         "封存目录与主工作不符"
     );
+    audit_bound(ticket, exit, seal)
+}
+
+pub(super) fn audit_entry(ticket: &Value, exit: i32, snapshot: &Path) -> Result<Value> {
+    ensure!(
+        ticket["purpose"] == "team-recheck"
+            && ticket["plan"]["id"] == desk::PLAN
+            && ticket["plan"]["auditReplay"] == true
+            && valid_id(text(ticket, "work"))
+            && ticket["memberRev"].as_u64().is_some_and(|r| r > 1)
+            && snapshot
+                == root()
+                    .join("work")
+                    .join(text(ticket, "work"))
+                    .join(format!("snapshot-{}", ticket["memberRev"])),
+        "未授权或版本不符的入场复查"
+    );
+    audit_bound(ticket, exit, snapshot)
+}
+
+fn audit_bound(ticket: &Value, exit: i32, seal: &Path) -> Result<Value> {
     let attempt = text(ticket, "attempt");
     let base = folder(attempt)?;
     let (run, stamp) = document(&base.join("run.json"))?;
@@ -451,6 +479,9 @@ pub(in crate::mission) fn audit(ticket: &Value, exit: i32, seal: &Path) -> Resul
         "受管编号无效"
     );
     let output = base.join("suite");
+    if ticket["plan"]["id"] == desk::PLAN {
+        return desk::audit(ticket, &base, &run, exit, stamp);
+    }
     let target = output.join(format!(".next-work-{suite}")).join(
         if output.to_string_lossy().chars().count() > 72 {
             "t"

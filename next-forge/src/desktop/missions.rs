@@ -2,17 +2,85 @@
 use super::*;
 use iced::widget::column;
 
+#[path = "../team_display.rs"]
+mod team_display;
+
 /// A manual choice on the mission form. No inference from task content or owner.
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
 pub enum Structure {
     #[default]
     Legacy,
+    Light,
     Small,
     Full,
+    Team {
+        start: u64,
+        max: u64,
+        minutes: u64,
+        solo: bool,
+        fixes: u64,
+    },
+    Adaptive {
+        start: u64,
+        max: u64,
+        minutes: u64,
+        builder: bool,
+    },
 }
 
 impl Structure {
+    fn adaptive(start: u64, max: u64) -> Self {
+        Self::Adaptive {
+            start,
+            max,
+            minutes: 45,
+            builder: false,
+        }
+    }
+
     fn from_status(m: &Value) -> Self {
+        if m["structure"] == "team" {
+            let t = &m["team"];
+            return Self::Team {
+                start: t["initialRoles"]
+                    .as_u64()
+                    .or_else(|| m["startRoles"].as_u64())
+                    .unwrap_or(1),
+                max: t["maxRoles"]
+                    .as_u64()
+                    .or_else(|| m["maxRoles"].as_u64())
+                    .unwrap_or(6),
+                minutes: t["threeMinutes"]
+                    .as_u64()
+                    .or_else(|| m["threeMinutes"].as_u64())
+                    .unwrap_or(45),
+                solo: m["review"] == false,
+                fixes: m["maxFixes"].as_u64().unwrap_or(2),
+            };
+        }
+        // A promoted mission reports its effective structure as small or full.
+        // The original selection and cap remain in the adaptive record.
+        let a = &m["adaptive"];
+        if a.is_object() || m["structure"] == "adaptive" {
+            return Self::Adaptive {
+                start: a["initialRoles"]
+                    .as_u64()
+                    .or_else(|| m["startRoles"].as_u64())
+                    .unwrap_or(2),
+                max: a["maxRoles"]
+                    .as_u64()
+                    .or_else(|| m["maxRoles"].as_u64())
+                    .unwrap_or(4),
+                minutes: a["threeMinutes"]
+                    .as_u64()
+                    .or_else(|| m["threeMinutes"].as_u64())
+                    .unwrap_or(45),
+                builder: a["fourthRole"]
+                    .as_str()
+                    .or_else(|| m["fourthRole"].as_str())
+                    == Some("builder"),
+            };
+        }
         match field(m, "structure") {
             "small" => Self::Small,
             "full" => Self::Full,
@@ -23,28 +91,265 @@ impl Structure {
     fn title(self) -> &'static str {
         match self {
             Self::Legacy => "原流程",
+            Self::Light => "轻量起步 · 1 人",
             Self::Small => "小任务 · 施工（主控）",
             Self::Full => "大任务 · 主控与施工分开",
+            Self::Adaptive { .. } => "动态扩编",
+            Self::Team { .. } => "动态组队 · 1 至 6 人",
         }
     }
 
     pub(super) fn picker(self) -> El<'static> {
         let mut options = row![].spacing(6);
-        for item in [Self::Small, Self::Full, Self::Legacy] {
+        let adaptive = match self {
+            Self::Adaptive { .. } => self,
+            _ => Self::adaptive(2, 4),
+        };
+        let team = match self {
+            Self::Team { .. } => self,
+            _ => Self::Team {
+                start: 1,
+                max: 6,
+                minutes: 45,
+                solo: false,
+                fixes: 2,
+            },
+        };
+        for item in [
+            Self::Light,
+            team,
+            adaptive,
+            Self::Small,
+            Self::Full,
+            Self::Legacy,
+        ] {
             let msg = Msg::PickStructure(item);
             options = options.push(if item == self {
                 btn(item.title(), msg, INK, PAPER)
+            } else if item == adaptive {
+                secondary("动态扩编 · 2 至 4 人", msg)
             } else {
                 secondary(item.title(), msg)
             });
         }
+        let mut picker = column![options.wrap()].spacing(6);
+        let choice = |title: &str, item| {
+            let msg = Msg::PickStructure(item);
+            if item == self {
+                btn(title, msg, TEAL, PAPER)
+            } else {
+                secondary(title, msg)
+            }
+        };
         let hint = match self {
+            Self::Team {
+                start,
+                max,
+                minutes,
+                solo,
+                fixes,
+            } => {
+                let mut starts = row![label("起步人数", 14, INK)].align_y(Center).spacing(5);
+                let mut limits = row![label("在队上限", 14, INK)].align_y(Center).spacing(5);
+                for n in 1..=max {
+                    starts = starts.push(choice(
+                        &n.to_string(),
+                        Self::Team {
+                            start: n,
+                            max,
+                            minutes,
+                            solo: solo && n == 1,
+                            fixes,
+                        },
+                    ));
+                }
+                for n in start..=6 {
+                    limits = limits.push(choice(
+                        &n.to_string(),
+                        Self::Team {
+                            start,
+                            max: n,
+                            minutes,
+                            solo,
+                            fixes,
+                        },
+                    ));
+                }
+                let mut repairs = row![label("退修上限", 14, INK)].align_y(Center).spacing(5);
+                for n in 0..=5 {
+                    repairs = repairs.push(choice(
+                        &format!("{n} 次"),
+                        Self::Team {
+                            start,
+                            max,
+                            minutes,
+                            solo,
+                            fixes: n,
+                        },
+                    ));
+                }
+                let seats = match start {
+                    1 => "A 独立施工",
+                    2 => "A 施工兼主控 · B 施工",
+                    3 => "A 施工兼主控 · B、C 施工",
+                    4 => "A 施工兼主控 · B、C 施工 · D 监察",
+                    5 => "A 主控 · B、C、E 施工 · D 监察",
+                    _ => "A 主控 · B、C、E 施工 · D、F 监察",
+                };
+                picker = picker
+                    .push(label(format!("起步 {start} 人 · 上限 {max} 人   {seats}"),14,INK).wrapping(iced::widget::text::Wrapping::Glyph))
+                    .push(starts.wrap())
+                    .push(limits.wrap())
+                    .push(repairs.wrap())
+                    .push(label(format!("1 人 10 分钟 · 2 人 20 分钟 · 3 人 {minutes} 分钟 · 4 至 6 人 45 分钟"),14,BLUE).wrapping(iced::widget::text::Wrapping::Glyph));
+                if max >= 3 {
+                    picker = picker.push(
+                        row![
+                            label("三人档", 14, INK),
+                            choice(
+                                "45 分钟",
+                                Self::Team {
+                                    start,
+                                    max,
+                                    minutes: 45,
+                                    fixes,
+                                    solo
+                                }
+                            ),
+                            choice(
+                                "60 分钟",
+                                Self::Team {
+                                    start,
+                                    max,
+                                    minutes: 60,
+                                    fixes,
+                                    solo
+                                }
+                            )
+                        ]
+                        .align_y(Center)
+                        .spacing(6)
+                        .wrap(),
+                    );
+                }
+                if start == 1 {
+                    picker = picker.push(
+                        row![
+                            label("单人完成时", 14, INK),
+                            choice(
+                                "独立终审",
+                                Self::Team {
+                                    start,
+                                    max,
+                                    minutes,
+                                    fixes,
+                                    solo: false
+                                }
+                            ),
+                            choice(
+                                "允许自验",
+                                Self::Team {
+                                    start,
+                                    max,
+                                    minutes,
+                                    fixes,
+                                    solo: true
+                                }
+                            )
+                        ]
+                        .align_y(Center)
+                        .spacing(6)
+                        .wrap(),
+                    );
+                }
+                let (plan, color) =
+                    match team_display::opening(start as usize, !solo, fixes as usize, 48, false) {
+                        Ok(plan) => (plan, TEAL),
+                        Err(err) => (format!("无法开工 · {err}"), RED),
+                    };
+                picker = picker
+                    .push(label(plan, 14, color).wrapping(iced::widget::text::Wrapping::Glyph));
+                "到点由平台调度审计。A 负责集成，可报线索。新人先审计再定岗，正式人数变动才重计时。多人或实质协助纠偏须独立终审。整单 48 回合，每 10 分钟 12 回合。"
+            }
+            Self::Adaptive {
+                start,
+                max,
+                minutes,
+                builder,
+            } => {
+                // Pick a pair atomically. Changing the start cannot silently raise the cap.
+                let mut sizes = row![].spacing(5);
+                for (s, limit) in [(2, 4), (2, 3), (3, 4), (2, 2), (3, 3), (4, 4)] {
+                    let item = if s < 4 && limit == 4 {
+                        Self::Adaptive {
+                            start: s,
+                            max: limit,
+                            minutes,
+                            builder,
+                        }
+                    } else {
+                        Self::adaptive(s, limit)
+                    };
+                    let title = if s == limit {
+                        format!("固定 {s} 人")
+                    } else {
+                        format!("{s} → {limit} 人")
+                    };
+                    sizes = sizes.push(choice(&title, item));
+                }
+                picker = picker
+                    .push(label(
+                        format!("起步 {start} 人   ·   上限 {max} 人   ·   实际控制者另计"),
+                        14,
+                        INK,
+                    ))
+                    .push(sizes.wrap());
+                if start < 4 && max == 4 {
+                    let select = |minutes, builder| Self::Adaptive {
+                        start,
+                        max,
+                        minutes,
+                        builder,
+                    };
+                    picker = picker
+                        .push(
+                            row![
+                                label("三人档重新计时", 14, INK),
+                                choice("45 分钟", select(45, builder)),
+                                choice("60 分钟", select(60, builder)),
+                            ]
+                            .align_y(Center)
+                            .spacing(6)
+                            .wrap(),
+                        )
+                        .push(
+                            row![
+                                label("D 第四席", 14, INK),
+                                choice("独立主控", select(minutes, false)),
+                                choice("协作施工", select(minutes, true)),
+                            ]
+                            .align_y(Center)
+                            .spacing(6)
+                            .wrap(),
+                        );
+                }
+                for line in staffing_plan(start, max, minutes, builder) {
+                    picker = picker
+                        .push(label(line, 14, INK).wrapping(iced::widget::text::Wrapping::Glyph));
+                }
+                if start == max {
+                    "本次固定人数，成品由 B 独立审查。"
+                } else {
+                    "只计施工时间。到点仍需施工才补人，缺陷退修可提前。新人经独立初判、交叉核对、路线审计后才能正式履职。"
+                }
+            }
+            Self::Light => team_display::LIGHT_HINT,
             Self::Small => "主控亲自施工，另设监察和成品审查，共三个角色。",
             Self::Full => "主控负责派工，施工、监察和成品审查各自独立，共四个角色。",
             Self::Legacy => "沿用原有委托流程，负责人施工后独立复核，无在途监察。",
         };
-        let mut picker = column![options.wrap(), label(hint, 13, MUTED)].spacing(6);
-        if self != Self::Legacy {
+        picker = picker.push(label(hint, 13, MUTED).wrapping(iced::widget::text::Wrapping::Glyph));
+        if !matches!(self, Self::Legacy | Self::Light | Self::Team { .. }) {
             picker = picker.push(label(
                 "每个角色至少一名参与者，分别为本次任务新建对话。成品封存后才启动审查，返工后另开审查对话。",
                 13,
@@ -54,19 +359,76 @@ impl Structure {
         picker.into()
     }
 
-    pub(super) fn configure(self, request: &mut Value) {
+    pub(super) fn configure(self, request: &mut Value) -> anyhow::Result<()> {
         request["owner"] = json!("codex");
         request["review"] = json!(true);
         request["maxFixes"] = json!(2);
         match self {
             Self::Legacy => {}
+            Self::Light => team_display::light(request)?,
+            Self::Team {
+                start,
+                max,
+                minutes,
+                solo,
+                fixes,
+            } => {
+                team_display::opening(start as usize, !solo, fixes as usize, 48, false)?;
+                request["structure"] = json!("team");
+                request["maxFixes"] = json!(fixes);
+                request["startRoles"] = json!(start);
+                request["maxRoles"] = json!(max);
+                request["threeMinutes"] = json!(minutes);
+                request["review"] = json!(start != 1 || !solo);
+                request["teamTurns"] = json!(48);
+                request["windowTurns"] = json!(12);
+            }
+            Self::Adaptive {
+                start,
+                max,
+                minutes,
+                builder,
+            } => {
+                request["structure"] = json!("adaptive");
+                request["startRoles"] = json!(start);
+                request["maxRoles"] = json!(max);
+                request["allowConsult"] = json!(false);
+                if start < 4 && max == 4 {
+                    request["threeMinutes"] = json!(minutes);
+                    request["fourthRole"] = json!(if builder { "builder" } else { "controller" });
+                }
+            }
             Self::Small => {
                 request["structure"] = json!("small");
                 request["allowConsult"] = json!(false);
             }
             Self::Full => request["structure"] = json!("full"),
         }
+        Ok(())
     }
+}
+
+fn staffing_plan(start: u64, max: u64, minutes: u64, builder: bool) -> Vec<String> {
+    let mut lines = vec![
+        match start {
+            2 => "开工 2 人   A 施工兼主控   ·   B 预留成品审查",
+            3 => "开工 3 人   A 施工兼主控   ·   B 预留成品审查   ·   C 监察",
+            _ => "开工 4 人   A 施工   ·   B 预留成品审查   ·   C 监察   ·   D 主控",
+        }
+        .to_owned(),
+    ];
+    if start == 2 && max >= 3 {
+        lines.push("两人档累计 10 分钟   2 → 3 人   C 先独立检查，再任监察".into());
+    }
+    if start < 4 && max == 4 {
+        let duty = if builder {
+            "D 协作施工，交单个文件正文和验证方法，不写 A 的副本。A 兼主控并集成"
+        } else {
+            "D 接主控，A 继续施工"
+        };
+        lines.push(format!("正式三人后另计 {minutes} 分钟   3 → 4 人   {duty}"));
+    }
+    lines
 }
 
 fn supervision_stage(stage: &str) -> &'static str {
@@ -77,6 +439,7 @@ fn supervision_stage(stage: &str) -> &'static str {
         "working" => "施工中",
         "checking" => "核查进展",
         "responding" => "主控处理监察意见",
+        "contributing" => "D 协作施工，A 负责集成",
         "blocked" => "需处理",
         "finished" => "已结束",
         _ => "等待状态更新",
@@ -99,6 +462,20 @@ fn coverage_label(m: &Value) -> &'static str {
     }
 }
 
+fn role_label<'a>(m: &Value, role: &'a Value) -> &'a str {
+    if m["adaptive"].is_object() {
+        match field(role, "role") {
+            "lead" => return "A 施工席",
+            "review" => return "B 成品审查席",
+            "inspector" => return "C 监察席",
+            "controller" => return "D 主控席",
+            "builder" => return "D 协作施工席",
+            _ => {}
+        }
+    }
+    field(role, "label")
+}
+
 fn role_count(m: &Value, role: &Value) -> String {
     let missing = m["participants"].as_array().is_some_and(|people| {
         !people
@@ -112,7 +489,7 @@ fn role_count(m: &Value, role: &Value) -> String {
     };
     format!(
         "{}   至少 {} 名   ·   累计分配 {}   ·   累计启动 {}{current}",
-        field(role, "label"),
+        role_label(m, role),
         role["minimum"],
         role["assigned"],
         role["started"]
@@ -125,7 +502,7 @@ fn participant_thread(p: &Value) -> Option<&str> {
 }
 
 fn participant_label(m: &Value, p: &Value) -> String {
-    let who = field(p, "label");
+    let who = role_label(m, p);
     let current = p["current"] == true;
     let which = if current { "当前" } else { "历史" };
     let state = if p["valid"] == false {
@@ -173,18 +550,184 @@ fn role_roster(m: &Value, required: &[Value], selected: &str) -> El<'static> {
     view.into()
 }
 
+fn finding_heading(supervision: &Value) -> &'static str {
+    if supervision["stage"] == "checking" && supervision["finding"]["status"].is_string() {
+        "上次监察意见"
+    } else {
+        "在途监察"
+    }
+}
+
+fn staffing_summary(a: &Value, team: bool) -> El<'static> {
+    let mut summary = column![].spacing(5);
+    let accent = if matches!(field(a, "stage"), "blocked" | "correction" | "escalated")
+        || a["budget"]["deadlinePassed"] == true
+        || a["budget"]["forecast"]["warning"].is_string()
+    {
+        RED
+    } else {
+        TEAL
+    };
+    if let Some(lines) = team_display::summary(a) {
+        for (line, (size, color)) in
+            lines
+                .into_iter()
+                .zip([(16, INK), (14, BLUE), (14, INK), (14, accent)])
+        {
+            summary = summary
+                .push(label(line, size, color).wrapping(iced::widget::text::Wrapping::Glyph));
+        }
+    } else {
+        for (key, size, color) in [
+            ("headline", 16, INK),
+            ("seats", 14, INK),
+            ("next", 14, BLUE),
+            ("transition", 14, accent),
+        ] {
+            let line = field(a, key);
+            if !line.is_empty() {
+                summary = summary
+                    .push(label(line, size, color).wrapping(iced::widget::text::Wrapping::Glyph));
+            }
+        }
+    }
+    if team {
+        let proposal = field(a, "proposalSeats");
+        if !proposal.is_empty() {
+            summary = summary.push(
+                label(format!("拟定分工（未生效）   {proposal}"), 14, TEAL)
+                    .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+        let controller = match field(a, "controller") {
+            "" => "已解除",
+            seat => seat,
+        };
+        for line in [
+            format!("组队版 {} · 内部主控 {controller}", a["version"]),
+            format!(
+                "整单回合 {}/{} · 最近 10 分钟 {}/{}",
+                a["usedTurns"], a["teamTurns"], a["recentTurns"], a["windowTurns"]
+            ),
+        ] {
+            summary =
+                summary.push(label(line, 13, MUTED).wrapping(iced::widget::text::Wrapping::Glyph));
+        }
+        if let Some(unlock) = team_display::unlock(a) {
+            summary = summary
+                .push(label(unlock, 13, MUTED).wrapping(iced::widget::text::Wrapping::Glyph));
+        }
+        if a["authorityRequired"] == true && a["stage"] != "escalated" {
+            summary = summary.push(
+                label(
+                    "请实际控制者核对主控冲突或失效的交接，明确授权后再继续。",
+                    14,
+                    RED,
+                )
+                .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+        if a["mustAccept"] == true {
+            summary = summary.push(
+                label("交接待 A 亲自确认接权。确认前沿用当前主控。", 14, RED)
+                    .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+        let reason = field(a, "reason");
+        if !reason.is_empty() {
+            summary = summary.push(
+                label(format!("组队依据   {}", short(reason, 360)), 13, INK)
+                    .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+    }
+    if !field(&a["audit"], "outcome").is_empty() {
+        let (outcome, color) = match field(&a["audit"], "outcome") {
+            "clear" if team => ("未见重大偏差", TEAL),
+            "clear" => ("路线可行", TEAL),
+            "local" => ("局部错误", RED),
+            "route" => ("共同路线错误", RED),
+            "power" => ("主控冲突", RED),
+            "detour" => ("偏离目标", RED),
+            "dead_end" => ("现有路线无法继续", RED),
+            "insufficient" => ("证据不足", RED),
+            _ => ("结论待核对", MUTED),
+        };
+        let kind = if team { "入场审计" } else { "路线审计" };
+        summary = summary.push(label(format!("{kind}   {outcome}"), 14, color));
+    }
+    for (key, title) in [("evidence", "路线依据"), ("action", "审计建议")] {
+        let value = field(&a["audit"], key);
+        if !value.trim().is_empty() {
+            summary = summary.push(
+                label(format!("{title}   {}", short(value, 360)), 13, INK)
+                    .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+    }
+    container(summary)
+        .padding(10)
+        .width(Fill)
+        .style(|_| panel(BG))
+        .into()
+}
+
 fn supervision_summary(m: &Value, structure: Structure, selected: &str) -> El<'static> {
     let supervision = &m["supervision"];
     let decision = &supervision["decision"];
     let finding = &supervision["finding"];
     let mut view = column![label(structure.title(), 14, INK)].spacing(4);
+    for (line, color) in [
+        (field(supervision, "inspectionSummary"), MUTED),
+        (field(&supervision["inspectionProgress"], "summary"), INK),
+    ] {
+        if m["adaptive"]["roles"] != 2 && !line.is_empty() {
+            view = view.push(
+                label(short(line, 160), 13, color).wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+    }
+    if let Some(rows) = supervision["relatedLines"]
+        .as_array()
+        .filter(|r| !r.is_empty())
+    {
+        view = view.push(label(
+            format!(
+                "退修候选 #{} 的关联位置，供核查",
+                supervision["relatedChecks"]["seq"]
+            ),
+            13,
+            INK,
+        ));
+        for line in rows.iter().filter_map(Value::as_str).take(3) {
+            view = view.push(
+                label(short(line, 540), 12, MUTED).wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
+        if rows.len() > 3 {
+            view = view.push(label(
+                format!("另有 {} 条，可用命令行查看", rows.len() - 3),
+                12,
+                MUTED,
+            ));
+        }
+    }
     if let Some(required) = m["roleRequirements"].as_array().filter(|v| !v.is_empty()) {
         view = view.push(role_roster(m, required, selected));
     } else {
         let mut roles = Vec::new();
-        for (role, title) in [("controller", "主控"), ("inspector", "监察")] {
+        for (role, title) in [
+            ("controller", "主控"),
+            ("inspector", "监察"),
+            ("builder", "协作施工"),
+        ] {
             let member = &m[role];
-            if member["id"].is_string() && member["status"].is_string() {
+            if member["id"].is_string()
+                && member["status"].is_string()
+                && !(role == "controller"
+                    && m["adaptive"].is_object()
+                    && member["id"] == m["lead"]["id"])
+            {
                 roles.push(format!("{title}  {}", status(field(member, "status"))));
             }
         }
@@ -208,7 +751,10 @@ fn supervision_summary(m: &Value, structure: Structure, selected: &str) -> El<'s
         "risk" => ("发现风险", RED),
         _ => ("暂无结论", MUTED),
     };
-    view = view.push(label(format!("在途监察   {finding_label}"), 14, color));
+    let heading = finding_heading(supervision);
+    if m["adaptive"]["roles"] != 2 {
+        view = view.push(label(format!("{heading}   {finding_label}"), 14, color));
+    }
     for (title, value) in [
         ("依据", field(finding, "evidence")),
         ("建议", field(finding, "advice")),
@@ -276,16 +822,94 @@ impl Extension {
     }
 }
 
-fn phase(m: &Value, structure: Structure) -> (&'static str, &'static str) {
+fn phase(m: &Value, structure: Structure) -> (&str, &'static str) {
+    if m["team"]["budget"]["deadlinePassed"] == true {
+        return (
+            "整单截止时间已到",
+            "请实际控制者核查未完成工作、排期和验收记录。",
+        );
+    }
+    if matches!(structure, Structure::Team { .. }) && m["phase"] == "working" {
+        match field(&m["team"], "stage") {
+            "audit" => {
+                return (
+                    team_display::audit_phase(&m["team"]),
+                    "审计席只读。平台核对同版结论后再决定岗位。",
+                );
+            }
+            "internal" => return ("在队独立复核", "由已有上下文的在队人员检查未参与的分支。"),
+            "escalated" => {
+                return (
+                    "待实际控制者裁定",
+                    "须由实际控制者核实独立证据后，使用 team-change resolve --revise 并明确 --authority。",
+                );
+            }
+            "decision" => {
+                return (
+                    "待定岗",
+                    "请实际控制者核对审计证据，再用 team-change 决定全队分工。",
+                );
+            }
+            "correction" => {
+                return (
+                    "待纠偏复核",
+                    "需 A 修正时用 team-change correct。已有复核证据可用 team-change resolve 提交。主控冲突须另行裁决。",
+                );
+            }
+            "correcting" => return ("A 纠偏中", "限于本次修正范围，完成后由原审计者复查。"),
+            "handoff" => return ("交接中", "新分工待履职回执，当前主控以在岗记录为准。"),
+            "blocked" => return ("组队受阻", "请核对阻塞原因和剩余额度。"),
+            _ => (),
+        }
+    }
     match field(m, "phase") {
         "held" => ("暂缓", "等待启动"),
+        "working" if m["adaptive"]["stage"] == "correction" => (
+            "路线待纠偏，暂不转正",
+            "待审计回合结束后核对结果，再决定是否重审。",
+        ),
+        "working" if m["earlyAnswer"]["state"] == "queued" => (
+            "已记录答复，尚未生效",
+            "原问题仍有效且检查通过后自动继续。无需重复提交。",
+        ),
+        "working" if m["help"]["canQueueAnswer"] == true => (
+            "施工提问可提前答复",
+            "请核对问题和附件。也可以等本轮结束后再决定。",
+        ),
+        "working"
+            if matches!(
+                field(&m["adaptive"], "stage"),
+                "initial" | "compare" | "audit" | "submit" | "finishing"
+            ) =>
+        {
+            (
+                match field(&m["adaptive"], "stage") {
+                    "initial" => "新人待独立初判",
+                    "compare" => "新人待交叉核对",
+                    "audit" => "待路线审计结论",
+                    "submit" => "新人待提交交接",
+                    _ => "待确认履职",
+                },
+                "新人须先独立初判、交叉核对并审计路线。通过后方可正式履职。",
+            )
+        }
         "working" if m["supervision"]["repairPending"] == true => (
-            if m["supervision"]["stage"] == "responding" {
+            if m["supervision"]["stage"] == "contributing" {
+                "D 提交协作施工成果"
+            } else if m["supervision"]["stage"] == "responding" {
                 "主控核对返工范围"
             } else {
                 "返工前监察"
             },
             "本轮尚未开工。先核对原要求、退修证据和需要裁决的取舍，其他委托可继续。",
+        ),
+        "working" if m["team"]["policyVersion"] == 2 => (
+            "施工中",
+            "A 集成成果。平台到点独立调度审计，实际控制者也可用 team-change 主动邀请。",
+        ),
+        "working" if matches!(structure, Structure::Team { .. }) => (
+            "施工中",
+            "A 集成成果。中途增援和换岗由实际控制者用 team-change 决定。",
         ),
         "working" if structure != Structure::Legacy => (
             supervision_stage(field(&m["supervision"], "stage")),
@@ -296,6 +920,10 @@ fn phase(m: &Value, structure: Structure) -> (&'static str, &'static str) {
         "verifying" => (
             "独立复验",
             "平台核对受管运行和清理收据，通过后才送交独立审查。",
+        ),
+        "reviewing" if matches!(structure, Structure::Team { .. }) => (
+            "独立终审中",
+            "按原验收条件检查封存候选。入场审计不能代替终审。",
         ),
         "reviewing" if structure != Structure::Legacy && m["rolesCovered"] != true => (
             "成品已封存",
@@ -310,6 +938,18 @@ fn phase(m: &Value, structure: Structure) -> (&'static str, &'static str) {
         }
         "ready" => ("待主控验收", "请到负责人工作的调配页逐项验收。"),
         "delivered" => ("已交还", "成果已另存，未写回原项目。"),
+        "blocked" if m["adaptive"]["stage"] == "correction" => (
+            "路线待纠偏，暂不转正",
+            "请核对路线审计结论。可在输入框填写纠偏依据，再选择附带依据重审。",
+        ),
+        "blocked" if m["help"]["source"] == "supervision" => {
+            ("监察待决", "请核对本轮监察意见和实际工作，再决定如何接续。")
+        }
+        "blocked"
+            if m["adaptive"]["stage"] == "blocked" && m["adaptive"]["joining"].is_string() =>
+        {
+            ("交接受阻", "请先核对缺失的检查或交接记录，再决定是否重试。")
+        }
         "blocked" => ("需要处理", "查看原因及最近记录，按需答复或退修。"),
         "paused" => ("已暂停", "暂停后续推进，运行中的轮次仍可能完成。"),
         "cancelled" => ("已取消", "不再推进此委托。"),
@@ -339,6 +979,16 @@ impl App {
         self.mission["phase"] == "blocked"
             && self.mission["help"]["kind"] == "lead"
             && self.mission["help"]["canAnswer"] == true
+    }
+
+    pub(super) fn can_queue_answer(&self) -> bool {
+        let help = &self.mission["help"];
+        self.mission["phase"] == "working"
+            && help["kind"] == "lead"
+            && help["canQueueAnswer"] == true
+            && help["id"].is_u64()
+            && help["rev"].is_u64()
+            && help["rev"] == self.mission["lead"]["rev"]
     }
 
     pub(super) fn execution_request(
@@ -430,12 +1080,21 @@ impl App {
             };
             self.notice = format!("本机{action}未收到成功回执 · {error}。请核对最新委托记录。");
         } else if let Some(draft) = pending.draft {
+            let queued = pending.action == "queue-answer";
+            let early = &result["earlyAnswer"];
             anyhow::ensure!(
                 matches
-                    && result["rev"].is_u64()
-                    && result["fixes"].is_u64()
-                    && result["maxFixes"].is_u64()
-                    && (pending.action == "rework" || result["request"].is_u64()),
+                    && if queued {
+                        early["op"] == pending.op
+                            && early["state"] == "queued"
+                            && early["request"].is_u64()
+                            && early["rev"].is_u64()
+                    } else {
+                        result["rev"].is_u64()
+                            && result["fixes"].is_u64()
+                            && result["maxFixes"].is_u64()
+                            && (pending.action == "rework" || result["request"].is_u64())
+                    },
                 "主控决定回执不匹配，请核对委托"
             );
             self.retry_ops.retain(|_, op| *op != pending.op);
@@ -443,8 +1102,18 @@ impl App {
                 self.draft_tokens.remove(&draft.work);
                 self.input = empty();
             }
+            if queued {
+                self.notice = format!(
+                    "求助 #{} 的答复已记录，登记时尚未生效。请在自主委托查看最新结果。",
+                    early["request"]
+                );
+                return Ok(());
+            }
             let message = match pending.action.as_str() {
                 "rework" => "已退修一次".to_owned(),
+                "answer" if result["source"] == "supervision" => {
+                    "已答复监察待决事项，未扣返工次数".to_owned()
+                }
                 "answer" => format!("已答复求助 #{}，未扣返工次数", result["request"]),
                 _ => format!("已答复求助 #{}，将返工并重新复核", result["request"]),
             };
@@ -480,7 +1149,14 @@ impl App {
             .unwrap_or_else(|err| json!({"error":err.to_string()}));
         self.set_mission_status(status);
     }
-    fn set_mission_status(&mut self, status: Value) {
+    fn set_mission_status(&mut self, mut status: Value) {
+        if status["id"].is_string()
+            && status["id"] == self.mission["id"]
+            && status["epoch"] == self.mission["epoch"]
+            && self.mission["timingSnapshot"].is_object()
+        {
+            status["timingSnapshot"] = self.mission["timingSnapshot"].take();
+        }
         if self.mission["epoch"] != status["epoch"] {
             self.extension = None;
             self.ops.candidate = Value::Null;
@@ -511,6 +1187,30 @@ impl App {
             self.mission["id"] == key && self.mission["epoch"] == epoch,
             "委托已更新，请核对最新状态"
         );
+        if action == "timing" || action == "hide-timing" {
+            self.mission["timingSnapshot"] = Value::Null;
+            if action == "timing" {
+                let data = call(&json!({"cmd":"mission","action":"timing","id":key}))?;
+                anyhow::ensure!(
+                    data["epoch"] == epoch && data["id"] == key,
+                    "委托已变化，请刷新后重新查看耗时"
+                );
+                self.mission["timingSnapshot"] = json!({"lines":data["lines"],"readAt":next_forge::now(),"partial":data["partial"]});
+            }
+            return Ok(None);
+        }
+        let with_evidence = action == "retry-route";
+        if with_evidence {
+            anyhow::ensure!(
+                self.mission["adaptive"]["stage"] == "correction",
+                "只有路线待纠偏时可附依据重审"
+            );
+        }
+        let action = if with_evidence {
+            "retry-supervision"
+        } else {
+            action
+        };
         let mut q = json!({"cmd":"mission","action":action,"id":key,"op":id(),"epoch":epoch});
         if action == "retry-supervision" {
             anyhow::ensure!(
@@ -525,6 +1225,14 @@ impl App {
                 "当前暂不可答复，请刷新并核对工作状态"
             );
         }
+        if action == "queue-answer" {
+            anyhow::ensure!(
+                self.can_queue_answer(),
+                "请刷新并核对当前可提前答复的施工提问"
+            );
+            q["request"] = self.mission["help"]["id"].clone();
+            q["rev"] = self.mission["help"]["rev"].clone();
+        }
         if action == "rework" {
             anyhow::ensure!(
                 self.mission["supervision"]["stage"] != "blocked",
@@ -532,14 +1240,15 @@ impl App {
             );
             anyhow::ensure!(!self.mission["reworkBlocker"].is_object(), "请先核查副本");
         }
-        let written = matches!(action, "answer" | "rework" | "post");
+        let written =
+            with_evidence || matches!(action, "answer" | "queue-answer" | "rework" | "post");
         if written {
             self.check_mission_draft()?;
             let value = self.input.text();
             anyhow::ensure!(!value.trim().is_empty(), "请填写本次交接内容");
             q["text"] = json!(value);
         }
-        if matches!(action, "answer" | "rework") {
+        if matches!(action, "answer" | "queue-answer" | "rework") {
             anyhow::ensure!(!self.ops.waiting, "请等待当前核验完成");
             self.pin_operation(&mut q);
             return Ok(Some(q));
@@ -554,7 +1263,7 @@ impl App {
         self.notice = match action {
             "pause" => "已暂停后续推进，当前轮次仍可能完成。",
             "post" => "消息已存入委托记录，不会立即改变正在执行的指令。",
-            "retry-supervision" => "已提交重试，请查看最新的主控和监察进展。",
+            "retry-supervision" => "已申请重试，请查看当前席位和路线审计进展。",
             _ => "委托状态已更新。",
         }
         .into();
@@ -587,6 +1296,7 @@ impl App {
         }
         let state = field(m, "phase");
         let structure = Structure::from_status(m);
+        let team = matches!(structure, Structure::Team { .. });
         let (title, hint) = phase(m, structure);
         let owner = if m["owner"] == "external" {
             "外部对话"
@@ -598,38 +1308,51 @@ impl App {
         } else {
             "实际控制者"
         };
-        let review = if structure != Structure::Legacy {
+        let review = if team && m["review"] == false {
+            "单人自验"
+        } else if structure != Structure::Legacy {
             "独立成品审查"
         } else if m["review"] == true {
             "独立复核"
         } else {
             "人工验收"
         };
-        let accent = if matches!(state, "blocked" | "ready" | "waiting_peer") {
-            RED
-        } else {
-            TEAL
-        };
+        let accent =
+            if matches!(state, "blocked" | "ready" | "waiting_peer") || self.can_queue_answer() {
+                RED
+            } else {
+                TEAL
+            };
         match state {
-            "held" => header = header.push(action("启动委托", self.mission_button(w, "start"))),
-            "paused" => header = header.push(action("恢复推进", self.mission_button(w, "resume"))),
+            "held" if m["team"]["budget"]["deadlinePassed"] != true => {
+                header = header.push(action("启动委托", self.mission_button(w, "start")))
+            }
+            "paused" if m["team"]["budget"]["deadlinePassed"] != true => {
+                header = header.push(action("恢复推进", self.mission_button(w, "resume")))
+            }
             "working" | "waiting_peer" | "ready" | "reviewing" | "blocked" | "verifying" => {
                 header = header.push(secondary("暂停后续推进", self.mission_button(w, "pause")))
             }
             _ => {}
         }
-        let mut view = column![
-            header,
-            label(
+        let mut view = column![header].spacing(7);
+        if team && m["team"].is_object() {
+            view = view.push(staffing_summary(&m["team"], true));
+        } else if m["adaptive"].is_object() {
+            view = view.push(staffing_summary(&m["adaptive"], false));
+        }
+        view = view.push(label(
                 format!(
                     "{title}   ·   {owner_label} {owner}   ·   {review}   ·   已返工 {} / {} 次",
                     m["fixes"], m["maxFixes"]
                 ),
                 14,
                 accent
-            ),
-            label(
-                if m["extension"]["maxAdd"] == 0 {
+            ).wrapping(iced::widget::text::Wrapping::Glyph))
+            .push(label(
+                if m["extension"]["maxAdd"] == 0 && m["team"]["policyVersion"] == 2 {
+                    "当前不能追加修正。请核对阻塞原因和终审预算。"
+                } else if m["extension"]["maxAdd"] == 0 {
                     "独立复核未通过，已达返工总上限 5 次，不能再追加。"
                 } else if m["extension"].is_object() {
                     "独立复核未通过，已停止。追加后会按原报告立即返工一次，完成后重新复核。"
@@ -638,10 +1361,47 @@ impl App {
                 },
                 13,
                 MUTED
-            )
-        ]
-        .spacing(7);
-        if structure != Structure::Legacy {
+            ).wrapping(iced::widget::text::Wrapping::Glyph));
+        let timing = &m["timingSnapshot"];
+        if let Some(lines) = timing["lines"].as_array() {
+            let age =
+                (next_forge::now() - timing["readAt"].as_i64().unwrap_or_default()).max(0) / 1000;
+            view = view.push(
+                row![
+                    label(format!("耗时快照 · {age} 秒前读取"), 13, MUTED),
+                    secondary("更新耗时", self.mission_button(w, "timing")),
+                    secondary("收起", self.mission_button(w, "hide-timing")),
+                ]
+                .spacing(8)
+                .align_y(Center),
+            );
+            for line in team_display::details(&m["team"]) {
+                view =
+                    view.push(label(line, 13, INK).wrapping(iced::widget::text::Wrapping::Glyph));
+            }
+            for line in lines.iter().filter_map(Value::as_str) {
+                view = view.push(
+                    label(
+                        line,
+                        13,
+                        if timing["partial"] == true {
+                            MUTED
+                        } else {
+                            INK
+                        },
+                    )
+                    .wrapping(iced::widget::text::Wrapping::Glyph),
+                );
+            }
+        } else {
+            let caption = if m["team"]["policyVersion"] == 2 {
+                "查看耗时和组队预算"
+            } else {
+                "查看耗时"
+            };
+            view = view.push(secondary(caption, self.mission_button(w, "timing")));
+        }
+        if structure != Structure::Legacy && !team {
             let source = if m["brief"]["goalSource"] == "forge-goal" {
                 "方案库"
             } else {
@@ -669,7 +1429,28 @@ impl App {
             view =
                 view.push(label(reason, 14, accent).wrapping(iced::widget::text::Wrapping::Glyph));
         }
-        if can_retry_supervision(m) && !self.ops.waiting {
+        if can_retry_supervision(m) && !self.ops.waiting && m["adaptive"]["stage"] == "correction" {
+            view = view.push(
+                label(
+                    if m["mode"] == "copy" {
+                        "重审使用模型额度。附带依据会提交当前输入框的内容。"
+                    } else {
+                        "本地演练重审。附带依据会提交当前输入框的内容。"
+                    },
+                    13,
+                    MUTED,
+                )
+                .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+            view = view.push(
+                row![
+                    action("附带依据重审", self.mission_button(w, "retry-route")),
+                    secondary("不附依据重审", self.mission_button(w, "retry-supervision"))
+                ]
+                .spacing(6)
+                .wrap(),
+            );
+        } else if can_retry_supervision(m) && !self.ops.waiting {
             let title = if m["mode"] == "copy" {
                 "确认重试未交回执的环节 · 使用模型额度"
             } else {
@@ -678,6 +1459,28 @@ impl App {
             view = view.push(action(title, self.mission_button(w, "retry-supervision")));
         }
         let help = &m["help"];
+        let early = &m["earlyAnswer"];
+        if early.is_object() {
+            let (message, color) = match field(early, "state") {
+                "queued" => (
+                    "已记录，尚未生效。检查通过且问题仍有效时自动继续。".to_owned(),
+                    TEAL,
+                ),
+                "applied" => (format!("已生效，已安排第 {} 轮。", early["nextRev"]), TEAL),
+                _ => (format!("已失效，未发送。{}", field(early, "reason")), RED),
+            };
+            view = view.push(
+                label(
+                    format!(
+                        "提前答复 · 第 {} 轮求助 #{}   {message}",
+                        early["rev"], early["request"]
+                    ),
+                    14,
+                    color,
+                )
+                .wrapping(iced::widget::text::Wrapping::Glyph),
+            );
+        }
         if m["reworkBlocker"].is_object() {
             view = view.push(
                 label(field(&m["reworkBlocker"], "reason"), 14, RED)
@@ -718,20 +1521,32 @@ impl App {
                     ));
                 }
             }
+            let title = if help["source"] == "supervision" {
+                format!("第 {} 轮监察待决", help["rev"])
+            } else {
+                format!("求助 #{}", help["id"])
+            };
             view = view.push(label(
                 format!(
-                    "求助 #{}   剩余返工 {} 次，答复将用 {} 次。{}",
-                    help["id"],
+                    "{title}   剩余返工 {} 次，答复将用 {} 次。{}",
                     help["remaining"],
                     help["cost"],
                     if help["canAnswer"] == true {
                         "核对后在输入框填写决定。"
+                    } else if self.can_queue_answer() {
+                        "可提前填写决定。通过检查后自动继续，真实副本将使用模型额度。"
+                    } else if early["state"] == "queued" {
+                        "无需重复提交。"
                     } else {
                         "当前暂不可答复。"
                     }
                 ),
                 14,
-                RED,
+                if early["state"] == "queued" {
+                    TEAL
+                } else {
+                    RED
+                },
             ));
             if let Some(attempts) = m["reviewDecisions"].as_array() {
                 for d in attempts {
@@ -782,6 +1597,13 @@ impl App {
             m["epoch"].as_u64(),
             m["extension"]["seq"].as_i64(),
         ) {
+            let reason = field(&m["extension"], "reason");
+            if !reason.is_empty() {
+                view = view.push(
+                    label(format!("追加限制   {}", short(reason, 800)), 14, RED)
+                        .wrapping(iced::widget::text::Wrapping::Glyph),
+                );
+            }
             for item in m["checks"]
                 .as_array()
                 .into_iter()
@@ -838,22 +1660,44 @@ impl App {
         }
         let mut links = row![].spacing(5);
         let mut show = false;
+        if team && let Some(members) = m["team"]["members"].as_array() {
+            for member in members {
+                let sid = field(member, "work");
+                let seat = field(member, "seat");
+                if !sid.is_empty() && sid != w.id && !seat.is_empty() && member["role"] != "review"
+                {
+                    let title = if member["role"] == "retired" {
+                        format!("查看 {seat} 历史")
+                    } else {
+                        format!("查看 {seat}")
+                    };
+                    links = links.push(secondary(&title, Msg::Select(sid.into())));
+                    show = true;
+                }
+            }
+        }
         let roster = structure != Structure::Legacy
             && m["roleRequirements"]
                 .as_array()
                 .is_some_and(|v| !v.is_empty());
-        let lead_label = if structure == Structure::Small {
+        let lead_label = if m["adaptive"].is_object() {
+            "查看 A 施工"
+        } else if structure == Structure::Small {
             "查看主控施工"
         } else {
             "查看负责人"
         };
         for (member, title) in [
             ("controller", "查看主控"),
+            ("builder", "查看 D 协作施工"),
             ("lead", lead_label),
             ("inspector", "查看监察"),
             ("reviewer", "查看复核"),
             ("consult", "查看咨询"),
         ] {
+            if team && member != "reviewer" {
+                continue;
+            }
             let sid = field(&m[member], "id");
             if roster
                 && m["participants"]
@@ -870,7 +1714,11 @@ impl App {
                 show = true;
             }
         }
-        if state == "ready" && w.duty == "lead" && self.tab != 5 {
+        if state == "ready"
+            && w.duty == "lead"
+            && self.tab != 5
+            && m["team"]["budget"]["deadlinePassed"] != true
+        {
             links = links.push(action("前往逐项验收", Msg::Tab(5)));
             show = true;
         }
@@ -1003,8 +1851,66 @@ mod tests {
     #[test]
     fn desktop_uses_the_selected_structure_only_for_this_mission() -> anyhow::Result<()> {
         let mut app = App::initial();
-        for choice in [Structure::Small, Structure::Full, Structure::Legacy] {
+        for choice in [
+            Structure::Light,
+            Structure::Small,
+            Structure::Full,
+            Structure::Team {
+                start: 1,
+                max: 6,
+                minutes: 45,
+                solo: false,
+                fixes: 2,
+            },
+            Structure::Team {
+                start: 1,
+                max: 1,
+                minutes: 45,
+                solo: true,
+                fixes: 0,
+            },
+            Structure::Team {
+                start: 3,
+                max: 5,
+                minutes: 60,
+                solo: false,
+                fixes: 2,
+            },
+            Structure::Team {
+                start: 6,
+                max: 6,
+                minutes: 45,
+                solo: false,
+                fixes: 1,
+            },
+            Structure::adaptive(2, 4),
+            Structure::adaptive(2, 3),
+            Structure::adaptive(3, 4),
+            Structure::adaptive(2, 2),
+            Structure::adaptive(3, 3),
+            Structure::adaptive(4, 4),
+            Structure::Adaptive {
+                start: 2,
+                max: 4,
+                minutes: 60,
+                builder: true,
+            },
+            Structure::Adaptive {
+                start: 3,
+                max: 4,
+                minutes: 45,
+                builder: true,
+            },
+            Structure::Adaptive {
+                start: 3,
+                max: 4,
+                minutes: 60,
+                builder: false,
+            },
+            Structure::Legacy,
+        ] {
             let _ = app.handle(Msg::PickStructure(choice))?;
+            let _ = app.ops.structure.picker();
             assert_eq!(app.ops.structure, choice);
             assert!(!app.ops.has_limits());
             let draft = app.ops.form_options();
@@ -1016,24 +1922,239 @@ mod tests {
             assert_eq!(app.ops.structure, choice);
             for mode in ["copy", "lab"] {
                 let mut q = json!({"cmd":"mission_new","mode":mode,"held":true});
-                app.ops.structure.configure(&mut q);
+                app.ops.structure.configure(&mut q)?;
                 assert_eq!(q["owner"], "codex");
-                assert_eq!(q["review"], true);
-                assert_eq!(q["maxFixes"], 2);
+                assert_eq!(
+                    q["review"],
+                    !matches!(choice, Structure::Team { solo: true, .. })
+                );
+                assert_eq!(
+                    q["maxFixes"],
+                    match choice {
+                        Structure::Team { fixes, .. } => fixes,
+                        _ => 2,
+                    }
+                );
                 assert_eq!(q["mode"], mode);
                 assert_eq!(q["held"], true);
                 match choice {
                     Structure::Legacy => assert!(q.get("structure").is_none()),
+                    Structure::Light => {
+                        assert_eq!(q["structure"], "team");
+                        assert_eq!(q["startRoles"], 1);
+                        assert_eq!(q["maxRoles"], 6);
+                        assert_eq!(q["teamTurns"], 10);
+                        assert_eq!(q["windowTurns"], 10);
+                        assert_eq!(q["review"], true);
+                        assert!(matches!(
+                            Structure::from_status(&q),
+                            Structure::Team {
+                                start: 1,
+                                solo: false,
+                                ..
+                            }
+                        ));
+                        continue;
+                    }
                     Structure::Small => {
                         assert_eq!(q["structure"], "small");
                         assert_eq!(q["allowConsult"], false);
                     }
                     Structure::Full => assert_eq!(q["structure"], "full"),
+                    Structure::Team {
+                        start,
+                        max,
+                        minutes,
+                        ..
+                    } => {
+                        assert_eq!(q["structure"], "team");
+                        assert_eq!(q["startRoles"], start);
+                        assert_eq!(q["maxRoles"], max);
+                        assert_eq!(q["threeMinutes"], minutes);
+                        assert_eq!(q["teamTurns"], 48);
+                        assert_eq!(q["windowTurns"], 12);
+                        assert!(q.get("fourthRole").is_none());
+                    }
+                    Structure::Adaptive {
+                        start,
+                        max,
+                        minutes,
+                        builder,
+                    } => {
+                        assert_eq!(q["structure"], "adaptive");
+                        assert_eq!(q["startRoles"], start);
+                        assert_eq!(q["maxRoles"], max);
+                        assert_eq!(q["allowConsult"], false);
+                        let plan = staffing_plan(start, max, minutes, builder);
+                        assert!(plan[0].contains(&format!("开工 {start} 人")));
+                        assert!(plan[0].contains("B 预留"));
+                        assert_eq!(plan.len(), (max - start + 1) as usize);
+                        assert_eq!(
+                            plan.iter().any(|s| s.contains("10 分钟")),
+                            start == 2 && max >= 3
+                        );
+                        assert_eq!(
+                            plan.iter()
+                                .any(|s| s.contains(&format!("正式三人后另计 {minutes} 分钟"))),
+                            start < 4 && max == 4
+                        );
+                        if start < 4 && max == 4 {
+                            assert_eq!(q["threeMinutes"], minutes);
+                            assert_eq!(
+                                q["fourthRole"],
+                                if builder { "builder" } else { "controller" }
+                            );
+                            assert_eq!(plan.last().unwrap().contains("A 兼主控并集成"), builder);
+                        } else {
+                            assert!(
+                                q.get("threeMinutes").is_none() && q.get("fourthRole").is_none()
+                            );
+                        }
+                    }
                 }
                 assert_eq!(Structure::from_status(&q), choice);
             }
         }
         Ok(())
+    }
+
+    #[test]
+    fn team_rejects_short_review_budget_without_changing_the_desktop_selection() {
+        let mut request = json!({"mode":"lab"});
+        let selection = Structure::Team {
+            start: 6,
+            max: 6,
+            minutes: 45,
+            solo: false,
+            fixes: 2,
+        };
+        let _ = selection.picker();
+        let err = selection.configure(&mut request).unwrap_err().to_string();
+        assert!(
+            err.contains("缺 1 个对话") && err.contains("0 或 1 次退修"),
+            "{err}"
+        );
+        assert_eq!(request["maxFixes"], 2);
+        assert!(request.get("structure").is_none());
+        let mut state = json!({"structure":"team","phase":"working","review":true,
+            "team":{"policyVersion":2,"stage":"audit","formalRoles":5,"roles":6,
+            "obligation":{"source":"timer","stage":"queued","id":"event1","reason":"平台时锁"},
+            "budget":{"regularLimit":6,"reviewReserve":2,"remainingFixes":1},
+            "seats":"A 主控 · F 待启动审计","next":"F 先独立判断"}});
+        let _ = staffing_summary(&state["team"], true);
+        assert_eq!(phase(&state, selection).0, "审计待启动");
+        state["team"]["obligation"]["stage"] = json!("audit");
+        assert_eq!(phase(&state, selection).0, "入场审计中");
+        for label in [
+            "已交初判，待对照",
+            "已交结论，等 A 收工",
+            "待启动纠偏复查",
+            "纠偏复查中",
+        ] {
+            state["team"]["auditLabel"] = json!(label);
+            let (title, hint) = phase(&state, selection);
+            assert_eq!(title, label);
+            assert!(!hint.contains("先提交独立判断"));
+        }
+        state["team"]["stage"] = json!("escalated");
+        assert_eq!(phase(&state, selection).0, "待实际控制者裁定");
+        assert!(phase(&state, selection).1.contains("--authority"));
+    }
+
+    #[test]
+    fn team_status_distinguishes_audit_decision_and_effective_assignment() {
+        let mut state = json!({"structure":"team","phase":"working","review":true,
+            "team":{"initialRoles":3,"maxRoles":5,"threeMinutes":60,"roles":4,"formalRoles":3,
+              "headline":"3 人在岗 + D 审计","seats":"A 施工兼主控 · B、C 施工 · D 入场审计",
+              "next":"核对旧记录","controller":"A","version":7,"audit":{"outcome":"power","evidence":"调度矛盾"},
+              "authorityRequired":true}
+        });
+        let choice = Structure::Team {
+            start: 3,
+            max: 5,
+            minutes: 60,
+            solo: false,
+            fixes: 2,
+        };
+        assert_eq!(Structure::from_status(&state), choice);
+        for (stage, title) in [
+            ("audit", "入场审计中"),
+            ("correction", "待纠偏复核"),
+            ("correcting", "A 纠偏中"),
+            ("decision", "待定岗"),
+            ("handoff", "交接中"),
+            ("blocked", "组队受阻"),
+            ("working", "施工中"),
+        ] {
+            state["team"]["stage"] = json!(stage);
+            assert_eq!(phase(&state, choice).0, title);
+            let _ = staffing_summary(&state["team"], true);
+        }
+        state["phase"] = json!("paused");
+        assert_eq!(phase(&state, choice).0, "已暂停");
+        state["phase"] = json!("reviewing");
+        assert_eq!(phase(&state, choice).0, "独立终审中");
+    }
+
+    #[test]
+    fn adaptive_status_keeps_the_selected_plan_after_promotion_and_marks_handoff() {
+        let mut app = App::initial();
+        let work = Work {
+            mission: "m".into(),
+            id: "a".into(),
+            ..Default::default()
+        };
+        let mut state = json!({"id":"m","epoch":1,"phase":"working","supervision":{"stage":"working"},
+            "adaptive":{"initialRoles":2,"maxRoles":4,"stage":"watching",
+                "headline":"累计施工 10 分钟","seats":"A 施工兼主控 · B 预留",
+                "next":"正式三人后另计 45 分钟补 D","transition":"C 已到岗"}});
+        let choice = Structure::adaptive(2, 4);
+        for (effective, count) in [("micro", 2), ("small", 3), ("full", 4)] {
+            state["structure"] = json!(effective);
+            state["adaptive"]["roles"] = json!(count);
+            assert_eq!(Structure::from_status(&state), choice);
+            app.set_mission_status(state.clone());
+            let _ = app.mission_panel(&work);
+        }
+        for (stage, expected) in [
+            ("initial", "独立初判"),
+            ("compare", "交叉核对"),
+            ("audit", "路线审计"),
+            ("submit", "提交交接"),
+            ("finishing", "确认履职"),
+        ] {
+            state["adaptive"]["stage"] = json!(stage);
+            assert!(phase(&state, choice).0.contains(expected));
+        }
+        state["phase"] = json!("blocked");
+        state["adaptive"]["stage"] = json!("correction");
+        assert!(phase(&state, choice).0.contains("暂不转正"));
+        state["phase"] = json!("paused");
+        assert_eq!(phase(&state, choice).0, "已暂停");
+        for (role, id) in [
+            ("lead", "A"),
+            ("review", "B"),
+            ("inspector", "C"),
+            ("controller", "D"),
+            ("builder", "D"),
+        ] {
+            let p = json!({"role":role,"current":true,"valid":true,"started":false});
+            assert!(participant_label(&state, &p).starts_with(id));
+            if role == "review" {
+                assert!(participant_label(&state, &p).contains("预留"));
+            }
+        }
+    }
+
+    #[test]
+    fn prior_inspection_cannot_look_like_the_current_conclusion() {
+        let mut supervision = json!({"stage":"checking","finding":{"status":"clear"}});
+        assert_eq!(finding_heading(&supervision), "上次监察意见");
+        supervision["finding"]["status"] = json!("risk");
+        assert_eq!(finding_heading(&supervision), "上次监察意见");
+        supervision["stage"] = json!("working");
+        assert_eq!(finding_heading(&supervision), "在途监察");
+        assert_eq!(finding_heading(&json!({"stage":"checking"})), "在途监察");
     }
 
     #[test]
@@ -1049,6 +2170,13 @@ mod tests {
         assert!(!can_retry_supervision(&m));
         m["supervision"] = json!({"stage":"blocked","canRetry":true});
         assert!(can_retry_supervision(&m));
+        app.set_mission_status(m.clone());
+        assert!(app.mission_action("m".into(), 7, "retry-route").is_err());
+        m["adaptive"] = json!({"stage":"correction","audit":{"outcome":"blocked","action":"补齐验证","evidence":"缺结果"}});
+        app.set_mission_status(m.clone());
+        assert!(app.mission_action("m".into(), 7, "retry-route").is_err());
+        let _ = app.mission_panel(app.cur.as_ref().unwrap());
+        m["adaptive"] = Value::Null;
         app.set_mission_status(m.clone());
         assert!(
             app.mission_action("m".into(), 6, "retry-supervision")
@@ -1234,6 +2362,31 @@ mod tests {
     }
 
     #[test]
+    fn timing_snapshot_is_explicit_and_never_crosses_mission_or_epoch() -> anyhow::Result<()> {
+        let mut app = App::initial();
+        app.cur = Some(Work {
+            mission: "m".into(),
+            ..Work::default()
+        });
+        let state = json!({"id":"m","phase":"working","epoch":3});
+        for next in [
+            json!({"id":"n","epoch":3}),
+            json!({"id":"m","epoch":4}),
+            json!({"error":"missing"}),
+        ] {
+            app.set_mission_status(state.clone());
+            app.mission["timingSnapshot"] = json!({"lines":["耗时"],"readAt":next_forge::now()});
+            app.set_mission_status(state.clone());
+            assert_eq!(app.mission["timingSnapshot"]["lines"][0], "耗时");
+            let _ = app.mission_panel(app.cur.as_ref().unwrap());
+            assert!(app.mission_action("other".into(), 3, "timing").is_err());
+            app.set_mission_status(next);
+            assert!(app.mission["timingSnapshot"].is_null());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn old_mission_draft_cannot_become_a_lead_answer_or_rework() -> anyhow::Result<()> {
         let mut app = App::initial();
         app.cur = Some(Work {
@@ -1271,6 +2424,81 @@ mod tests {
         let q = app.mission_action("m".into(), 11, "rework")?.unwrap();
         assert_eq!(q["text"], "丙");
         assert_eq!(q["epoch"], 11);
+        Ok(())
+    }
+
+    #[test]
+    fn queue_answer_honors_the_selected_draft_and_reports_only_registration() -> anyhow::Result<()>
+    {
+        let mut app = App::initial();
+        let work = Work {
+            id: "lead".into(),
+            mission: "m".into(),
+            rev: 3,
+            ..Work::default()
+        };
+        app.cur = Some(work.clone());
+        let mut s = json!({"id":"m","phase":"working","epoch":9,"lead":{"id":"lead","rev":3},
+            "help":{"kind":"lead","canQueueAnswer":true,"canAnswer":false,"id":2,"rev":3}});
+        app.set_mission_status(s.clone());
+        app.input = text_editor::Content::with_text("核对旧格式");
+        app.draft_tokens
+            .insert(work.id.clone(), DraftToken::new(&work, &s));
+        assert!(app.can_queue_answer() && !app.can_answer_lead());
+        assert_eq!(phase(&s, Structure::Legacy).0, "施工提问可提前答复");
+        assert!(app.mission_action("m".into(), 8, "queue-answer").is_err());
+        s["help"]["id"] = json!(3);
+        app.set_mission_status(s.clone());
+        assert!(app.mission_action("m".into(), 9, "queue-answer").is_err());
+        s["help"]["id"] = json!(2);
+        app.set_mission_status(s.clone());
+        let q = app.mission_action("m".into(), 9, "queue-answer")?.unwrap();
+        assert_eq!(q["request"], 2);
+        assert_eq!(q["rev"], 3);
+        assert_eq!(q["text"], "核对旧格式");
+        let g = app.begin_files(&q).unwrap();
+        assert!(app.mission_action("m".into(), 9, "queue-answer").is_err());
+        app.finish_extension(g, &json!({"error":"未取得回执"}))?;
+        assert_eq!(app.input.text(), "核对旧格式");
+        assert_eq!(
+            app.mission_action("m".into(), 9, "queue-answer")?.unwrap(),
+            q
+        );
+        let g = app.begin_files(&q).unwrap();
+        let receipt = json!({"id":"m","op":q["op"],"earlyAnswer":{
+            "op":q["op"],"state":"queued","request":2,"rev":3}});
+        app.finish_extension(g, &receipt)?;
+        assert!(app.notice.contains("已记录") && !app.notice.contains("已排队"));
+        assert!(app.input.text().is_empty());
+        s["help"]["canQueueAnswer"] = json!(false);
+        s["earlyAnswer"] = receipt["earlyAnswer"].clone();
+        assert_eq!(phase(&s, Structure::Legacy).0, "已记录答复，尚未生效");
+        app.set_mission_status(s);
+        assert!(!app.can_queue_answer());
+        Ok(())
+    }
+
+    #[test]
+    fn inspection_answer_receipt_does_not_name_the_previous_question() -> anyhow::Result<()> {
+        let mut app = App::initial();
+        app.cur = Some(Work {
+            id: "lead".into(),
+            mission: "m".into(),
+            ..Work::default()
+        });
+        let s = json!({"id":"m","phase":"blocked","epoch":7,"needsAnswer":true,
+            "help":{"kind":"lead","id":1,"rev":2,"source":"supervision","canAnswer":true}});
+        assert_eq!(phase(&s, Structure::Small).0, "监察待决");
+        app.set_mission_status(s);
+        app.input = text_editor::Content::with_text("请核对第二入口");
+        let q = app.mission_action("m".into(), 7, "answer")?.unwrap();
+        let generation = app.begin_files(&q).unwrap();
+        app.finish_extension(
+            generation,
+            &json!({"id":"m","op":q["op"],"rev":3,"fixes":0,
+            "maxFixes":2,"request":1,"source":"supervision"}),
+        )?;
+        assert!(app.notice.contains("监察待决") && !app.notice.contains("求助 #"));
         Ok(())
     }
 

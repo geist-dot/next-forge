@@ -16,7 +16,7 @@ use windows_sys::Win32::{
 pub(super) const PLAN: &str = "forge-offline-v1";
 const RUNNER: &str = include_str!("../../../qa/verification/runner.py");
 const ENTRY: &str = include_str!("../../../../next-native-isolated/qa/run_tests.py");
-const LIFE: &str = include_str!("../../../../next-native-isolated/qa/test_lifecycle.py");
+pub(super) const LIFE: &str = include_str!("../../../../next-native-isolated/qa/test_lifecycle.py");
 
 pub(super) fn plain(path: &Path, directory: bool) -> Result<()> {
     ensure!(path.is_absolute(), "非本机绝对路径");
@@ -100,8 +100,8 @@ pub(super) fn tools(config: &Value, project: &Path) -> Result<()> {
     Ok(())
 }
 
-const LOCK: &str = "f3c0b451e75ac355154c2b07904db62bdf13f1b0cadccd7c53765170928b0625";
-const CARGO: &str = "8f50acb0986feb567d66486a74389e6f0df2a1a5aef5bc982327b8ce9848b1ed";
+const LOCK: &str = "66dba21c07fb5a5a70b221e70ef536906dc4e73b7b116813759a1a2830448f3c";
+const CARGO: &str = "ec55f44fe7c6bd249e888fd34a93c29e877deeba8deac3827a5ba0d4a8b19243";
 const OBSERVER: &str = "754fde5741714809c417bfdae3827e0a28fe80ab9c864b1e7d4019c0b76bddfb";
 pub(in crate::mission) fn inputs(files: &Value) -> Result<()> {
     let map = files.as_object().context("缺少受测清单")?;
@@ -188,14 +188,29 @@ impl Job {
     }
 }
 
+pub(super) fn for_work(m: &Mission, w: &Work) -> Result<(Value, Value)> {
+    if m.verification["id"] == desk::PLAN {
+        ensure!(
+            m.team.is_some() && w.mode == "copy" && m.review,
+            "受管题目复验范围已改变"
+        );
+        desk::installation(Path::new(&w.project))
+    } else {
+        installation()
+    }
+}
+
 pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> Result<Value> {
-    let (plan, config) = installation()?;
+    let (plan, config) = for_work(m, w)?;
     ensure!(
         m.verification == plan,
         "本机复验方案已换版，请恢复创建时的受信安装"
     );
     let project = Path::new(&w.project);
-    tools(&config, project)?;
+    let desk_check = plan["id"] == desk::PLAN;
+    if !desk_check {
+        tools(&config, project)?;
+    }
     let seal = Path::new(&w.published);
     ensure!(
         seal.parent() == Some(root().join("deliveries").join(&w.id).as_path()),
@@ -204,7 +219,11 @@ pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> R
     let manifest: Value = serde_json::from_slice(&read(&seal.join("MANIFEST.json"), 64 << 20)?)?;
     let files = &manifest["files"];
     ensure!(hash(files.to_string()) == w.digest, "候选文件摘要已过期");
-    inputs(files)?;
+    if desk_check {
+        desk::inputs(&plan, files)?;
+    } else {
+        inputs(files)?;
+    }
     let mut previous = vec![];
     for row in c
         .prepare("SELECT id FROM verification_runs WHERE mission=? AND id<>?")?
@@ -215,17 +234,36 @@ pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> R
         Job::exclusive(&old)?;
         previous.push(path);
     }
-    let base = folder(&m.attempt)?;
+    execute(c, m, ticket, &config, seal, files, &previous, None)
+}
+
+// The only non-sealed caller is the opt-in synthetic recheck path.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn execute(
+    c: &Connection,
+    m: &Mission,
+    ticket: &Value,
+    config: &Value,
+    seal: &Path,
+    files: &Value,
+    previous: &[PathBuf],
+    guest: Option<&Work>,
+) -> Result<Value> {
+    let desk_check = m.verification["id"] == desk::PLAN;
+    let attempt = text(ticket, "attempt");
+    let base = folder(attempt)?;
     let parent = base.parent().unwrap();
     fs::create_dir_all(parent)?;
     plain(parent, true)?;
     fs::create_dir(&base)?;
-    let job = Job::exclusive(&m.attempt)?;
+    let job = Job::exclusive(attempt)?;
+    let entry = if desk_check { desk::TEMPLATE } else { ENTRY };
     let payload = json!({"ticket":ticket,"config":config,"seal":seal,"files":files,
-      "base":base,"previous":previous,"run_tests":ENTRY,"test_lifecycle":LIFE});
+      "base":base,"previous":previous,"run_tests":entry,"test_lifecycle":LIFE});
     let mut cmd = Command::new(text(&config["tools"]["python"], "path"));
     let log = fs::File::create_new(base.join("driver.log"))?;
-    cmd.args(["-I", "-S", "-B", "-X", "utf8", "-c", RUNNER])
+    let runner = if desk_check { desk::RUNNER } else { RUNNER };
+    cmd.args(["-I", "-S", "-B", "-X", "utf8", "-c", runner])
         .current_dir(&base)
         .env_clear()
         .creation_flags(0x08000000)
@@ -244,10 +282,14 @@ pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> R
         .env("TMP", &base);
     // Recheck after tool discovery, before any executable receives input.
     let latest = load(c, &m.id)?;
-    ensure!(
-        latest.phase == "verifying" && latest.attempt == m.attempt && !store::paused(c)?,
-        "启动前已暂停或换版"
-    );
+    if let Some(entrant) = guest {
+        super::entry::current(c, &latest, entrant, ticket)?;
+    } else {
+        ensure!(
+            latest.phase == "verifying" && latest.attempt == m.attempt && !store::paused(c)?,
+            "启动前已暂停或换版"
+        );
+    }
     let mut child = cmd.spawn().context("无法启动受信解释器")?;
     if unsafe { AssignProcessToJobObject(job.0, child.as_raw_handle()) } == 0 {
         let _ = child.kill();
@@ -262,7 +304,7 @@ pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> R
         if let Some(s) = child.try_wait()? {
             break s;
         }
-        if start.elapsed() > Duration::from_secs(3600) {
+        if start.elapsed() > Duration::from_secs(if guest.is_some() { 90 } else { 3600 }) {
             drop(job);
             let _ = child.wait();
             return Ok(
@@ -282,7 +324,11 @@ pub(super) fn launch(c: &Connection, m: &Mission, w: &Work, ticket: &Value) -> R
         return Ok(json!({"state":"unknown","exit":exit,"pid":pid,
             "reason":"启动器中断或无结束凭据；请核对 driver.log、进程与清理登记"}));
     }
-    let receipt = super::evidence::audit(ticket, exit, seal)?;
+    let receipt = if guest.is_some() {
+        super::evidence::audit_entry(ticket, exit, seal)?
+    } else {
+        super::evidence::audit(ticket, exit, seal)?
+    };
     Ok(
         json!({"state":receipt["state"],"reason":receipt["reason"],"receipt":receipt,"exit":exit,"pid":pid}),
     )
