@@ -8,24 +8,33 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-This repository publishes the next-generation native Rust research source code and empirical benchmarks behind [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion), focused on **live execution monitoring, an in-flight Review Advisor for real-time drift interception, and a low-latency partitioned storage engine**.
+**NEXT Forge helps coding agents collaborate without passing full transcripts between them.** It records what a managed Codex worker did, lets a reviewer inspect the relevant evidence, and ties decisions to the version under review. **NEXT Native** explores how to keep current work responsive as project history grows.
+
+[How Forge limits shared context](next-forge/agent-collaboration.md) · [中文详解](next-forge/agent-collaboration.zh-CN.md) · [Architecture and measurements](#key-architecture--empirical-reports)
 
 > **Looking for the lightweight everyday edition?**  
 > If you want zero-compilation setup, local multi-agent quota coordination, the remote OAuth 2.0 + PKCE MCP bridge, and the standalone [`GOAL` / `Audit` / `Astra` prompt asset library](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), start with [`geist-dot/prompthelper-companion`](https://github.com/geist-dot/prompthelper-companion).
 
 ---
 
-## Why We Built These Two Rust Engines
+## What a team can share instead of a transcript
 
-When a controller agent orchestrates a builder agent, *post-hoc* auditing is often too late: a coding model can silently drift from the user's intent, add out-of-scope behavior inside an allowed directory, or modify files again after tests pass.
+A worker starts a verification command. The tool returns successfully, but the process is still running. Another command exits with code 0. **Did verification pass?** Forge follows the original process across calls so a reviewer can check its actual outcome without reading the whole session.
 
-Our goal is to run an independent **Review Advisor** conversation concurrently alongside the builder's live token stream, published plans, and patch requests—enabling real-time oversight, atomic rejection of drifting patches *before* execution, and non-bypassable candidate release clearance before anything touches the original project.
+| Who needs to know | What Forge 0.8 provides |
+| --- | --- |
+| A controller following several workers | A compact progress feed with work IDs and event pointers. Fetch the details of one action when needed. |
+| A reviewer joining mid-task | A work-scoped view of the goal, public plan, recent evidence and pending actions. Tool summaries distinguish a running process from a completed command. |
+| A worker receiving feedback | The controller can route an accepted review document to the active turn. Version checks reject stale feedback. |
+| A team deciding whether to release | Configured checks apply to a specific candidate. A successful run, approval and writing back to the project are separate steps. |
 
-To ensure platform observation and state persistence never bottleneck parallel execution, we split this research line into two independent Rust projects:
+The platform can keep records without a second model reading every update. [Two worked examples](next-forge/agent-collaboration.md) show how much material one reviewer received and how a process was traced across calls. The examples include a later research build, clearly separated from the published source. We have no general percentage for team-wide token savings.
 
-| Directory | Version | Core Responsibility | Key Empirical Results |
+## Two Rust projects
+
+| Directory | Version | Core responsibility | Selected results |
 | --- | --- | --- | --- |
-| [next-forge/](next-forge/README.md) | `0.8.0` | **Live execution tracing, hard path-scope locks, atomic in-flight patch rejection, and candidate release clearance** (native Iced + WGSL track workbench + custom kernel patch `codex-forge.patch`) | **200-pair independent drift benchmark**: final-output review caught **75/200** drifts → latest plan + scope + pending patch review caught **150/200 before execution (0 false positives)** → **200/200** with behavioral evidence. Verified 10,000 injected crash exits across 34 fault points with full DB integrity. |
+| [next-forge/](next-forge/README.md) | `0.8.0` | Execution records, scoped review, control of pending patches and candidate approval | In [200 constructed pairs](next-forge/dist/范围控制与复审实测.md), final answers exposed 75 of 200 deviations. The latest plan, scope and proposed patch exposed 150 before execution. The supplied behavior evidence exposed all 200. A separate [recovery exercise](next-forge/验证记录.md) covered 10,000 forced exits at 34 fault points. |
 | [next-native/](next-native/实测与架构说明.md) | `0.2.1-isolated` | **Zero-dependency core crate + partitioned immutable-page storage (`NEXTDB03`)** to stop historical project bloat from slowing down concurrent observation | At **100x background project scale** (5,616 artifacts, 145,696 dependencies): logical state reads cut by **99.40%** (56.4 MB → 340 KB); single-turn prepare P50 dropped **997.9 ms → 8.6 ms** (-99.14%); 4-way concurrent batch P50 dropped **5,007.8 ms → 87.8 ms** (-98.25%). |
 
 ---
@@ -63,7 +72,7 @@ We disclose our real measured limits rather than overselling:
 
 1. **Platform Split**: `next-native/` builds and passes CI on **Ubuntu Linux, macOS, and Windows** (offline storage, partitioned pages, and scheduling logic are cross-platform; Windows DPAPI credential sealing in `account.rs` intentionally fails closed off Windows). The full `next-forge/` GUI workbench and `codex-forge.patch` remain a **Windows x64** research preview.
 2. **Unmet Tail Latency Under Extreme Concurrency**: Under 32-way concurrent fault-injection stress, `NEXT Forge 0.8.0` passed 100% block-level SHA-256 data integrity readback, but visibility tail latency hit **P95 928 ms / P99 1,500 ms** (above our 250 ms / 1,000 ms targets).
-3. **Open Higher-Level Scheduling**: The underlying observation, atomic veto, and storage performance baselines are already validated; we are no longer chasing further micro-optimizations on new Rust rewrites. The open design frontier is how to cleanly compose [`GOAL`](https://github.com/geist-dot/prompthelper-companion/tree/main/docs/profiles), builder agents, and an in-flight Review Advisor into an effortless everyday workflow.
+3. **Release scope.** This checkout contains the Forge 0.8 research foundation. Later work on staffing and independent entry audits is described as a case study. General cloud-job monitoring and automatic session wake-up are outside this release.
 
 ---
 

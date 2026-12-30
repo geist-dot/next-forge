@@ -1,5 +1,7 @@
 # NEXT Forge 0.8.0
 
+**团队协作与上下文**　Forge 将工具执行、进度和交付依据留在平台，主控与顾问按需查看指定工作的材料。[机制、实测与两个交接案例](agent-collaboration.zh-CN.md) · [English guide](agent-collaboration.md)
+
 [本次交付](验证记录.md) · [使用说明](dist/使用说明.md) · [验收核心](src/clearance.rs) · [端到端测试](qa/clearance.py) · [分段计时](src/timing.rs)
 
 本版在有验收条件的工作上分开候选、批准与写回。在工程根目录运行 `python -B -X utf8 qa/clearance.py repeat-clearance` 检查批准撤销、复审、依赖派发和隔离项目回滚。32 路混合负载的延迟仍未达标，见[测试数据](dist/证据样本/交付验收.json)。
